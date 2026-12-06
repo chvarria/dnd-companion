@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4237a3">
+<title>D&amp;D Companion</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#e9eee4;--card:#f8faf5;--ink:#1c2620;--muted:#5f6d64;--accent:#4237a3;--line:#d3dccd}
+@media (prefers-color-scheme:dark){:root{--bg:#111712;--card:#1a221c;--ink:#e3eae1;--muted:#94a399;--accent:#a49cf2;--line:#2e3a31}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:48px 18px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}
+p{color:var(--muted);margin:0 0 28px;font-family:system-ui,sans-serif}
+a.pc{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:16px;text-decoration:none;color:inherit;margin-bottom:12px;box-shadow:0 6px 18px -12px rgba(0,0,0,.4)}
+a.pc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sig{width:52px;height:52px;border-radius:15px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700;flex:none}
+.pc b{display:block;font-size:21px}
+.pc span{color:var(--muted);font-family:system-ui,sans-serif;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>D&amp;D Companion</h1>
+  <p>Elige un personaje. Cada uno se instala como su propia app y funciona sin conexión.</p>
+  <a class="pc" href="herneval/">
+    <div class="sig">H</div>
+    <div><b>Herneval</b><span>Mago nivel 1, elfo de los bosques</span></div>
+  </a>
+</main>
+</body>
+</html>
