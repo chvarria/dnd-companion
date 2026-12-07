@@ -410,6 +410,10 @@ header .hbtn+.hbtn{margin-left:-4px}
 @media (max-width:480px){.spr-b{padding-left:0}.fx{width:58px}.spr-go{min-width:0}.sbar{grid-template-columns:1.2fr 1fr 1fr}.sb{padding:8px 9px}.sb span{font-size:12.5px}}
 .rs{display:inline-flex;align-items:center;font:800 13.5px/1.25 "Alegreya Sans",sans-serif;padding:1px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);letter-spacing:.02em;white-space:nowrap;margin-right:4px}
 .rs.none{font-weight:600;color:var(--muted);border-style:dashed;background:transparent}
+.ext{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;color:var(--accent);text-decoration:none;padding:6px 0;min-height:36px}
+.ext span{font-weight:500;color:var(--muted);font-size:13.5px}
+.ext svg{width:16px;height:16px}
+.ext:hover{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -565,7 +569,8 @@ function attackCard(a){
       <div class="meta">${a.meta.map(([k,v])=>`<div><span>${k}</span>${v}</div>`).join("")}</div>
       <p>${a.desc}</p>
       <ul>${a.notes.map(n=>`<li>${n}</li>`).join("")}</ul>
-      ${a.btns.length>1?`<div class="row" style="gap:8px;flex-wrap:wrap">${a.btns.slice(1).map(btn).join("")}</div>`:""}
+      ${a.btns.length>1?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">${a.btns.slice(1).map(btn).join("")}</div>`:""}
+      ${REF_RULES[a.key] ? refLink(REF_RULES[a.key].url, REF_RULES[a.key].src+" · reglas 2024") : refLink(spellURL(a.en), "AideDD · PHB 2024")}
     </div>
   </div>`;
 }
@@ -992,6 +997,15 @@ function renderSkills(){
 }
 
 /* ---------------- render: conjuros ---------------- */
+/* external references */
+function spellURL(en){ return "https://www.aidedd.org/spell/" + en.toLowerCase().replace(/[’']/g,"-").replace(/[^a-z0-9]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,""); }
+const REF_RULES = {
+  staff:{url:"https://www.dndbeyond.com/sources/dnd/free-rules/equipment#Weapons", src:"D&D Beyond"},
+  unarmed:{url:"https://www.dndbeyond.com/sources/dnd/free-rules/rules-glossary#UnarmedStrike", src:"D&D Beyond"}
+};
+function refLink(url, src){
+  return `<a class="ext" href="${url}" target="_blank" rel="noopener">Más información <span>${src}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`;
+}
 const FX = {
   firebolt:{v:"1d10",s:"fuego",k:"dmg",res:"ATK +4"},
   bladeward:{v:"−1d4",s:"a su ataque",k:"def",res:"Sin tirada"},
@@ -1045,6 +1059,7 @@ function spellCard(s){
     <div class="spr-b">
       <div class="meta"><div><span>Tiempo</span>${s.time}</div><div><span>Alcance</span>${s.range}</div><div><span>Duración</span>${s.dur}</div></div>
       <p>${s.desc}</p>
+      <p style="margin:0 0 10px">${refLink(spellURL(s.en),"AideDD · PHB 2024")}</p>
       <div class="row spread" style="flex-wrap:wrap;gap:8px">
         <div class="row" style="gap:8px;flex-wrap:wrap">${extra.join("")}</div>
         ${!isC?`<label class="row muted" style="gap:8px;font-size:14px">Preparado<button class="prep-t" data-act="prep" data-id="${s.id}" aria-pressed="${prepared}" aria-label="Preparar ${s.n}"></button></label>`:""}
@@ -1383,6 +1398,7 @@ function renderLearnList(){
       <div class="lrn-h"><div><b>${es}</b><small>${en}, ${school}</small></div>
         <div class="tags">${KNOWN.has(en)?'<span class="badge prep">En tu libro</span>':""}${tags.includes("r")?'<span class="badge">Ritual</span>':""}${tags.includes("c")?'<span class="badge c">Concentración</span>':""}</div></div>
       <p>${desc}</p>
+      <p style="margin:8px 0 0">${refLink(spellURL(en),"AideDD")}</p>
     </div>`).join("") : '<p class="empty" style="margin:0">Ningún conjuro coincide con tu búsqueda.</p>';
 }
 function route(){
