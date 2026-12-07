@@ -353,6 +353,24 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .he.k-descanso i{background:var(--moss)}.he.k-dinero i{background:var(--gold)}.he.k-objeto i{background:var(--ember)}
 .hsess{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font:800 15px "Alegreya",serif;color:var(--accent)}
 .hsess::before,.hsess::after{content:"";flex:1;height:1.5px;background:var(--accent);opacity:.35}
+/* help */
+.hsec{padding:0}
+.hsec summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;cursor:pointer}
+.hsec summary::-webkit-details-marker{display:none}
+.hsec summary h2{margin:0}
+.hsec summary h2 small{display:block;margin:2px 0 0;font:500 14px "Alegreya Sans",sans-serif;color:var(--muted)}
+.hsec summary svg{width:20px;height:20px;color:var(--muted);transition:transform .2s;flex:none}
+.hsec[open] summary svg{transform:rotate(180deg)}
+.hsec .hb{padding:0 16px 8px}
+.term{padding:12px 2px;border-top:1px solid var(--line)}
+.term:first-child{border-top:0;padding-top:0}
+.tn{margin:0;font:700 18px/1.25 "Alegreya",serif}
+.tn span{font:500 14px "Alegreya Sans",sans-serif;color:var(--muted);margin-left:6px}
+.td{margin:4px 0 0;font-size:16px;line-height:1.5}
+.tm{margin:6px 0 0;font-size:14.5px;line-height:1.4;color:var(--accent);font-weight:700}
+.hres{font:700 14px "Alegreya Sans",sans-serif;color:var(--muted);margin:14px 2px 6px}
+header .hbtn+.hbtn{margin-left:-4px}
+@media (max-width:420px){header{gap:8px}.who p{font-size:13px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -368,6 +386,9 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   <a class="hbtn" href="#historial" id="hbtn" aria-label="Historial de la partida" title="Historial de la partida">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
   </a>
+  <a class="hbtn" href="#ayuda" id="helpbtn" aria-label="Ayuda y referencias" title="Ayuda y referencias">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.9"/><path d="M12 17.2v.1"/></svg>
+  </a>
   <button class="insp" id="insp" aria-pressed="false" aria-label="Inspiración heroica" title="Inspiración heroica">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.8 3.3 1.5-6.4L2.8 9.1l6.5-.6z"/></svg>
   </button>
@@ -381,6 +402,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
   <section class="view" id="v-inventario" aria-label="Inventario"></section>
   <section class="view" id="v-personaje" aria-label="Personaje"></section>
   <section class="view" id="v-historial" aria-label="Historial"></section>
+  <section class="view" id="v-ayuda" aria-label="Ayuda"></section>
   <p class="sync" id="sync"></p>
 </main>
 
@@ -595,7 +617,7 @@ const DEFAULT = {
   coins:{pc:0,pp:0,pe:0,po:100,pt:0}, items:structuredClone(DEFAULT_ITEMS), notes:"", log:[], history:[], updatedAt:0
 };
 let S = load();
-const UI = {hf:"todo", hn:150, open:{}, amount:"", learnLvl:"c", q:"", hideKnown:false, mcoin:"po", newCat:"Botín y otros"};
+const UI = {hq:"", hf:"todo", hn:150, open:{}, amount:"", learnLvl:"c", q:"", hideKnown:false, mcoin:"po", newCat:"Botín y otros"};
 
 function load(){
   try{
@@ -1078,6 +1100,132 @@ function renderHistory(){
   </div>`;
 }
 
+/* ---------------- render: ayuda ---------------- */
+const HELP = [
+ {t:"Cómo usar la app", sub:"Qué hay en cada pantalla", open:true, items:[
+  ["Combate","","Tus PG con botones de Daño y Curar (escribe la cantidad en medio), CA, iniciativa, espacios de conjuro, ataques, efectos activos, condiciones y descansos. Toca la iniciativa o un ataque para tirar."],
+  ["Habilidades","","Cada tarjeta de característica tira una prueba al tocarla, y su franja Salvación tira la tirada de salvación. Abajo, toca cualquier habilidad para tirarla. Elige Ventaja o Desventaja arriba antes de tirar."],
+  ["Conjuros","","Tus trucos y conjuros de nivel 1. Despliega uno para leerlo y lanzarlo: gasta el espacio solo, aplica Armadura de mago o Escudo a tu CA y lleva la cuenta de la concentración."],
+  ["Aprender","","La lista de conjuros de mago que puedes copiar a tu libro, con búsqueda en español o inglés."],
+  ["Inventario","","Dinero con botones para recibir y gastar (da el cambio solo) y tus objetos por categoría. Usa − y + para raciones, antorchas o aceite."],
+  ["Personaje","","Personalidad, rasgos, competencias, historia, notas de la partida, respaldos y ajustes."],
+  ["Botón de dados","","El botón morado flotante abre los dados libres (d4 a d20), con cantidad, modificador y tus últimas tiradas."],
+  ["Historial","","El ícono de reloj arriba muestra todo lo que pasó en la partida, por día. Usa Iniciar sesión para separar cada noche de juego."],
+  ["Inspiración heroica","","La estrella de arriba. Tócala cuando el DM te la dé y otra vez cuando la gastes."],
+ ]},
+ {t:"Tiradas y dados", sub:"Cómo se tira y se calcula", items:[
+  ["Notación de dados","Dice notation","1d10 significa un dado de 10 caras; 2d6+1 son dos dados de 6 caras sumados más 1."],
+  ["Prueba de característica","Ability check","1d20 + el modificador de la característica, para lo que no cubre ninguna habilidad. El DM fija la dificultad."],
+  ["Habilidad","Skill","Una prueba especializada, como Sigilo o Arcanos. Suma el modificador de su característica y tu bonificador de competencia si eres competente."],
+  ["Tirada de salvación","Saving throw","1d20 + modificador para resistir un efecto, como un veneno o un conjuro. Si eres competente en esa salvación, sumas también el bonificador de competencia.","Eres competente en salvaciones de Inteligencia (+4) y Sabiduría (+3)."],
+  ["Bonificador de competencia","Proficiency bonus","Se suma a todo aquello en lo que eres competente: habilidades, salvaciones, armas y tus ataques de conjuro.","+2 a nivel 1."],
+  ["Competente","Proficient","Que sabes hacer algo bien. En la app se marca en verde."],
+  ["Ventaja","Advantage","Tiras dos d20 y te quedas con el más alto."],
+  ["Desventaja","Disadvantage","Tiras dos d20 y te quedas con el más bajo. Si tienes ventaja y desventaja a la vez, se cancelan."],
+  ["Crítico","Critical hit","Un 20 natural en una tirada de ataque siempre impacta y tiras el doble de dados de daño. En la app, el botón Tirar daño ya lo duplica."],
+  ["Uno natural","Natural 1","Un 1 en el d20 de un ataque siempre falla."],
+  ["Clase de dificultad (CD)","Difficulty Class, DC","El número que hay que igualar o superar en una tirada."],
+  ["Percepción pasiva","Passive Perception","10 + tu modificador de Percepción. El DM la usa para saber si notas algo sin tirar.","Tu hoja dice 11; con Percepción +3 sería 13. Coméntalo con tu DM."],
+ ]},
+ {t:"Características", sub:"Puntuaciones, modificadores y abreviaturas", items:[
+  ["Puntuación","Ability score","El número de 1 a 20 de cada característica, en el óvalo de cada tarjeta."],
+  ["Modificador","Modifier","Lo que sumas a las tiradas: (puntuación − 10) ÷ 2, redondeado hacia abajo. Es el número grande de cada tarjeta."],
+  ["Fuerza · STR","Strength","Potencia física: Atletismo, ataques con el bastón y golpes sin armas."],
+  ["Destreza · DEX","Dexterity","Agilidad y reflejos: Acrobacias, Juego de manos, Sigilo, tu CA y tu iniciativa."],
+  ["Constitución · CON","Constitution","Aguante: tus PG y las salvaciones para mantener la concentración."],
+  ["Inteligencia · INT","Intelligence","Razonamiento y memoria: Arcanos, Historia, Investigación, Naturaleza, Religión. Es tu característica mágica.","Define tu CD de conjuros (12) y tu ataque de conjuro (+4)."],
+  ["Sabiduría · WIS","Wisdom","Intuición y percepción: Medicina, Percepción, Perspicacia, Supervivencia, Trato con animales."],
+  ["Carisma · CHA","Charisma","Presencia: Engaño, Interpretación, Intimidación, Persuasión."],
+ ]},
+ {t:"Combate", sub:"Vida, defensa y turnos", items:[
+  ["Puntos de golpe (PG)","Hit Points, HP","Tu vida. Al llegar a 0 caes inconsciente y empiezas a hacer salvaciones contra muerte.","7 máximos a nivel 1."],
+  ["PG temporales","Temporary HP","Un colchón que se gasta antes que tus PG. No se suman entre sí: te quedas con el valor más alto, y no se recuperan curándote."],
+  ["Clase de armadura (CA)","Armor Class, AC","Lo que un ataque debe igualar o superar para impactarte.","12 normal (10 + DEX 2); 15 con Armadura de mago; +5 más con Escudo."],
+  ["Iniciativa","Initiative","1d20 + Destreza al empezar un combate para decidir el orden de turnos.","+2."],
+  ["Velocidad","Speed","Cuánto te mueves en tu turno, en pies. 5 pies equivalen a una casilla.","35 pies por ser elfo de los bosques."],
+  ["Tirada de ataque","Attack roll","1d20 + bonificador de ataque contra la CA del objetivo. Si impacta, tiras el daño."],
+  ["Ataque de conjuro","Spell attack","Una tirada de ataque hecha con un conjuro, como Rayo de fuego.","+4 (INT 2 + competencia 2)."],
+  ["Versátil","Versatile","Un arma que hace más daño usada a dos manos.","Bastón: 1d6+1 a una mano, 1d8+1 a dos."],
+  ["Salvaciones contra muerte","Death saving throws","A 0 PG, al inicio de tu turno tiras 1d20 sin modificador: 10 o más es éxito. Con 3 éxitos te estabilizas; con 3 fallos mueres. Un 20 te devuelve 1 PG; un 1 cuenta como dos fallos. Recibir daño a 0 PG suma un fallo."],
+  ["Inspiración heroica","Heroic Inspiration","El DM te la da por buen juego. La gastas para volver a tirar un dado; solo puedes tener una."],
+  ["Acción, acción adicional y reacción","Action, Bonus Action, Reaction","En tu turno tienes una acción y quizá una acción adicional. La reacción es algo que haces fuera de tu turno, como lanzar Escudo, y se recupera al inicio de tu turno."],
+ ]},
+ {t:"Magia", sub:"Conjuros, espacios y concentración", items:[
+  ["Truco","Cantrip","Conjuro de nivel 0 que lanzas sin límite y sin gastar espacios."],
+  ["Espacio de conjuro","Spell slot","La energía para lanzar conjuros de nivel 1 o más. Se gastan al lanzar y vuelven con un descanso largo.","2 espacios de nivel 1."],
+  ["Conjuros preparados","Prepared spells","Los conjuros de tu libro que tienes listos hoy. Solo puedes lanzar los preparados; los cambias al terminar un descanso largo.","Hasta 4 a nivel 1."],
+  ["Libro de conjuros","Spellbook","Donde un mago guarda todos sus conjuros. Ganas 2 nuevos cada nivel y puedes copiar más de pergaminos (2 horas y 50 po por nivel del conjuro)."],
+  ["CD de salvación de conjuros","Spell save DC","Lo que el objetivo debe igualar o superar para resistir tu conjuro: 8 + competencia + INT.","12."],
+  ["Concentración","Concentration","Algunos conjuros duran mientras te concentras. Solo puedes concentrarte en uno a la vez; si recibes daño, haces una salvación de Constitución con CD 10 o la mitad del daño (la mayor) para no perderla. La app te avisa."],
+  ["Ritual","Ritual","Lanzar un conjuro con etiqueta Ritual tardando 10 minutos más, sin gastar espacio. Como mago puedes hacerlo aunque no esté preparado."],
+  ["Componentes","Components","Verbal (palabras), somático (gestos) y material (objetos). Tu bolsa de componentes cubre los materiales sin coste indicado."],
+  ["Escuela de magia","School of magic","La familia de un conjuro: abjuración, conjuración, adivinación, encantamiento, evocación, ilusión, nigromancia o transmutación."],
+ ]},
+ {t:"Descansos", sub:"Cómo recuperarte", items:[
+  ["Descanso corto","Short Rest","Al menos 1 hora de reposo. Puedes gastar dados de golpe para curarte y usar Recuperación arcana."],
+  ["Descanso largo","Long Rest","8 horas, que para ti son 4 de trance élfico. Recuperas todos los PG, los espacios de conjuro y los dados de golpe, y puedes cambiar tus conjuros preparados."],
+  ["Dado de golpe","Hit Die","Tiras el dado y sumas Constitución para recuperar PG en un descanso corto.","1d6 + 1; tienes 1."],
+  ["Recuperación arcana","Arcane Recovery","Una vez al día, tras un descanso corto, recuperas espacios de conjuro gastados.","1 espacio de nivel 1."],
+  ["Trance","Trance","Los elfos no duermen: meditan 4 horas y eso cuenta como descanso largo. La magia no puede dormirte."],
+ ]},
+ {t:"Condiciones", sub:"Qué hace cada una", items:[
+  ["Agarrado","Grappled","Tu velocidad es 0 y tienes desventaja al atacar a cualquiera que no sea quien te agarra."],
+  ["Asustado","Frightened","Desventaja en pruebas y ataques mientras veas la fuente del miedo, y no puedes acercarte a ella."],
+  ["Aturdido","Stunned","Estás Incapacitado, fallas automáticamente las salvaciones de Fuerza y Destreza y los ataques contra ti tienen ventaja."],
+  ["Cegado","Blinded","No ves: fallas las pruebas que requieren vista, tus ataques tienen desventaja y los ataques contra ti tienen ventaja."],
+  ["Derribado","Prone","Solo puedes arrastrarte o levantarte (gasta la mitad de tu movimiento). Tus ataques tienen desventaja; los ataques contra ti tienen ventaja a 5 pies y desventaja a distancia."],
+  ["Envenenado","Poisoned","Desventaja en tiradas de ataque y pruebas de característica."],
+  ["Hechizado","Charmed","No puedes atacar a quien te hechizó, y él tiene ventaja en pruebas para interactuar contigo. Tienes ventaja para resistirlo por tu ascendencia feérica."],
+  ["Incapacitado","Incapacitated","No puedes hacer acciones, acciones adicionales ni reacciones, no puedes hablar y pierdes la concentración."],
+  ["Invisible","Invisible","No te pueden ver: los ataques contra ti tienen desventaja y los tuyos tienen ventaja, salvo contra quien pueda verte."],
+  ["Restringido","Restrained","Tu velocidad es 0, tus ataques tienen desventaja, los ataques contra ti tienen ventaja y tienes desventaja en salvaciones de Destreza."],
+  ["Agotamiento","Exhaustion","Se acumula por niveles: cada nivel resta 2 a tus tiradas de d20 y 5 pies a tu velocidad. En el nivel 6 mueres. Un descanso largo quita un nivel."],
+ ]},
+ {t:"Dinero y equipo", sub:"Monedas y objetos", items:[
+  ["Monedas","Coins","PC cobre, PP plata, PE electro, PO oro y PT platino. 1 po = 10 pp = 100 pc; 1 pe = 5 pp; 1 pt = 10 po."],
+  ["Valor total","Total value","La suma de todas tus monedas convertida a piezas de oro."],
+  ["Gastar con cambio","Change","Si pagas en una moneda que no tienes suficiente, la app convierte tus otras monedas y te devuelve el cambio."],
+  ["Equipo de explorador","Explorer's Pack","Mochila, petate, frascos de aceite, raciones, cuerda, yesquero, antorchas y odre."],
+  ["Bolsa de componentes","Component Pouch","Contiene los materiales que piden tus conjuros, si no tienen un coste indicado."],
+ ]},
+ {t:"Tus datos", sub:"Dónde se guarda tu progreso", items:[
+  ["Guardado automático","Autosave","Todo se guarda solo en este dispositivo, en su base de datos local. La app funciona sin internet."],
+  ["Respaldo","Backup","En Personaje, Guardar respaldo crea un archivo que puedes mandar a Archivos o iCloud Drive. Restaurar respaldo lo vuelve a cargar."],
+  ["Copiar y pegar progreso","Copy and paste","Para pasar tu progreso a otra versión del companion en forma de texto."],
+  ["Actualizaciones","Updates","Cuando hay una versión nueva, abre la app con internet, ciérrala y vuelve a abrirla."],
+ ]},
+];
+const norm = x => String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function termHTML([es,en,def,mine]){
+  return `<div class="term"><p class="tn">${esc(es)}${en?`<span>${esc(en)}</span>`:""}</p><p class="td">${esc(def)}</p>${mine?`<p class="tm">En Herneval: ${esc(mine)}</p>`:""}</div>`;
+}
+function renderHelp(){
+  const box=document.getElementById("v-ayuda"); if(!box) return;
+  box.innerHTML = `
+  <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Ayuda y referencias</h2></div>
+  <input class="search" id="hq" type="search" placeholder="Buscar, por ejemplo concentración o advantage" value="${esc(UI.hq)}" aria-label="Buscar en la ayuda">
+  <div id="help-list"></div>`;
+  renderHelpList();
+}
+function renderHelpList(){
+  const box=document.getElementById("help-list"); if(!box) return;
+  const q=norm(UI.hq.trim());
+  if(q){
+    let total=0;
+    const html = HELP.map(sec=>{
+      const hits = sec.items.filter(it=>norm(it.join(" ")).includes(q));
+      total+=hits.length;
+      return hits.length ? `<p class="hres">${esc(sec.t)}</p><div class="card">${hits.map(termHTML).join("")}</div>` : "";
+    }).join("");
+    box.innerHTML = total ? html : `<div class="card"><p class="empty" style="margin:0;font-size:16px">No encontré nada con "${esc(UI.hq)}". Prueba con otra palabra, en español o inglés.</p></div>`;
+    return;
+  }
+  box.innerHTML = HELP.map(sec=>`<details class="card hsec" ${sec.open?"open":""}>
+    <summary><h2>${esc(sec.t)}<small>${esc(sec.sub)} · ${sec.items.length}</small></h2>${chev}</summary>
+    <div class="hb">${sec.items.map(termHTML).join("")}</div>
+  </details>`).join("");
+}
+
 const TABS = ["combate","habilidades","conjuros","aprender","inventario","personaje"];
 
 /* ---------------- render: inventario ---------------- */
@@ -1165,14 +1313,16 @@ function renderLearnList(){
 }
 function route(){
   const h = (location.hash||"").slice(1);
-  const views = [...TABS, "historial"];
+  const views = [...TABS, "historial", "ayuda"];
+  const HDR = {historial:"hbtn", ayuda:"helpbtn"};
   const tab = views.includes(h) ? h : "combate";
   views.forEach(t=>{
     document.getElementById("v-"+t).classList.toggle("on", t===tab);
-    const a = t==="historial" ? document.getElementById("hbtn") : document.querySelector(`nav a[data-tab="${t}"]`);
+    const a = HDR[t] ? document.getElementById(HDR[t]) : document.querySelector(`nav a[data-tab="${t}"]`);
     if(a){ if(t===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
   });
   if(tab==="historial") renderHistory();
+  if(tab==="ayuda") renderHelp();
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
@@ -1379,6 +1529,7 @@ document.addEventListener("input", e=>{
   if(e.target.id==="amt") UI.amount = e.target.value;
   if(e.target.id==="notes"){ S.notes = e.target.value; save(); }
   if(e.target.id==="lq"){ UI.q = e.target.value; renderLearnList(); }
+  if(e.target.id==="hq"){ UI.hq = e.target.value; renderHelpList(); }
   if(e.target.dataset.coin){ const v=parseInt(e.target.value,10); S.coins[e.target.dataset.coin]=isNaN(v)||v<0?0:v; save(); const t=$("#ptotal"); if(t) t.innerHTML=fmtPo(purseValue())+"<span> po</span>"; }
 });
 $("#insp").addEventListener("click",()=>{ S.insp=!S.insp; H("combate", S.insp?"Obtuviste inspiración heroica":"Gastaste la inspiración heroica"); save(); renderHeader(); toast(S.insp?"Tienes inspiración heroica":"Inspiración gastada"); });
