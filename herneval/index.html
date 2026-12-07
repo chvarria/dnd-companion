@@ -989,17 +989,21 @@ let hpObs=null;
 function updateCbar(){
   const c=document.getElementById("cbar"); if(!c) return;
   const hs=hpState();
-  c.innerHTML = `<span><b class="hk">HP</b> <strong>${S.hp}</strong>/${S.hpMax}${S.temp?` <em>+${S.temp}</em>`:""} <i class="hst ${hs[1]}">${hs[0]}</i></span><span><b class="hk">AC</b> <strong>${ac()}</strong></span><span class="row" style="gap:5px"><b class="hk">Espacios</b> ${[0,1].map(i=>`<i class="cpip ${i>=slotsLeft()?"used":""}"></i>`).join("")}</span>`;
+  c.innerHTML = `<span><b class="hk">HP</b> <strong>${S.hp}</strong>/${S.hpMax}${S.temp?` <em>+${S.temp}</em>`:""} <i class="hst ${hs[1]}">${hs[0]}</i></span><span><b class="hk">AC</b> <strong>${ac()}</strong>${S.mode!=="normal"?` <i class="hst ${S.mode==="ventaja"?"ok":"bad"}">${S.mode==="ventaja"?"Ventaja":"Desventaja"}</i>`:""}</span><span class="row" style="gap:5px"><b class="hk">Espacios</b> ${[0,1].map(i=>`<i class="cpip ${i>=slotsLeft()?"used":""}"></i>`).join("")}</span>`;
 }
+const CBAR_VIEWS = {combate:"#v-combate .hpcard", habilidades:"#v-habilidades .seg"};
 function watchHp(){
-  const card=document.querySelector("#v-combate .hpcard"), c=document.getElementById("cbar");
-  if(!card||!c||!("IntersectionObserver" in window)) return;
+  const c=document.getElementById("cbar");
+  if(!c||!("IntersectionObserver" in window)) return;
   if(hpObs) hpObs.disconnect();
-  hpObs=new IntersectionObserver(([e])=>{
-    const onCombat=document.getElementById("v-combate").classList.contains("on");
-    c.classList.toggle("on", onCombat && !e.isIntersecting && e.boundingClientRect.top<0);
+  hpObs=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      const view=e.target.closest(".view");
+      if(!view || !view.classList.contains("on")) continue;
+      c.classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top<0);
+    }
   }, {rootMargin:"-80px 0px 0px 0px"});
-  hpObs.observe(card);
+  Object.values(CBAR_VIEWS).forEach(sel=>{ const el=document.querySelector(sel); if(el) hpObs.observe(el); });
 }
 function renderCombat(){
   const pct = Math.max(0, Math.min(100, S.hp/S.hpMax*100));
@@ -1084,6 +1088,8 @@ function renderCombat(){
 
 const _renderCombat = renderCombat;
 renderCombat = function(){ _renderCombat(); updateCbar(); watchHp(); };
+const _renderSkills = renderSkills;
+renderSkills = function(){ _renderSkills(); watchHp(); };
 
 /* ---------------- render: habilidades ---------------- */
 function renderSkills(){
@@ -1561,7 +1567,8 @@ function route(){
     const a = HDR[t] ? document.getElementById(HDR[t]) : document.querySelector(`nav a[data-tab="${t}"]`);
     if(a){ if(t===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
   });
-  if(tab!=="combate") document.getElementById("cbar")?.classList.remove("on");
+  if(!CBAR_VIEWS[tab]) document.getElementById("cbar")?.classList.remove("on");
+  else { document.getElementById("cbar")?.classList.remove("on"); requestAnimationFrame(watchHp); }
   if(tab==="historial") renderHistory();
   if(tab==="ayuda") renderHelp();
   window.scrollTo(0,0);
@@ -1673,7 +1680,7 @@ document.addEventListener("click", e=>{
       S.conditions = S.conditions.filter(c=>c==="Agotamiento");
       H("descanso", "Descanso largo", "Recuperaste todos los HP, espacios y el dado de golpe");
       save(); renderAll(); closeSheet(); toast("Descanso largo completado"); break;}
-    case "mode": S.mode=el.dataset.m; save(); renderSkills(); break;
+    case "mode": S.mode=el.dataset.m; save(); renderSkills(); updateCbar(); break;
     case "check":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Prueba de ${a.n}`, a.m); break;}
     case "save":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Salvación de ${a.n}`, a.sv); break;}
     case "skill":{ const [n,,v]=SKILLS[+el.dataset.i]; rollD20(n, v); break;}
