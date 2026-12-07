@@ -318,6 +318,29 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
   nav.tabs a svg{width:26px;height:26px}
   .hint{font-size:15px}
 }
+/* number inputs without spinners (keeps digits centred) */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.coin input{padding:2px 0;margin:0}
+/* history */
+.hbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+.hbtn svg{width:22px;height:22px}
+.hbtn[aria-current="page"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.hfil{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 4px;scrollbar-width:none}
+.hfil::-webkit-scrollbar{display:none}
+.hfil button{flex:none;padding:8px 14px;border-radius:99px;background:var(--surface);font-size:15px;font-weight:600;border:1.5px solid var(--line);color:var(--ink)}
+.hfil button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on,#fff)}
+.hday{font:700 14px "Alegreya Sans",sans-serif;color:var(--muted);text-transform:capitalize;margin:0 0 6px}
+.he{display:grid;grid-template-columns:52px 12px 1fr;gap:10px;align-items:start;padding:10px 2px;border-top:1px solid var(--line)}
+.he:first-of-type{border-top:0}
+.he time{font:600 14px "Alegreya Sans",sans-serif;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}
+.he i{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--muted)}
+.he div{font-size:16px;line-height:1.35;min-width:0}
+.he small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.he.k-combate i{background:var(--blood)}.he.k-tirada i{background:var(--accent)}.he.k-conjuro i{background:#8a5cf0}
+.he.k-descanso i{background:var(--moss)}.he.k-dinero i{background:var(--gold)}.he.k-objeto i{background:var(--ember)}
+.hsess{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font:800 15px "Alegreya",serif;color:var(--accent)}
+.hsess::before,.hsess::after{content:"";flex:1;height:1.5px;background:var(--accent);opacity:.35}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -330,6 +353,9 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
     <h1>Herneval</h1>
     <p>Mago nivel 1, elfo de los bosques</p>
   </div>
+  <a class="hbtn" href="#historial" id="hbtn" aria-label="Historial de la partida" title="Historial de la partida">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+  </a>
   <button class="insp" id="insp" aria-pressed="false" aria-label="Inspiración heroica" title="Inspiración heroica">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.7 6 6.5.6-4.9 4.3 1.5 6.4L12 16.5l-5.8 3.3 1.5-6.4L2.8 9.1l6.5-.6z"/></svg>
   </button>
@@ -342,6 +368,7 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
   <section class="view" id="v-aprender" aria-label="Aprender"></section>
   <section class="view" id="v-inventario" aria-label="Inventario"></section>
   <section class="view" id="v-personaje" aria-label="Personaje"></section>
+  <section class="view" id="v-historial" aria-label="Historial"></section>
   <p class="sync" id="sync"></p>
 </main>
 
@@ -553,10 +580,10 @@ const DEFAULT = {
   death:{s:0,f:0}, insp:false, mode:"normal",
   prepared:["magearmor","shield","missile","sleep"],
   effects:{mageArmor:false, shield:false}, conc:null, conditions:[],
-  coins:{pc:0,pp:0,pe:0,po:100,pt:0}, items:structuredClone(DEFAULT_ITEMS), notes:"", log:[], updatedAt:0
+  coins:{pc:0,pp:0,pe:0,po:100,pt:0}, items:structuredClone(DEFAULT_ITEMS), notes:"", log:[], history:[], updatedAt:0
 };
 let S = load();
-const UI = {open:{}, amount:"", learnLvl:"c", q:"", hideKnown:false, mcoin:"po", newCat:"Botín y otros"};
+const UI = {hf:"todo", hn:150, open:{}, amount:"", learnLvl:"c", q:"", hideKnown:false, mcoin:"po", newCat:"Botín y otros"};
 
 function load(){
   try{
@@ -667,6 +694,7 @@ async function restoreFrom(file){
     if(!st || typeof st!=="object" || typeof st.hp!=="number" || !st.coins) throw 0;
     const prev=JSON.stringify(S), lb=S.lastBackup;
     S=Object.assign(structuredClone(DEFAULT), st, {lastBackup:lb});
+    H("sistema","Restauraste un respaldo");
     save(); flush(); renderAll(); renderInv();
     toast("Respaldo restaurado", "Deshacer", ()=>{ S=JSON.parse(prev); save(); flush(); renderAll(); renderInv(); });
   }catch(e){ toast("Ese archivo no es un respaldo del companion"); }
@@ -697,9 +725,9 @@ function rollD20(label, mod, extra={}){
   const crit = kept===20, fum = kept===1;
   let brk = (other!==null ? `<s>${other}</s> ` : "") + `${kept} ${mod? (mod>0?"+ "+mod:"− "+Math.abs(mod)) : ""}`;
   if(mode!=="normal") brk += ` · ${mode}`;
-  addLog(label, total);
   let note = crit ? "¡Crítico natural!" : fum ? "Uno natural" : "";
   if(extra.note) note = extra.note(kept,total) || note;
+  addLog(label, total, `d20: ${kept}${other!==null?` (${mode}, descartado ${other})`:""}${mod? ` ${mod>0?"+":"−"} ${Math.abs(mod)}`:""}${note?` · ${note}`:""}`);
   let actions = "";
   if(extra.dmg){
     actions = `<div class="sheet-actions"><button class="btn pri" data-act="dmgroll" data-crit="${crit?1:0}" data-key="${extra.key}">Tirar daño${crit?" (crítico)":""}</button></div>`;
@@ -712,28 +740,38 @@ function rollDamage(label, dm, crit){
   const rolls = Array.from({length:n},()=>d(dm.d));
   const total = rolls.reduce((x,y)=>x+y,0) + dm.m;
   const brk = `${n}d${dm.d} [${rolls.join(", ")}]${dm.m? " + "+dm.m:""}`;
-  addLog(label+" (daño)", total);
+  addLog(label+" (daño)", total, `${brk}${dm.t?` · ${dm.t}`:""}${crit?" · crítico":""}`);
   showResult(label, total, brk, dm.t ? "Daño de "+dm.t : "", "", "");
 }
 function rollMissiles(){
   const r = [d(4),d(4),d(4)];
   const darts = r.map(x=>x+1);
   const total = darts.reduce((a,b)=>a+b,0);
-  addLog("Proyectil mágico", total);
+  addLog("Proyectil mágico (daño)", total, `Dardos: ${darts.join(", ")} · fuerza`);
   showResult("Proyectil mágico", total, `Dardos: ${darts.join(" · ")}`, "Daño de fuerza; reparte los dardos como quieras", "", "");
 }
 function rollFree(n, die, mod){
   const rolls = Array.from({length:n},()=>d(die));
   const total = rolls.reduce((a,b)=>a+b,0)+mod;
   const label = `${n}d${die}${mod? (mod>0?"+"+mod:mod):""}`;
-  addLog(label, total);
+  addLog(label, total, `[${rolls.join(", ")}]`);
   const crit = die===20 && n===1 && rolls[0]===20, fum = die===20 && n===1 && rolls[0]===1;
   showResult(label, total, `[${rolls.join(", ")}]${mod? (mod>0?" + "+mod:" − "+Math.abs(mod)):""}`, crit?"¡Crítico natural!":fum?"Uno natural":"", crit?"crit":fum?"fum":"", `<div class="sheet-actions"><button class="btn ghost sm" data-act="dice">Volver a los dados</button></div>`);
 }
-function addLog(label,total){
+function addLog(label,total,detail){
   S.log.unshift({l:label,t:total,at:Date.now()});
-  S.log = S.log.slice(0,15); save();
+  S.log = S.log.slice(0,15);
+  H("tirada", `${label}: ${total}`, detail);
+  save();
 }
+/* ---------------- history ---------------- */
+function H(k, text, detail){
+  if(!Array.isArray(S.history)) S.history=[];
+  S.history.push({t:Date.now(), k, x:String(text), d:detail?String(detail):""});
+  if(S.history.length>3000) S.history=S.history.slice(-3000);
+  if(document.getElementById("v-historial")?.classList.contains("on")) queueMicrotask(renderHistory);
+}
+const pg = () => `PG ${S.hp}/${S.hpMax}${S.temp?` +${S.temp} temp.`:""}`;
 
 /* ---------------- sheet / toast ---------------- */
 function openSheet(html){
@@ -770,6 +808,7 @@ function takeDamage(n){
   if(S.temp>0){ const t=Math.min(S.temp,rest); S.temp-=t; rest-=t; }
   S.hp = Math.max(0, S.hp-rest);
   if(wasZero && rest>0){ S.death.f = Math.min(3, S.death.f+1); }
+  H("combate", `Recibiste ${n} de daño`, pg()+(S.hp===0&&!wasZero?" · caíste inconsciente":""));
   save(); renderAll();
   if(S.conc && rest>0 && S.hp>0){
     const dc = Math.max(10, Math.floor(n/2));
@@ -784,6 +823,7 @@ function heal(n){
   if(!n) return toast("Escribe cuántos PG recuperas");
   S.hp = Math.min(S.hpMax, S.hp+n);
   S.death = {s:0,f:0};
+  H("combate", `Recuperaste ${n} PG`, pg());
   save(); renderAll(); toast(`Recuperas ${n} PG`);
 }
 
@@ -988,6 +1028,41 @@ function renderAll(){
   if(!document.activeElement || document.activeElement.id!=="notes") renderChar();
   if(!document.activeElement || !document.activeElement.dataset || !document.activeElement.dataset.coin) renderInv();
 }
+/* ---------------- render: historial ---------------- */
+const HCATS = [["todo","Todo"],["combate","Combate"],["tirada","Tiradas"],["conjuro","Conjuros"],["descanso","Descansos"],["dinero","Dinero"],["objeto","Objetos"]];
+function dayKey(t){ const d=new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+function dayLabel(t){
+  const d=new Date(t), n=new Date(); const y=new Date(n); y.setDate(n.getDate()-1);
+  if(dayKey(t)===dayKey(n)) return "Hoy";
+  if(dayKey(t)===dayKey(y)) return "Ayer";
+  return d.toLocaleDateString("es-MX",{weekday:"long", day:"numeric", month:"long"});
+}
+function hhmm(t){ return new Date(t).toLocaleTimeString("es-MX",{hour:"2-digit", minute:"2-digit", hour12:false}); }
+function renderHistory(){
+  const box = document.getElementById("v-historial"); if(!box) return;
+  const all = (S.history||[]).slice().reverse();
+  const list = UI.hf==="todo" ? all : all.filter(e=>e.k===UI.hf || e.k==="sesion");
+  const shown = list.slice(0, UI.hn);
+  let html="", day=null, open=false;
+  for(const e of shown){
+    const dk=dayKey(e.t);
+    if(dk!==day){ if(open) html+=`</div>`; html+=`<div class="card"><p class="hday">${esc(dayLabel(e.t))}</p>`; day=dk; open=true; }
+    if(e.k==="sesion"){ html+=`<div class="hsess">${esc(e.x)}</div>`; continue; }
+    html+=`<div class="he k-${esc(e.k)}"><time>${hhmm(e.t)}</time><i></i><div>${esc(e.x)}${e.d?`<small>${esc(e.d)}</small>`:""}</div></div>`;
+  }
+  if(open) html+=`</div>`;
+  const sessions = (S.history||[]).filter(e=>e.k==="sesion").length;
+  box.innerHTML = `
+  <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Historial de la partida</h2><span class="pp"><strong>${all.length}</strong> ${all.length===1?"acción":"acciones"}</span></div>
+  <div class="hfil" role="group" aria-label="Filtrar historial">${HCATS.map(([k,l])=>`<button data-act="hf" data-k="${k}" aria-pressed="${UI.hf===k}">${l}</button>`).join("")}</div>
+  ${html || `<div class="card"><p class="empty" style="margin:0;font-size:16px">${all.length?"No hay acciones de este tipo todavía.":"Aún no hay acciones. Todo lo que hagas en la partida aparecerá aquí: daño, curación, tiradas, conjuros, descansos, dinero y objetos."}</p></div>`}
+  ${list.length>shown.length?`<button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="hmore">Ver ${Math.min(150,list.length-shown.length)} más</button>`:""}
+  <div class="row" style="gap:8px;flex-wrap:wrap">
+    <button class="btn pri" style="flex:1" data-act="hsess">Iniciar sesión ${sessions+1}</button>
+    ${all.length?`<button class="btn ghost" data-act="hclear">Borrar historial</button>`:""}
+  </div>`;
+}
+
 const TABS = ["combate","habilidades","conjuros","aprender","inventario","personaje"];
 
 /* ---------------- render: inventario ---------------- */
@@ -1075,12 +1150,14 @@ function renderLearnList(){
 }
 function route(){
   const h = (location.hash||"").slice(1);
-  const tab = TABS.includes(h) ? h : "combate";
-  TABS.forEach(t=>{
+  const views = [...TABS, "historial"];
+  const tab = views.includes(h) ? h : "combate";
+  views.forEach(t=>{
     document.getElementById("v-"+t).classList.toggle("on", t===tab);
-    document.querySelector(`nav a[data-tab="${t}"]`).toggleAttribute("aria-current", t===tab);
-    if(t===tab) document.querySelector(`nav a[data-tab="${t}"]`).setAttribute("aria-current","page");
+    const a = t==="historial" ? document.getElementById("hbtn") : document.querySelector(`nav a[data-tab="${t}"]`);
+    if(a){ if(t===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
   });
+  if(tab==="historial") renderHistory();
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
@@ -1096,6 +1173,7 @@ function castSpell(s, ritual){
     const prev = S.conc; S.conc = s.n;
     if(prev && prev!==s.n) toast(`Dejas de concentrarte en ${prev}`);
   }
+  H("conjuro", `Lanzaste ${s.n}`, ritual ? "Como ritual, sin gastar espacio" : s.lvl ? `Espacio de nivel 1 · quedan ${slotsLeft()} de 2` : "Truco");
   save(); renderAll();
   if(s.missile){ rollMissiles(); return; }
   if(s.save){
@@ -1118,20 +1196,20 @@ document.addEventListener("click", e=>{
         <div class="row" style="gap:8px"><input id="tempin" type="number" inputmode="numeric" min="0" value="${S.temp||""}" style="flex:1;font:700 22px 'Alegreya Sans',sans-serif;text-align:center;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink)">
         <button class="btn pri" data-act="settemp">Guardar</button></div>`);
       break;}
-    case "settemp":{ const v=parseInt($("#tempin").value,10); S.temp = isNaN(v)||v<0?0:v; save(); renderAll(); closeSheet(); break;}
+    case "settemp":{ const v=parseInt($("#tempin").value,10); S.temp = isNaN(v)||v<0?0:v; H("combate", `PG temporales: ${S.temp}`, pg()); save(); renderAll(); closeSheet(); break;}
     case "editmax":{
       openSheet(`<h3>PG máximos</h3><p class="muted" style="margin-top:0">A nivel 1 un mago con Constitución +1 tiene 7.</p>
         <div class="row" style="gap:8px"><input id="maxin" type="number" inputmode="numeric" min="1" value="${S.hpMax}" style="flex:1;font:700 22px 'Alegreya Sans',sans-serif;text-align:center;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink)">
         <button class="btn pri" data-act="setmax">Guardar</button></div>`);
       break;}
-    case "setmax":{ const v=parseInt($("#maxin").value,10); if(v>0){ S.hpMax=v; S.hp=Math.min(S.hp,v); save(); renderAll(); } closeSheet(); break;}
+    case "setmax":{ const v=parseInt($("#maxin").value,10); if(v>0){ S.hpMax=v; S.hp=Math.min(S.hp,v); H("sistema", `PG máximos: ${v}`); save(); renderAll(); } closeSheet(); break;}
     case "acinfo":{
       const parts = [S.effects.mageArmor?"Armadura de mago 13":"Base 10","Destreza +2"];
       if(S.effects.shield) parts.push("Escudo +5");
       showResult("Clase de armadura", ac(), parts.join(" · "), S.effects.mageArmor?"":"Lanza Armadura de mago para subir a 15", "", "");
       break;}
     case "init": rollD20("Iniciativa", 2); break;
-    case "slot":{ const i=+el.dataset.i; const left=slotsLeft(); S.slotsUsed = i<left ? 2-i : 2-(i+1); S.slotsUsed=Math.max(0,Math.min(2,S.slotsUsed)); save(); renderAll(); break;}
+    case "slot":{ const i=+el.dataset.i; const left=slotsLeft(); S.slotsUsed = i<left ? 2-i : 2-(i+1); S.slotsUsed=Math.max(0,Math.min(2,S.slotsUsed)); H("conjuro", `Espacios de conjuro ajustados`, `Quedan ${slotsLeft()} de 2`); save(); renderAll(); break;}
     case "atk":{
       const k = el.dataset.key;
       if(k==="firebolt") rollD20("Rayo de fuego", 4, {dmg:true, key:k});
@@ -1144,22 +1222,22 @@ document.addEventListener("click", e=>{
     case "lhide": UI.hideKnown=!UI.hideKnown; renderLearnList(); el.setAttribute("aria-pressed", UI.hideKnown); break;
     case "dmgroll":{
       const crit = el.dataset.crit==="1", k = el.dataset.key;
-      if(k==="unarmed"){ addLog("Golpe sin armas (daño)", 2); showResult("Golpe sin armas", 2, "1 + Fuerza 1", "Daño contundente", "", ""); break; }
+      if(k==="unarmed"){ addLog("Golpe sin armas (daño)", 2, "1 + Fuerza 1 · contundente"); showResult("Golpe sin armas", 2, "1 + Fuerza 1", "Daño contundente", "", ""); break; }
       if(DMG[k]) rollDamage(DMG[k].l, DMG[k], crit);
       break;}
     case "cast":{ const s=SPELLS.find(x=>x.id===el.dataset.id); castSpell(s,false); break;}
     case "ritual":{ const s=SPELLS.find(x=>x.id===el.dataset.id); castSpell(s,true); break;}
-    case "endfx":{ const k=el.dataset.k; if(k==="conc") S.conc=null; else S.effects[k]=false; save(); renderAll(); break;}
-    case "cond":{ const c=el.dataset.c; S.conditions = S.conditions.includes(c) ? S.conditions.filter(x=>x!==c) : [...S.conditions,c]; save(); renderAll(); break;}
-    case "ds": { const i=+el.dataset.i; S.death.s = S.death.s>i ? i : i+1; save(); renderAll(); break;}
-    case "df": { const i=+el.dataset.i; S.death.f = S.death.f>i ? i : i+1; save(); renderAll(); break;}
+    case "endfx":{ const k=el.dataset.k; H("conjuro", k==="conc"?`Terminó la concentración en ${S.conc}`:`Terminó ${k==="shield"?"Escudo":"Armadura de mago"}`); if(k==="conc") S.conc=null; else S.effects[k]=false; save(); renderAll(); break;}
+    case "cond":{ const c=el.dataset.c; const had=S.conditions.includes(c); S.conditions = had ? S.conditions.filter(x=>x!==c) : [...S.conditions,c]; H("combate", had?`Ya no estás ${c.toLowerCase()}`:`Condición: ${c}`); save(); renderAll(); break;}
+    case "ds": { const i=+el.dataset.i; S.death.s = S.death.s>i ? i : i+1; H("combate", `Éxitos contra muerte: ${S.death.s}`); save(); renderAll(); break;}
+    case "df": { const i=+el.dataset.i; S.death.f = S.death.f>i ? i : i+1; H("combate", `Fallos contra muerte: ${S.death.f}`); save(); renderAll(); break;}
     case "deathroll":{
       const r = d(20); let note;
       if(r===20){ S.hp=1; S.death={s:0,f:0}; note="¡Recuperas 1 PG y despiertas!"; }
       else if(r===1){ S.death.f=Math.min(3,S.death.f+2); note="Dos fallos"; }
       else if(r>=10){ S.death.s=Math.min(3,S.death.s+1); note="Éxito"; }
       else { S.death.f=Math.min(3,S.death.f+1); note="Fallo"; }
-      addLog("Salvación contra muerte", r); save(); renderAll();
+      addLog("Salvación contra muerte", r, note); save(); renderAll();
       showResult("Salvación contra muerte", r, "1d20, sin modificador", note, r>=10?"crit":"fum", "");
       break;}
     case "short":{
@@ -1169,8 +1247,8 @@ document.addEventListener("click", e=>{
         <div class="opt"><div>Gastar dado de golpe<small>1d6 + 1 PG. Te queda ${1-S.hitDiceUsed}.</small></div><button class="btn heal sm" data-act="hd" ${canHD?"":"disabled"}>Tirar</button></div>
         <div class="opt"><div>Recuperación arcana<small>Recupera un espacio de nivel 1, una vez al día.</small></div><button class="btn pri sm" data-act="arcane" ${canAR?"":"disabled"}>Recuperar</button></div>`);
       break;}
-    case "hd":{ const r=d(6); const h=r+1; S.hitDiceUsed=1; S.hp=Math.min(S.hpMax,S.hp+h); save(); renderAll(); showResult("Dado de golpe", h, `1d6 [${r}] + 1`, `Ahora tienes ${S.hp} PG`, "crit", ""); break;}
-    case "arcane":{ S.arcaneUsed=true; S.slotsUsed=Math.max(0,S.slotsUsed-1); save(); renderAll(); closeSheet(); toast(`Recuperas un espacio. Tienes ${slotsLeft()} de 2`); break;}
+    case "hd":{ const r=d(6); const h=r+1; S.hitDiceUsed=1; S.hp=Math.min(S.hpMax,S.hp+h); H("descanso", `Descanso corto: gastaste tu dado de golpe y recuperaste ${h} PG`, `1d6 [${r}] + 1 · ${pg()}`); save(); renderAll(); showResult("Dado de golpe", h, `1d6 [${r}] + 1`, `Ahora tienes ${S.hp} PG`, "crit", ""); break;}
+    case "arcane":{ S.arcaneUsed=true; S.slotsUsed=Math.max(0,S.slotsUsed-1); H("descanso", "Recuperación arcana", `Quedan ${slotsLeft()} de 2 espacios`); save(); renderAll(); closeSheet(); toast(`Recuperas un espacio. Tienes ${slotsLeft()} de 2`); break;}
     case "long":{
       openSheet(`<h3>Descanso largo</h3><p class="muted" style="margin-top:0">Recuperas todos los PG, los espacios, el dado de golpe y la Recuperación arcana. Terminan Armadura de mago, Escudo y la concentración.</p>
         <button class="btn pri" style="width:100%" data-act="dolong">Descansar 4 horas de trance</button>`);
@@ -1178,6 +1256,7 @@ document.addEventListener("click", e=>{
     case "dolong":{
       Object.assign(S,{hp:S.hpMax,temp:0,slotsUsed:0,hitDiceUsed:0,arcaneUsed:false,death:{s:0,f:0},conc:null,effects:{mageArmor:false,shield:false}});
       S.conditions = S.conditions.filter(c=>c==="Agotamiento");
+      H("descanso", "Descanso largo", "Recuperaste todos los PG, espacios y el dado de golpe");
       save(); renderAll(); closeSheet(); toast("Descanso largo completado"); break;}
     case "mode": S.mode=el.dataset.m; save(); renderSkills(); break;
     case "check":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Prueba de ${a.n}`, a.m); break;}
@@ -1188,13 +1267,14 @@ document.addEventListener("click", e=>{
       const id=el.dataset.id;
       if(S.prepared.includes(id)) S.prepared=S.prepared.filter(x=>x!==id);
       else { if(S.prepared.length>=4){ toast("Ya tienes 4 preparados. Quita uno primero"); break; } S.prepared=[...S.prepared,id]; }
+      { const sp=SPELLS.find(x=>x.id===id); H("conjuro", `${S.prepared.includes(id)?"Preparaste":"Dejaste de preparar"} ${sp?sp.n:id}`); }
       save(); renderSpells(); break;}
     case "dice": openDice(); break;
     case "itoggle":{ const id="it-"+el.dataset.id; UI.open[id]=!UI.open[id]; renderInv(); break;}
-    case "iq":{ const it=S.items.find(i=>i.id===el.dataset.id); if(!it) break; it.q=Math.max(0,it.q+(+el.dataset.v)); if(it.q===0) toast(`Te quedaste sin ${it.n.toLowerCase()}`); save(); renderInv(); break;}
+    case "iq":{ const it=S.items.find(i=>i.id===el.dataset.id); if(!it) break; const q0=it.q; it.q=Math.max(0,it.q+(+el.dataset.v)); if(it.q!==q0) H("objeto", `${it.q<q0?"Usaste":"Añadiste"} 1 · ${it.n}`, `Quedan ${it.q}`); if(it.q===0) toast(`Te quedaste sin ${it.n.toLowerCase()}`); save(); renderInv(); break;}
     case "istack":{ const it=S.items.find(i=>i.id===el.dataset.id); if(it){ it.stack=true; save(); renderInv(); } break;}
-    case "idel":{ const it=S.items.find(i=>i.id===el.dataset.id); if(!it) break; S.items=S.items.filter(i=>i!==it); save(); renderInv();
-      toast(`Quitaste ${it.n}`, "Deshacer", ()=>{ S.items.push(it); save(); renderInv(); }); break;}
+    case "idel":{ const it=S.items.find(i=>i.id===el.dataset.id); if(!it) break; S.items=S.items.filter(i=>i!==it); H("objeto", `Quitaste ${it.n}`); save(); renderInv();
+      toast(`Quitaste ${it.n}`, "Deshacer", ()=>{ S.items.push(it); H("objeto", `Recuperaste ${it.n}`); save(); renderInv(); }); break;}
     case "iadd":
       openSheet(`<h3>Añadir objeto</h3>
         <input class="field" id="itn" placeholder="Nombre, por ejemplo Poción de curación" maxlength="60">
@@ -1209,14 +1289,15 @@ document.addEventListener("click", e=>{
       const n=$("#itn").value.trim(); if(!n){ toast("Escribe el nombre del objeto"); break; }
       const q=Math.max(1, parseInt($("#itq").value,10)||1);
       S.items.push({id:"u"+Date.now(), n, en:"", q, stack:q>1, cat:UI.newCat, d:$("#itd").value.trim()});
+      H("objeto", `Obtuviste ${q>1?q+" × ":""}${n}`, UI.newCat);
       save(); renderInv(); closeSheet(); toast(`Añadiste ${n}`); break;}
     case "money": moneySheet(el.dataset.m); break;
     case "mcoin": UI.mcoin=el.dataset.c; document.querySelectorAll('[data-act="mcoin"]').forEach(b=>b.setAttribute("aria-pressed", b.dataset.c===UI.mcoin)); break;
     case "mgain":{ const v=parseInt($("#mamt").value,10); if(!(v>0)){ toast("Escribe una cantidad"); break; }
-      S.coins[UI.mcoin]+=v; save(); renderInv(); closeSheet(); toast(`Recibes ${v} ${UI.mcoin}`); break;}
+      S.coins[UI.mcoin]+=v; H("dinero", `Recibiste ${v} ${UI.mcoin}`, `Total: ${fmtPo(purseValue())} po`); save(); renderInv(); closeSheet(); toast(`Recibes ${v} ${UI.mcoin}`); break;}
     case "mspend":{ const v=parseInt($("#mamt").value,10); if(!(v>0)){ toast("Escribe una cantidad"); break; }
       const k=UI.mcoin;
-      if(S.coins[k]>=v){ S.coins[k]-=v; save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${k}`); break; }
+      if(S.coins[k]>=v){ S.coins[k]-=v; H("dinero", `Gastaste ${v} ${k}`, `Total: ${fmtPo(purseValue())} po`); save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${k}`); break; }
       const rate={pc:1,pp:10,pe:50,po:100,pt:1000};
       const totalPc=Object.keys(rate).reduce((t,c)=>t+S.coins[c]*rate[c],0), cost=v*rate[k];
       if(totalPc<cost){ toast("No tienes suficiente dinero"); break; }
@@ -1224,6 +1305,7 @@ document.addEventListener("click", e=>{
       const pt=Math.min(S.coins.pt, Math.floor(rest/1000)); rest-=pt*1000;
       const po=Math.floor(rest/100); rest-=po*100; const pp=Math.floor(rest/10); rest-=pp*10;
       S.coins={pc:rest,pp,pe:0,po,pt};
+      H("dinero", `Gastaste ${v} ${k} (con cambio)`, `Total: ${fmtPo(purseValue())} po`);
       save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${k} y recibes el cambio`); break;}
     case "die": rollFree(diceN, +el.dataset.d, diceMod); break;
     case "dn": diceN=Math.max(1,Math.min(10,diceN+(+el.dataset.v))); openDice(); break;
@@ -1231,8 +1313,15 @@ document.addEventListener("click", e=>{
     case "reset":
       openSheet(`<h3>Reiniciar la hoja</h3><p class="muted" style="margin-top:0">Vuelve a los valores iniciales: PG, espacios, inventario, monedas, conjuros preparados y notas.</p><button class="btn dmg" style="width:100%" data-act="doreset">Reiniciar todo</button>`);
       break;
-    case "doreset": S=Object.assign(structuredClone(DEFAULT),{lastBackup:S.lastBackup}); save(); flush(); renderAll(); closeSheet(); toast("Hoja reiniciada"); break;
+    case "doreset": S=Object.assign(structuredClone(DEFAULT),{lastBackup:S.lastBackup, history:S.history}); H("sistema","Reiniciaste la hoja"); save(); flush(); renderAll(); closeSheet(); toast("Hoja reiniciada"); break;
     case "backup": makeBackup(); break;
+    case "hf": UI.hf=el.dataset.k; UI.hn=150; renderHistory(); break;
+    case "hmore": UI.hn+=150; renderHistory(); break;
+    case "hsess":{ const n=(S.history||[]).filter(e=>e.k==="sesion").length+1; H("sesion", `Sesión ${n}`); save(); renderHistory(); toast(`Sesión ${n} iniciada`); break;}
+    case "hclear":
+      openSheet(`<h3>Borrar historial</h3><p class="muted" style="margin-top:0">Se borran todas las acciones registradas. Tu personaje no cambia.</p><button class="btn dmg" style="width:100%" data-act="dohclear">Borrar historial</button>`);
+      break;
+    case "dohclear":{ const prev=S.history; S.history=[]; save(); renderHistory(); closeSheet(); toast("Historial borrado","Deshacer",()=>{ S.history=prev; save(); renderHistory(); }); break;}
     case "restore": document.getElementById("restoreFile").click(); break;
     case "export":{
       const data = JSON.stringify(Object.assign({}, S, {log:[]}));
@@ -1258,11 +1347,18 @@ document.addEventListener("click", e=>{
         const d = JSON.parse($("#imp").value);
         if(!d || typeof d!=="object" || typeof d.hp!=="number" || !d.coins) throw 0;
         const prev = JSON.stringify(S);
-        S = Object.assign(structuredClone(DEFAULT), d); save(); flush(); renderAll(); renderInv(); closeSheet();
+        S = Object.assign(structuredClone(DEFAULT), d); H("sistema","Cargaste un progreso copiado"); save(); flush(); renderAll(); renderInv(); closeSheet();
         toast("Progreso cargado", "Deshacer", ()=>{ S=JSON.parse(prev); save(); renderAll(); renderInv(); });
       }catch(e){ toast("Ese texto no es un progreso válido del companion"); }
       break;}
   }
+});
+document.addEventListener("focusin", e=>{ if(e.target.dataset && e.target.dataset.coin) e.target.dataset.prev = S.coins[e.target.dataset.coin]; });
+document.addEventListener("change", e=>{
+  const k = e.target.dataset && e.target.dataset.coin; if(!k) return;
+  const prev = +e.target.dataset.prev, now = S.coins[k];
+  if(!isNaN(prev) && prev!==now){ H("dinero", `Ajustaste ${k}: ${prev} → ${now}`, `Total: ${fmtPo(purseValue())} po`); save(); }
+  e.target.dataset.prev = now;
 });
 document.addEventListener("input", e=>{
   if(e.target.id==="amt") UI.amount = e.target.value;
@@ -1270,7 +1366,7 @@ document.addEventListener("input", e=>{
   if(e.target.id==="lq"){ UI.q = e.target.value; renderLearnList(); }
   if(e.target.dataset.coin){ const v=parseInt(e.target.value,10); S.coins[e.target.dataset.coin]=isNaN(v)||v<0?0:v; save(); const t=$("#ptotal"); if(t) t.innerHTML=fmtPo(purseValue())+"<span> po</span>"; }
 });
-$("#insp").addEventListener("click",()=>{ S.insp=!S.insp; save(); renderHeader(); toast(S.insp?"Tienes inspiración heroica":"Inspiración gastada"); });
+$("#insp").addEventListener("click",()=>{ S.insp=!S.insp; H("combate", S.insp?"Obtuviste inspiración heroica":"Gastaste la inspiración heroica"); save(); renderHeader(); toast(S.insp?"Tienes inspiración heroica":"Inspiración gastada"); });
 
 /* dice tray */
 let diceN=1, diceMod=0;
