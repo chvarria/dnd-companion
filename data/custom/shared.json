@@ -1,0 +1,73 @@
+{
+ "_note": "Contenido fuera del SRD 5.2 compartido por todos los personajes. Solo nombre, datos básicos y una descripción breve propia.",
+ "spells": [
+  {
+   "id": "friends",
+   "name": "Friends",
+   "es": "Amistad",
+   "level": 0,
+   "school": "enchantment",
+   "concentration": true,
+   "ritual": false,
+   "classes": [
+    "wizard",
+    "sorcerer",
+    "warlock"
+   ],
+   "short": "Influyes mágicamente en una criatura para que te trate con simpatía durante un minuto.",
+   "custom": true,
+   "source": "PHB 2024 (fuera del SRD)"
+  },
+  {
+   "id": "thunderclap",
+   "name": "Thunderclap",
+   "es": "Atronar",
+   "level": 0,
+   "school": "evocation",
+   "concentration": false,
+   "ritual": false,
+   "classes": [
+    "wizard",
+    "sorcerer",
+    "warlock"
+   ],
+   "short": "Cada criatura a 5 pies de ti hace una salvación de Constitución o recibe 1d6 de daño de trueno.",
+   "custom": true,
+   "source": "PHB 2024 (fuera del SRD)"
+  },
+  {
+   "id": "toll-the-dead",
+   "name": "Toll the Dead",
+   "es": "Toque de difuntos",
+   "level": 0,
+   "school": "necromancy",
+   "concentration": false,
+   "ritual": false,
+   "classes": [
+    "wizard",
+    "cleric",
+    "warlock"
+   ],
+   "short": "Una campana fúnebre suena para una criatura a hasta 60 pies: salvación de Sabiduría o recibe 1d8 necrótico, 1d12 si ya está herida.",
+   "custom": true,
+   "source": "PHB 2024 (fuera del SRD)"
+  },
+  {
+   "id": "witch-bolt",
+   "name": "Witch Bolt",
+   "es": "Saeta de bruja",
+   "level": 1,
+   "school": "evocation",
+   "concentration": true,
+   "ritual": false,
+   "classes": [
+    "wizard",
+    "sorcerer",
+    "warlock"
+   ],
+   "short": "Un rayo te une al objetivo; si impacta, puedes seguir dañándolo cada turno con una acción adicional.",
+   "custom": true,
+   "source": "PHB 2024 (fuera del SRD)"
+  }
+ ]
+}
