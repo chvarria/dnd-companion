@@ -1,0 +1,150 @@
+{
+ "id": "herneval",
+ "schema": 1,
+ "name": "Herneval",
+ "portrait": "herneval/portrait.svg",
+ "level": 1,
+ "class": "wizard",
+ "subclass": null,
+ "species": {
+  "id": "elf",
+  "lineage": "wood-elf",
+  "choices": {
+   "keen-senses": "insight"
+  }
+ },
+ "background": {
+  "id": "hermit"
+ },
+ "alignment": "Caótico bueno",
+ "abilities": {
+  "base": {
+   "str": 12,
+   "dex": 14,
+   "con": 12,
+   "int": 15,
+   "wis": 12,
+   "cha": 11
+  },
+  "bonus": {},
+  "_note": "Puntuaciones finales de la hoja original (ya incluyen los aumentos del trasfondo)."
+ },
+ "proficiencies": {
+  "skills": [
+   "investigation",
+   "medicine",
+   "insight",
+   "religion",
+   "stealth"
+  ],
+  "weapons": "Armas sencillas",
+  "armor": "Ninguna",
+  "tools": [
+   "Útiles de herborista"
+  ],
+  "languages": [
+   "Común",
+   "Élfico"
+  ]
+ },
+ "spellcasting": {
+  "ability": "int"
+ },
+ "spells": {
+  "cantrips": [
+   "fire-bolt",
+   "blade-ward",
+   "mending"
+  ],
+  "book": [
+   "mage-armor",
+   "shield",
+   "magic-missile",
+   "sleep",
+   "grease",
+   "detect-magic"
+  ],
+  "prepared": [
+   "mage-armor",
+   "shield",
+   "magic-missile",
+   "sleep"
+  ]
+ },
+ "equipment": {
+  "armor": null,
+  "shield": false,
+  "weapons": [
+   {
+    "id": "quarterstaff",
+    "versatile": "1d8"
+   }
+  ],
+  "coins": {
+   "pc": 0,
+   "pp": 0,
+   "pe": 0,
+   "po": 100,
+   "pt": 0
+  }
+ },
+ "feats": [
+  "healer"
+ ],
+ "personality": {
+  "traits": "Deseoso de compartir sabiduría e ideas; reservado al principio. Observa antes de hablar.",
+  "ideal": "La lógica y la razón no deben nublar el sentido del bien y del mal.",
+  "bond": "El bien mayor está por encima de los intereses individuales.",
+  "flaw": "Le gusta guardar secretos."
+ },
+ "custom": {
+  "_note": "Contenido propio (capa 3): lo que no está en el SRD 5.2.",
+  "backgrounds": [
+   {
+    "id": "hermit",
+    "name": "Hermit",
+    "es": "Ermitaño",
+    "abilities": [],
+    "skills": [
+     "medicine",
+     "religion"
+    ],
+    "tool": "Herbalism Kit",
+    "feat": "Healer",
+    "custom": true
+   }
+  ],
+  "feats": [
+   {
+    "id": "healer",
+    "name": "Healer",
+    "es": "Sanador",
+    "type": "Origin",
+    "custom": true,
+    "desc": "Con un equipo de sanador puedes atender a una criatura para que gaste un dado de golpe y recupere HP. Repites los 1 en tus dados de curación."
+   }
+  ],
+  "spells": [
+   {
+    "id": "blade-ward",
+    "name": "Blade Ward",
+    "es": "Cuchilla protectora",
+    "level": 0,
+    "school": "abjuration",
+    "time": "Action",
+    "range": "Self",
+    "duration": "Concentration, up to 1 minute",
+    "concentration": true,
+    "ritual": false,
+    "attack": false,
+    "save": null,
+    "damage": null,
+    "classes": [
+     "wizard"
+    ],
+    "custom": true,
+    "desc": "Mientras dure, cada vez que alguien te ataque resta 1d4 a su tirada de ataque."
+   }
+  ]
+ }
+}
