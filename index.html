@@ -937,18 +937,32 @@ function updateCbar(){
   c.innerHTML = parts.filter(Boolean).join("");
 }
 const CBAR_VIEWS = {combate:"#v-combate .hpcard", habilidades:"#v-habilidades .seg", conjuros:"#v-conjuros .sbar", aprender:"#v-aprender > :first-child", inventario:"#v-inventario > :first-child", personaje:"#v-personaje > :first-child", historial:"#v-historial > :first-child", ayuda:"#v-ayuda > :first-child"};
+/* Barra compacta: aparece cuando la parte de arriba de la vista ya no se ve.
+   Se calcula con el scroll (más fiable en Safari del iPad que IntersectionObserver)
+   y en páginas cortas también aparece al llegar al final. */
+let cbarRaf=0, cbarBound=false;
+function cbarCheck(){
+  cbarRaf=0;
+  const c=document.getElementById("cbar"); if(!c) return;
+  const sel=CBAR_VIEWS[curView()], el=sel && document.querySelector(sel);
+  const y=window.scrollY||document.documentElement.scrollTop||0;
+  const max=Math.max(0, document.documentElement.scrollHeight-window.innerHeight);
+  let on=false;
+  if(el && y>8){
+    const r=el.getBoundingClientRect();
+    on = r.bottom < 80 || (max>24 && y>=max-2);
+  }
+  c.classList.toggle("on", on);
+}
 function watchHp(){
-  const c=document.getElementById("cbar");
-  if(!c||!("IntersectionObserver" in window)) return;
-  if(hpObs) hpObs.disconnect();
-  hpObs=new IntersectionObserver(entries=>{
-    for(const e of entries){
-      const view=e.target.closest(".view");
-      if(!view || !view.classList.contains("on")) continue;
-      c.classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top<0);
-    }
-  }, {rootMargin:"-80px 0px 0px 0px"});
-  Object.values(CBAR_VIEWS).forEach(sel=>{ const el=document.querySelector(sel); if(el) hpObs.observe(el); });
+  if(!cbarBound){
+    cbarBound=true;
+    const q=()=>{ if(!cbarRaf) cbarRaf=requestAnimationFrame(cbarCheck); };
+    window.addEventListener("scroll", q, {passive:true});
+    window.addEventListener("resize", q);
+    window.addEventListener("orientationchange", q);
+  }
+  cbarCheck();
 }
 function renderCombat(){
   const pct = Math.max(0, Math.min(100, S.hp/S.hpMax*100));
