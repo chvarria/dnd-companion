@@ -116,5 +116,175 @@
   "thunderwave": "Onda atronadora",
   "true-strike": "Golpe certero",
   "unseen-servant": "Sirviente invisible"
+ },
+ "spellText": {
+  "fire-bolt": {
+   "time": "Acción",
+   "range": "120 pies",
+   "dur": "Instantáneo",
+   "desc": "Lanzas una mota de fuego contra una criatura u objeto. Haz un ataque de conjuro a distancia: si impacta, causa 1d10 de daño de fuego. Los objetos inflamables que nadie lleve encima se prenden."
+  },
+  "blade-ward": {
+   "time": "Acción",
+   "range": "Personal",
+   "dur": "Concentración, 1 min",
+   "desc": "Mientras dure, cada vez que alguien te ataque resta 1d4 a su tirada de ataque."
+  },
+  "mending": {
+   "time": "1 minuto",
+   "range": "Toque",
+   "dur": "Instantáneo",
+   "desc": "Reparas una sola rotura o desgarro en un objeto: un eslabón roto, una llave partida, una capa rasgada. No deja rastro del daño anterior."
+  },
+  "druidcraft": {
+   "time": "Acción",
+   "range": "30 pies",
+   "dur": "Instantáneo",
+   "desc": "Pequeños prodigios de la naturaleza: predices el clima de las próximas 24 horas, haces brotar una flor o abrir un capullo, creas un efecto sensorial inofensivo como hojas que caen o una brisa, o enciendes y apagas una vela."
+  },
+  "mage-armor": {
+   "time": "Acción",
+   "range": "Toque",
+   "dur": "8 horas",
+   "desc": "Una fuerza mágica protectora envuelve a una criatura voluntaria que no lleve armadura. Su AC base pasa a ser 13 + su modificador de Destreza. Termina si se pone armadura."
+  },
+  "shield": {
+   "time": "Reacción",
+   "range": "Personal",
+   "dur": "1 asalto",
+   "desc": "Úsalo cuando un ataque te impacte o te apunte Proyectil mágico. Ganas +5 a la AC hasta el inicio de tu siguiente turno, incluso contra el ataque que lo provocó, y no recibes daño de Proyectil mágico."
+  },
+  "magic-missile": {
+   "time": "Acción",
+   "range": "120 pies",
+   "dur": "Instantáneo",
+   "desc": "Creas tres dardos de fuerza mágica que siempre aciertan. Cada uno causa 1d4 + 1 de daño de fuerza; puedes repartirlos entre una o varias criaturas que veas."
+  },
+  "sleep": {
+   "time": "Acción",
+   "range": "60 pies",
+   "dur": "Concentración, 1 min",
+   "desc": "Cada criatura que elijas en una esfera de 5 pies de radio hace una salvación de Sabiduría (DC 12). Si falla, queda Incapacitada hasta el final de su siguiente turno; si vuelve a fallar entonces, cae Inconsciente mientras dure el conjuro, hasta que reciba daño o alguien la despierte. Las criaturas que no duermen o son inmunes al agotamiento lo superan automáticamente."
+  },
+  "grease": {
+   "time": "Acción",
+   "range": "60 pies",
+   "dur": "1 minuto",
+   "desc": "Cubres de grasa resbaladiza un cuadrado de 10 pies. Es terreno difícil. Quien esté en él al aparecer, entre en él o termine su turno ahí, hace una salvación de Destreza (DC 12) o cae Derribado."
+  },
+  "detect-magic": {
+   "time": "Acción",
+   "range": "Personal",
+   "dur": "Concentración, 10 min",
+   "desc": "Percibes la presencia de magia a 30 pies de ti. Con una acción puedes ver un aura tenue alrededor de cualquier criatura u objeto mágico visible y conocer su escuela de magia. Lo bloquean 1 pie de piedra, 1 pulgada de metal o una lámina de plomo."
+  }
+ },
+ "spellShort": {
+  "acid-splash": "Una burbuja de ácido estalla en una esfera de 5 pies de radio a hasta 60 pies. Quienes estén dentro hacen una salvación de Destreza o reciben 1d6 de daño de ácido.",
+  "chill-touch": "Ataque de conjuro cuerpo a cuerpo: 1d10 de daño necrótico y el objetivo no puede recuperar HP hasta el final de tu siguiente turno.",
+  "dancing-lights": "Creas hasta cuatro luces del tamaño de una antorcha que flotan y puedes mover por el aire.",
+  "elementalism": "Manipulas los elementos a pequeña escala: una ráfaga de aire, unas chispas, un poco de agua o tierra moldeada.",
+  "fire-bolt": "Ataque de conjuro a distancia de 120 pies: 1d10 de daño de fuego. Prende objetos inflamables.",
+  "light": "Un objeto que tocas emite luz brillante en un radio de 20 pies durante una hora.",
+  "mage-hand": "Una mano espectral a hasta 30 pies manipula objetos, abre puertas y recoge cosas ligeras.",
+  "mending": "Reparas una rotura o desgarro en un objeto con un simple toque.",
+  "message": "Susurras un mensaje a una criatura a hasta 120 pies; solo ella lo oye y puede responderte.",
+  "minor-illusion": "Creas un sonido o la imagen de un objeto durante un minuto. Quien la investigue con éxito descubre que es falsa.",
+  "poison-spray": "Ataque de conjuro a distancia de 30 pies: 1d12 de daño de veneno.",
+  "prestidigitation": "Pequeños trucos de mago: limpiar o ensuciar, encender una vela, enfriar o dar sabor, chispas o marcas que duran una hora.",
+  "ray-of-frost": "Ataque de conjuro a distancia de 60 pies: 1d8 de frío y su velocidad baja 10 pies hasta tu siguiente turno.",
+  "shocking-grasp": "Ataque de conjuro cuerpo a cuerpo: 1d8 de relámpago y el objetivo no puede hacer ataques de oportunidad hasta su siguiente turno.",
+  "true-strike": "Atacas con un arma usando tu Inteligencia en lugar de Fuerza o Destreza para el ataque y el daño.",
+  "alarm": "Proteges una puerta, ventana o zona durante 8 horas: te avisa cuando alguien entra sin permiso.",
+  "burning-hands": "Un cono de fuego de 15 pies: salvación de Destreza o 3d6 de daño de fuego, la mitad si la superan.",
+  "charm-person": "Un humanoide hace una salvación de Sabiduría o queda Hechizado por ti durante una hora.",
+  "chromatic-orb": "Ataque de conjuro a distancia de 90 pies: 3d8 de daño del tipo que elijas (ácido, frío, fuego, relámpago, veneno o trueno).",
+  "color-spray": "Un cono de luces cegadoras de 15 pies: salvación de Constitución o quedan Cegados hasta el final de tu siguiente turno.",
+  "comprehend-languages": "Durante una hora entiendes cualquier idioma que oigas o leas.",
+  "detect-magic": "Percibes la magia a 30 pies de ti y puedes ver su aura y su escuela.",
+  "disguise-self": "Cambias tu apariencia, ropa y equipo durante una hora.",
+  "expeditious-retreat": "Puedes usar la acción de Correr como acción adicional cada turno.",
+  "false-life": "Ganas 2d4 + 4 HP temporales.",
+  "feather-fall": "Reacción: hasta cinco criaturas que caen descienden lentamente y no reciben daño.",
+  "find-familiar": "Invocas un espíritu con forma animal que te sirve de familiar: explora, distrae y te deja ver a través de sus sentidos.",
+  "fog-cloud": "Una esfera de niebla de 20 pies de radio que oscurece por completo la zona.",
+  "grease": "Un cuadrado de 10 pies resbaladizo: terreno difícil y salvación de Destreza para no caer Derribado.",
+  "ice-knife": "Lanzas un fragmento de hielo (1d10 perforante) que luego estalla y daña con frío a quienes están alrededor.",
+  "identify": "Descubres las propiedades mágicas de un objeto o los conjuros que afectan a una criatura.",
+  "illusory-script": "Escribes un mensaje secreto que solo las criaturas que elijas pueden leer.",
+  "jump": "Una criatura puede dar saltos enormes durante un minuto.",
+  "longstrider": "La velocidad de una criatura aumenta 10 pies durante una hora.",
+  "mage-armor": "Sin armadura, tu AC base pasa a 13 + Destreza durante 8 horas.",
+  "magic-missile": "Tres dardos que siempre aciertan, 1d4 + 1 de daño de fuerza cada uno.",
+  "protection-from-evil-and-good": "Aberraciones, celestiales, elementales, feéricos, demonios y no muertos tienen desventaja al atacar a la criatura protegida.",
+  "ray-of-sickness": "Ataque de conjuro a distancia: 2d8 de daño de veneno y el objetivo queda Envenenado.",
+  "shield": "Reacción: +5 a la AC hasta el inicio de tu siguiente turno.",
+  "silent-image": "Creas la imagen de un objeto, criatura o fenómeno que cabe en un cubo de 15 pies. Puedes moverla.",
+  "sleep": "Las criaturas en una esfera de 5 pies pueden quedar Incapacitadas y luego Inconscientes.",
+  "hideous-laughter": "Una criatura hace una salvación de Sabiduría o cae al suelo riendo, Derribada e Incapacitada.",
+  "floating-disk": "Un disco de fuerza te sigue y carga hasta 500 libras durante una hora.",
+  "thunderwave": "Un cubo de 15 pies de trueno: salvación de Constitución o 2d8 de daño y son empujados 10 pies.",
+  "unseen-servant": "Una fuerza invisible hace tareas simples por ti durante una hora."
+ },
+ "fx": {
+  "mending": {
+   "v": "Repara",
+   "s": "objeto"
+  },
+  "druidcraft": {
+   "v": "Efecto",
+   "s": "natural"
+  },
+  "detect-magic": {
+   "v": "30 pies",
+   "s": "detecta"
+  },
+  "blade-ward": {
+   "v": "−1d4",
+   "s": "a su ataque"
+  }
+ },
+ "damage": {
+  "acid": "ácido",
+  "bludgeoning": "contundente",
+  "cold": "frío",
+  "fire": "fuego",
+  "force": "fuerza",
+  "lightning": "relámpago",
+  "necrotic": "necrótico",
+  "piercing": "perforante",
+  "poison": "veneno",
+  "psychic": "psíquico",
+  "radiant": "radiante",
+  "slashing": "cortante",
+  "thunder": "trueno"
+ },
+ "lineages": {
+  "wood-elf": "elfo de los bosques",
+  "high-elf": "alto elfo",
+  "drow": "drow"
+ },
+ "weapons": {
+  "quarterstaff": "Bastón",
+  "dagger": "Daga",
+  "longsword": "Espada larga",
+  "shortsword": "Espada corta",
+  "shortbow": "Arco corto",
+  "longbow": "Arco largo",
+  "light-crossbow": "Ballesta ligera",
+  "mace": "Maza",
+  "handaxe": "Hacha de mano",
+  "greataxe": "Gran hacha",
+  "greatsword": "Mandoble",
+  "rapier": "Estoque",
+  "spear": "Lanza",
+  "javelin": "Jabalina",
+  "warhammer": "Martillo de guerra",
+  "scimitar": "Cimitarra",
+  "club": "Garrote",
+  "sling": "Honda",
+  "dart": "Dardo",
+  "battleaxe": "Hacha de batalla",
+  "flail": "Mangual"
  }
 }

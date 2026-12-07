@@ -86,7 +86,117 @@
    "pe": 0,
    "po": 100,
    "pt": 0
-  }
+  },
+  "items": [
+   {
+    "id": "staff",
+    "n": "Bastón",
+    "en": "Quarterstaff",
+    "q": 1,
+    "cat": "Armas y foco",
+    "d": "Arma sencilla versátil: 1d6 contundente, 1d8 a dos manos. También te sirve para canalizar tus conjuros."
+   },
+   {
+    "id": "pouch",
+    "n": "Bolsa de componentes",
+    "en": "Component Pouch",
+    "q": 1,
+    "cat": "Armas y foco",
+    "d": "Guarda los componentes materiales que piden tus conjuros, siempre que no tengan un coste indicado."
+   },
+   {
+    "id": "book",
+    "n": "Libro de conjuros",
+    "en": "Spellbook",
+    "q": 1,
+    "cat": "Magia y estudio",
+    "d": "Contiene tus seis conjuros de nivel 1 y los que copies en el futuro. Sin él no puedes cambiar tus conjuros preparados."
+   },
+   {
+    "id": "notes",
+    "n": "Notas de estudio",
+    "en": "Study notes",
+    "q": 1,
+    "cat": "Magia y estudio",
+    "d": "Tus apuntes sobre símbolos antiguos y las páginas de la biblioteca bajo las raíces."
+   },
+   {
+    "id": "frag",
+    "n": "Fragmento del Palimpsesto",
+    "en": "Black Palimpsest fragment",
+    "q": 1,
+    "cat": "Magia y estudio",
+    "secret": true,
+    "d": "Una página oscura cubierta de símbolos cambiantes. Nadie sabe que la llevas contigo."
+   },
+   {
+    "id": "backpack",
+    "n": "Mochila",
+    "en": "Backpack",
+    "q": 1,
+    "cat": "Equipo de explorador",
+    "d": "Donde cargas todo tu equipo de explorador."
+   },
+   {
+    "id": "bedroll",
+    "n": "Petate",
+    "en": "Bedroll",
+    "q": 1,
+    "cat": "Equipo de explorador",
+    "d": "Para descansar a la intemperie."
+   },
+   {
+    "id": "oil",
+    "n": "Frasco de aceite",
+    "en": "Oil flask",
+    "q": 2,
+    "stack": true,
+    "cat": "Equipo de explorador",
+    "d": "Puedes lanzarlo y prenderle fuego, o usarlo como combustible para una lámpara."
+   },
+   {
+    "id": "rations",
+    "n": "Raciones (días)",
+    "en": "Rations",
+    "q": 10,
+    "stack": true,
+    "cat": "Equipo de explorador",
+    "d": "Comida seca para un día por ración."
+   },
+   {
+    "id": "rope",
+    "n": "Cuerda",
+    "en": "Rope",
+    "q": 1,
+    "cat": "Equipo de explorador",
+    "d": "50 pies de cuerda para trepar, atar o asegurar."
+   },
+   {
+    "id": "tinder",
+    "n": "Yesquero",
+    "en": "Tinderbox",
+    "q": 1,
+    "cat": "Equipo de explorador",
+    "d": "Pedernal y yesca para encender fuego. Prender una antorcha es rápido."
+   },
+   {
+    "id": "torch",
+    "n": "Antorcha",
+    "en": "Torch",
+    "q": 10,
+    "stack": true,
+    "cat": "Equipo de explorador",
+    "d": "Da luz brillante en 20 pies durante una hora."
+   },
+   {
+    "id": "water",
+    "n": "Odre",
+    "en": "Waterskin",
+    "q": 1,
+    "cat": "Equipo de explorador",
+    "d": "Agua para el camino."
+   }
+  ]
  },
  "feats": [
   "healer"
@@ -155,5 +265,185 @@
    "survival": 3,
    "stealth": 2
   }
+ },
+ "texts": {
+  "subtitle": "Mago nivel 1, elfo de los bosques",
+  "features": [
+   [
+    "Adepto ritual",
+    "Puedes lanzar como ritual cualquier conjuro con etiqueta Ritual de tu libro, aunque no esté preparado. Tarda 10 minutos más."
+   ],
+   [
+    "Recuperación arcana",
+    "Una vez al día, al terminar un descanso corto, recuperas un espacio de conjuro de nivel 1."
+   ],
+   [
+    "Visión en la oscuridad",
+    "Ves en la oscuridad hasta 60 pies como si hubiera luz tenue."
+   ],
+   [
+    "Ascendencia feérica",
+    "Ventaja en las salvaciones para evitar o terminar la condición Hechizado."
+   ],
+   [
+    "Sentidos agudos",
+    "Tus sentidos élficos te dan una agudeza natural para notar lo que otros pasan por alto."
+   ],
+   [
+    "Trance",
+    "No necesitas dormir y la magia no puede dormirte. Tu descanso largo dura 4 horas de meditación."
+   ],
+   [
+    "Elfo de los bosques",
+    "Velocidad de 35 pies y el truco Druidismo. A nivel 3 aprendes Zancada prodigiosa y a nivel 5, Pasar sin rastro."
+   ],
+   [
+    "Sanador",
+    "Con un equipo de sanador puedes atender a una criatura para que gaste un dado de golpe y recupere HP. Repites los 1 en tus dados de curación."
+   ]
+  ],
+  "attacks": {
+   "fire-bolt": {
+    "desc": "Lanzas una mota de fuego contra una criatura u objeto que puedas ver. Es tu ataque principal: no gasta espacios y lo puedes usar todos los turnos.",
+    "notes": [
+     "Si impacta causa 1d10 de daño de fuego.",
+     "Los objetos inflamables que nadie lleve encima se prenden.",
+     "Tienes desventaja si un enemigo está a 5 pies de ti al lanzarlo.",
+     "A nivel 5 sube a 2d10."
+    ],
+    "meta": [
+     [
+      "Tipo",
+      "Truco de evocación"
+     ],
+     [
+      "Alcance",
+      "120 pies"
+     ],
+     [
+      "Ataque",
+      "ATK +4 (INT +2, PB +2)"
+     ]
+    ]
+   },
+   "magic-missile": {
+    "desc": "Tres dardos de fuerza brillante salen de tu mano. No necesitas tirada de ataque: impactan siempre, ideal para rematar enemigos o golpear a quien es difícil de acertar.",
+    "notes": [
+     "Cada dardo causa 1d4+1 de daño de fuerza.",
+     "Puedes repartirlos entre varias criaturas que veas.",
+     "Con un espacio de nivel 2 lanzas un dardo más.",
+     "El conjuro Escudo bloquea los dardos."
+    ],
+    "meta": [
+     [
+      "Tipo",
+      "Conjuro de nivel 1"
+     ],
+     [
+      "Alcance",
+      "120 pies"
+     ],
+     [
+      "Coste",
+      "1 espacio"
+     ]
+    ]
+   },
+   "quarterstaff": {
+    "desc": "Tu bastón de viaje, que también te sirve como canalizador para lanzar conjuros. Útil cuando alguien se te acerca demasiado.",
+    "notes": [
+     "Con una mano causa 1d6+1 de daño contundente.",
+     "Versátil: a dos manos causa 1d8+1.",
+     "Usarlo a dos manos te deja sin mano libre para otra cosa."
+    ],
+    "meta": [
+     [
+      "Tipo",
+      "Arma sencilla, versátil"
+     ],
+     [
+      "Alcance",
+      "5 pies"
+     ],
+     [
+      "Ataque",
+      "ATK +3 (STR +1, PB +2)"
+     ]
+    ]
+   },
+   "unarmed": {
+    "desc": "Un puñetazo, una patada o un empujón cuando no tienes nada mejor a mano.",
+    "notes": [
+     "Causa 1 + tu Fuerza (2) de daño contundente.",
+     "En lugar de dañar puedes intentar agarrar o empujar: el objetivo hace una salvación de Fuerza o Destreza contra DC 11."
+    ],
+    "meta": [
+     [
+      "Tipo",
+      "Cuerpo a cuerpo"
+     ],
+     [
+      "Alcance",
+      "5 pies"
+     ],
+     [
+      "Ataque",
+      "ATK +3 (STR +1, PB +2)"
+     ]
+    ]
+   }
+  },
+  "story": [
+   [
+    "Origen",
+    [
+     "Herneval creció entre los elfos de los bosques. Mientras otros aprendían a cazar y proteger su hogar, él se interesaba por símbolos antiguos, relatos olvidados y fenómenos que desafiaban las explicaciones conocidas."
+    ]
+   ],
+   [
+    "El hallazgo",
+    [
+     "Durante una exploración descubrió las ruinas de una biblioteca oculta bajo las raíces del bosque. En una cámara sellada encontró páginas oscuras cubiertas de símbolos cambiantes, protegidas por una magia desconocida."
+    ]
+   ],
+   [
+    "El error",
+    [
+     "Tras estudiarlas durante días, pronunció en voz alta una secuencia de símbolos. Las runas brillaron y Herneval sintió que algo, en algún lugar, había notado su presencia. No vio ni escuchó a nadie, pero supo que algo había cambiado."
+    ]
+   ],
+   [
+    "El secreto",
+    [
+     "Se llevó uno de los fragmentos y ocultó lo ocurrido. A veces sueña con lugares que no conoce y tiene recuerdos que no reconoce como propios. No sabe si despertó una entidad, una conciencia mágica o una fuerza que debió permanecer dormida."
+    ]
+   ],
+   [
+    "El presente",
+    [
+     "Ahora viaja con otros aventureros y busca rastros de la biblioteca. Quiere descubrir quién creó las páginas, por qué fueron ocultadas y qué respondió a la secuencia que pronunció. No sabe si intenta impedir que algo regrese o si desea volver a encontrarlo."
+    ]
+   ],
+   [
+    "El Palimpsesto Negro",
+    [
+     "Los fragmentos podrían formar parte de un conocimiento arcano anterior a las escuelas de magia conocidas. No enseña solo a lanzar conjuros: podría alterar cómo ciertos acontecimientos son recordados, registrados o percibidos. Herneval conserva un fragmento, pero no recuerda qué estaba escrito en la primera página."
+    ]
+   ],
+   [
+    "Cómo interpretarlo",
+    [
+     "Observa antes de hablar y escucha más de lo que revela.",
+     "Ante un misterio, primero investiga; ante un peligro, busca sus debilidades.",
+     "Demuestra afecto con acciones prácticas, no con grandes declaraciones.",
+     "Oculta lo que sabe de las páginas, incluso a sus compañeros, hasta confiar en ellos.",
+     "Su curiosidad puede llevarlo a riesgos que normalmente consideraría ilógicos."
+    ]
+   ]
+  ]
+ },
+ "storage": {
+  "localStorageKey": "herneval-companion-v1",
+  "idbKey": "herneval"
  }
 }
