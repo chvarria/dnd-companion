@@ -1,0 +1,14 @@
+{
+ "source": "System Reference Document 5.2 (SRD 5.2) by Wizards of the Coast LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode). Data via Open5e (github.com/open5e/open5e-api).",
+ "generated": "2026-12-07",
+ "counts": {
+  "classes": 12,
+  "spells": 339,
+  "species": 9,
+  "backgrounds": 4,
+  "feats": 17,
+  "weapons": 38,
+  "armor": 13,
+  "items": 203
+ }
+}
