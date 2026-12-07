@@ -148,15 +148,27 @@ button.li:active{background:var(--surface-2);border-radius:10px}
 .atk:last-of-type .b{margin-right:0}
 
 /* abilities */
-.abil{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.ab{background:var(--surface);border-radius:18px;padding:14px 8px 12px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:2px}
-.ab .ab-n{font-size:16px;font-weight:700;color:var(--ink);line-height:1.2}
-.ab .ab-en{font-size:13px;color:var(--muted);line-height:1.2}
-.ab .ab-en b{font:800 12px "Alegreya Sans",sans-serif;color:var(--accent);letter-spacing:.04em}
-.ab .ab-m{font-family:"Alegreya",serif;font-size:38px;line-height:1;font-weight:800;margin:6px 0 4px}
-.ab .ab-s{font-size:13.5px;color:var(--muted)}
-.ab .ab-s strong{color:var(--ink);font-weight:800;margin-left:3px}
-.ab:active{transform:scale(.97)}
+.abil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media (max-width:480px){.abil{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ab{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;border:2px solid transparent;min-width:0}
+.ab.cast{border-color:var(--accent)}
+.ab-main{display:flex;flex-direction:column;gap:2px;padding:12px 12px 8px;text-align:left;width:100%;border-radius:16px 16px 0 0}
+.ab-main:active{background:var(--surface-2)}
+.ab-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;min-height:24px}
+.ab-ab{font:800 14px "Alegreya Sans",sans-serif;letter-spacing:.07em;color:var(--accent)}
+.ab-tag{font:800 12.5px "Alegreya Sans",sans-serif;background:var(--accent);color:var(--on,#fff);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.ab-n{font:700 20px/1.15 "Alegreya",serif;color:var(--ink);margin-top:4px;overflow-wrap:anywhere}
+.ab-en{font-size:14px;color:var(--muted);line-height:1.2}
+.ab-mid{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.ab-m{font:800 40px/1 "Alegreya",serif}
+.ab-s{border:1.5px solid var(--line);border-radius:99px;padding:2px 11px;font:800 16px "Alegreya Sans",sans-serif;color:var(--ink)}
+.ab-sv{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 8px 8px;padding:8px 10px;border-radius:12px;background:var(--surface-2);font-size:14.5px;font-weight:600;color:var(--muted);border:1.5px solid transparent}
+.ab-sv b{font-size:18px;font-weight:800;color:var(--ink)}
+.ab-sv span{white-space:nowrap}
+.ab-sv.pro{background:var(--moss-soft);color:var(--moss);border-color:var(--moss)}
+.ab-sv.pro b{color:var(--moss)}
+.ab-sv svg{width:15px;height:15px;vertical-align:-2px;margin-right:3px}
+.ab-sv:active{transform:scale(.98)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:14px;padding:4px;margin-bottom:12px;box-shadow:var(--shadow)}
 .seg button{min-height:38px;border-radius:10px;font-weight:700;font-size:15px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on,#fff)}
@@ -903,16 +915,19 @@ function renderSkills(){
   <div class="seg" role="group" aria-label="Modo de tirada">
     ${["normal","ventaja","desventaja"].map(m=>`<button data-act="mode" data-m="${m}" aria-pressed="${S.mode===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join("")}
   </div>
-  <div class="abil">${ABIL.map(a=>`<button class="ab" data-act="check" data-k="${a.k}" aria-label="Prueba de ${a.n}, ${sign(a.m)}"><span class="ab-n">${a.n}</span><span class="ab-en">${a.en} · <b>${a.ab}</b></span><span class="ab-m">${sign(a.m)}</span><span class="ab-s">Puntuación <strong>${a.s}</strong></span></button>`).join("")}</div>
-  <div class="card">
-    <div class="card-h"><h2>Tiradas de salvación</h2><span class="legend"><i></i>Competente</span></div>
-    <div class="rows two" style="--r:3">${ABIL.map((a,i)=>`<button class="sk ${a.p?"pro":""} ${i===3?"c2":""}" data-act="save" data-k="${a.k}" aria-label="Salvación de ${a.n}, ${sign(a.sv)}${a.p?", competente":""}"><span class="mod">${sign(a.sv)}</span><span class="nm">${a.n}<small>${a.en} · <b>${a.ab}</b></small></span></button>`).join("")}</div>
-  </div>
+  <div class="abil">${ABIL.map(a=>{ const cast=a.k==="int"; return `<div class="ab ${cast?"cast":""}">
+    <button class="ab-main" data-act="check" data-k="${a.k}" aria-label="Prueba de ${a.n}, ${sign(a.m)}">
+      <span class="ab-top"><span class="ab-ab">${a.ab}</span>${cast?'<span class="ab-tag">Mágica · CD 12</span>':""}</span>
+      <span class="ab-n">${a.n}</span><span class="ab-en">${a.en}</span>
+      <span class="ab-mid"><span class="ab-m">${sign(a.m)}</span><span class="ab-s" title="Puntuación">${a.s}</span></span>
+    </button>
+    <button class="ab-sv ${a.p?"pro":""}" data-act="save" data-k="${a.k}" aria-label="Salvación de ${a.n}, ${sign(a.sv)}${a.p?", competente":""}"><span>${a.p?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>':""}Salvación</span><b>${sign(a.sv)}</b></button>
+  </div>`; }).join("")}</div>
   <div class="card">
     <div class="card-h"><h2>Habilidades</h2><span class="pp">Percepción pasiva <strong>11</strong></span></div>
     <div class="rows two" style="--r:${Math.ceil(SKILLS.length/2)}">${SKILLS.map(([n,a,v,p,en],i)=>`<button class="sk ${p?"pro":""} ${i===Math.ceil(SKILLS.length/2)?"c2":""}" data-act="skill" data-i="${i}" aria-label="${n}, ${sign(v)}${p?", competente":""}"><span class="mod">${sign(v)}</span><span class="nm">${n}<small>${en} · <b>${ABIL.find(x=>x.short===a).ab}</b></small></span></button>`).join("")}</div>
   </div>
-  <p class="muted hint" style="font-size:14px;text-align:center;margin:4px 0 0">Toca cualquier valor para tirar 1d20. El recuadro verde marca competencia (+2).</p>`;
+  <p class="muted hint" style="font-size:14px;text-align:center;margin:4px 0 0">Toca una característica para una prueba o Salvación para su tirada. El verde marca competencia (+2).</p>`;
 }
 
 /* ---------------- render: conjuros ---------------- */
