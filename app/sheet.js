@@ -143,7 +143,8 @@ export function buildSheet(def, srd, es, shared = {}) {
   // ---- rasgos
   const FEATURES = T.features || [
     ...D.features.map(f => [f.name, firstSentence(f.desc)]),
-    ...((idx.species[def.species?.id]?.traits) || []).filter(t => !/size|speed/i.test(t.name)).map(t => [t.name, firstSentence(t.desc)])
+    ...((idx.species[def.species?.id]?.traits) || []).filter(t => !/size|speed/i.test(t.name)).map(t => [t.name, firstSentence(t.desc)]),
+    ...(def.feats || []).map(id => idx.feats[id]).filter(Boolean).map(f => [esName("feats", f.id, f.es || f.name), firstSentence(f.benefits?.[0] || f.desc)])
   ];
 
   // ---- conjuros que puede aprender (lista de clase hasta el nivel de espacio disponible)
@@ -160,7 +161,9 @@ export function buildSheet(def, srd, es, shared = {}) {
 
   const CH = {
     id: def.id, name: def.name, portrait: def.portrait || null, subtitle, level: D.level, pb: D.pb,
-    hpMax: D.hpMax, hitDie: D.hitDie, hitDice: D.level, ac: D.ac, acMageArmor: 13 + D.mods.dex, init: D.initiative,
+    hpMax: D.hpMax, hitDie: D.hitDie, hitDice: D.level, ac: D.ac, acMageArmor: 13 + D.mods.dex, acSource: D.acSource,
+    acSourceEs: es?.armor?.[def.equipment?.armor] || (def.equipment?.armor ? D.acSource : "Sin armadura"), shield: !!def.equipment?.shield,
+    hasMageArmor: SPELLS.some(s => s.id === "mage-armor"), caster: !!D.casting && SPELLS.length > 0, custom: String(def.id).startsWith("u-"), init: D.initiative,
     speed: D.speed, passive: D.passive.perception, dc: D.casting?.dc ?? null, atk: D.casting?.attack ?? null,
     castAbility: castAb, castAbilityEs: castAb ? esName("abilities", castAb, AB_EN[castAb]) : null,
     slots: D.casting?.slots?.[0] || 0, cantripsMax: D.casting?.cantrips || 0, preparedMax: D.casting?.prepared || 0,

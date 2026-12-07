@@ -90,7 +90,7 @@ export function derive(char, idx) {
       ability: ab,
       dc: 8 + pb + mods[ab],
       attack: pb + mods[ab],
-      slots: cls.progression?.slots?.[level - 1] || [],
+      slots: cls.progression?.slots?.[level - 1] || (cls.id === "warlock" ? pactSlots(level) : []),
       cantrips: cls.progression?.cantrips?.[level - 1] || 0,
       prepared: cls.progression?.prepared?.[level - 1] || 0
     };
@@ -111,11 +111,11 @@ export function derive(char, idx) {
   for (const w of char.equipment?.weapons || []) {
     const wd = idx.weapons[w.id] || w;
     const finesse = w.finesse || /dagger|rapier|scimitar|shortsword|whip|dart/i.test(wd.id || "");
-    const ranged = !!(wd.range && !w.thrown);
+    const ranged = RANGED.has(wd.id) || (!!wd.range && !THROWN.has(wd.id) && !idx.weapons[w.id]);
     const ab = ranged ? "dex" : finesse ? (mods.dex > mods.str ? "dex" : "str") : "str";
     const prof = w.proficient ?? weaponProficient(cls, wd);
     attacks.push({ id: w.id, name: w.name || wd.name, kind: "weapon", ability: ab, bonus: mods[ab] + (prof ? pb : 0),
-      damage: { dice: wd.damage, mod: mods[ab], type: wd.type }, versatile: w.versatile || null, range: wd.range ? `${wd.range}/${wd.longRange} pies` : "5 pies" });
+      damage: { dice: wd.damage, mod: mods[ab], type: wd.type }, versatile: w.versatile || null, range: !wd.range ? "5 pies" : ranged ? `${wd.range}/${wd.longRange} pies` : `5 pies o ${wd.range}/${wd.longRange} arrojada` });
   }
   if (char.equipment?.unarmed !== false) {
     attacks.push({ id: "unarmed", name: "Unarmed Strike", kind: "unarmed", ability: "str", bonus: mods.str + pb,
@@ -139,6 +139,17 @@ export function derive(char, idx) {
     casting, spells, attacks, hitDie: hd,
     features: classFeatures(cls, level, char.subclass)
   };
+}
+
+// Armas a distancia de verdad; las demás con alcance son arrojadizas y se usan cuerpo a cuerpo.
+const RANGED = new Set(["shortbow", "longbow", "light-crossbow", "hand-crossbow", "heavy-crossbow", "sling", "blowgun", "musket", "pistol"]);
+const THROWN = new Set(["dagger", "dart", "handaxe", "javelin", "light-hammer", "spear", "trident"]);
+
+/** Espacios de Magia de pacto del brujo: [nivel1..nivel9] con la cantidad en el nivel del espacio. */
+export function pactSlots(level) {
+  const n = level < 2 ? 1 : level < 11 ? 2 : level < 17 ? 3 : 4;
+  const sl = Math.min(5, Math.ceil(level / 2));
+  return Array.from({ length: 9 }, (_, i) => (i === sl - 1 ? n : 0));
 }
 
 function weaponProficient(cls, w) {

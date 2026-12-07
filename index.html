@@ -71,8 +71,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var
 .pc .sigil{width:58px;height:58px}
 .pc b{display:block;font:700 22px/1.2 "Alegreya",serif}
 .pc span{color:var(--muted);font-size:15px}
-.pc.soon{opacity:.6;border:1.5px dashed var(--line);background:none;box-shadow:none}
-.pc.soon .sigil{background:var(--surface-2);color:var(--muted)}
+.pc.new{border:1.5px dashed var(--line);background:none;box-shadow:none}
+.pc.new .sigil{background:var(--surface-2);color:var(--accent)}
 .sigil.portrait::after{display:none}
 .sigil::after{content:"";position:absolute;inset:auto -10px -18px auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14)}
 .who{flex:1;min-width:0}
@@ -555,26 +555,41 @@ import { buildSheet } from "./app/sheet.js";
 const CID = new URLSearchParams(location.search).get("c");
 const getJSON = p => fetch(p).then(r=>{ if(!r.ok) throw new Error(p); return r.json(); });
 const SRD_FILES = ["classes","spells","species","backgrounds","feats","weapons","armor","items"];
+/* Personajes creados en este dispositivo (los de characters/ vienen con la app) */
+const DEFS_KEY = "dnd-companion-defs";
+const listDefs = () => { try{ return JSON.parse(localStorage.getItem(DEFS_KEY)||"{}"); }catch(e){ return {}; } };
+const saveDef = def => { const all=listDefs(); all[def.id]=def; localStorage.setItem(DEFS_KEY, JSON.stringify(all)); };
+const deleteDef = id => { const all=listDefs(); delete all[id]; localStorage.setItem(DEFS_KEY, JSON.stringify(all)); };
+const getChar = id => listDefs()[id] ? Promise.resolve(listDefs()[id]) : getJSON(`characters/${encodeURIComponent(id)}.json`);
 const loadSRD = async () => Object.fromEntries(await Promise.all(SRD_FILES.map(async k=>[k, await getJSON(`data/srd-5.2/${k}.json`)])));
 const e0 = t => String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function regSW(){ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 const sigHTML = c => c.portrait ? `<img src="${e0(c.portrait)}" alt="Retrato de ${e0(c.name)}">` : e0((c.name||"?")[0]);
 /* Portada: sin ?c= se muestra el selector de personajes */
+let ES0 = null;
 async function renderPicker(){
   document.title = "D&D Companion";
+  ES0 = await getJSON("data/i18n/es.json").catch(()=>null);
   let ids = []; try{ ids = await getJSON("characters/index.json"); }catch(e){}
-  const chars = (await Promise.all(ids.map(id=>getJSON(`characters/${id}.json`).catch(()=>null)))).filter(Boolean);
+  const chars = [...(await Promise.all(ids.map(id=>getJSON(`characters/${id}.json`).catch(()=>null)))).filter(Boolean),
+    ...Object.values(listDefs()).sort((a,b)=>String(b.created).localeCompare(String(a.created)))];
+  const subOf = c => c.texts?.subtitle || [ES0?.classes?.[c.class]||c.class, "nivel "+(c.level||1)+",", (ES0?.lineages?.[c.species?.lineage]||ES0?.species?.[c.species?.id]||"").toLowerCase()].join(" ");
   document.body.innerHTML = `<main class="picker">
     <h1>D&amp;D Companion</h1>
     <p>Elige un personaje. Todo funciona sin conexión.</p>
-    ${chars.map(c=>`<a class="pc" href="?c=${encodeURIComponent(c.id)}"><div class="sigil portrait">${sigHTML(c)}</div><div><b>${e0(c.name)}</b><span>${e0(c.texts?.subtitle || "")}</span></div></a>`).join("")}
-    <div class="pc soon" aria-disabled="true"><div class="sigil">+</div><div><b>Crear personaje</b><span>Muy pronto</span></div></div>
+    ${chars.map(c=>`<a class="pc" href="?c=${encodeURIComponent(c.id)}"><div class="sigil${c.portrait?" portrait":""}">${sigHTML(c)}</div><div><b>${e0(c.name)}</b><span>${e0(subOf(c))}</span></div></a>`).join("")}
+    <a class="pc new" href="?new"><div class="sigil">+</div><div><b>Crear personaje</b><span>Paso a paso o al azar, con las reglas 2024</span></div></a>
   </main>`;
   regSW();
 }
+if(new URLSearchParams(location.search).has("new")){
+  const [srd, es, shared, W] = await Promise.all([loadSRD(), getJSON("data/i18n/es.json"), getJSON("data/custom/shared.json").catch(()=>({})), import("./app/wizard.js")]);
+  W.startWizard({ srd, es, shared, onSave: def => { saveDef(def); location.href = `?c=${encodeURIComponent(def.id)}`; } });
+  regSW(); await new Promise(()=>{});
+}
 if(!CID){ await renderPicker(); await new Promise(()=>{}); /* la portada no carga la hoja */ }
 let SRD, ES, DEF, SHARED;
-try{ [SRD, ES, DEF, SHARED] = await Promise.all([loadSRD(), getJSON("data/i18n/es.json"), getJSON(`characters/${encodeURIComponent(CID)}.json`), getJSON("data/custom/shared.json").catch(()=>({}))]); }
+try{ [SRD, ES, DEF, SHARED] = await Promise.all([loadSRD(), getJSON("data/i18n/es.json"), getChar(CID), getJSON("data/custom/shared.json").catch(()=>({}))]); }
 catch(err){
   document.body.innerHTML = `<main class="picker"><h1>No se pudo abrir</h1><p>No encontré el personaje «${e0(CID)}» o faltan datos sin conexión.</p><a class="pc" href="./"><div><b>Volver a la portada</b></div></a></main>`;
   await new Promise(()=>{});
@@ -719,7 +734,7 @@ function storageLine(){
 }
 function makeBackup(){
   const name=`${CH.id}-respaldo-${today()}.json`;
-  const payload={app:"dnd-companion",character:CHAR_ID,version:1,savedAt:new Date().toISOString(),state:S};
+  const payload={app:"dnd-companion",character:CHAR_ID,version:1,savedAt:new Date().toISOString(),state:S,...(CH.custom?{definition:DEF}:{})};
   const blob=new Blob([JSON.stringify(payload,null,1)],{type:"application/json"});
   let file=null; try{ file=new File([blob],name,{type:"application/json"}); }catch(e){}
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
@@ -743,6 +758,7 @@ async function restoreFrom(file){
     const st = d && d.state ? d.state : d;
     if(!st || typeof st!=="object" || typeof st.hp!=="number" || !st.coins) throw 0;
     const prev=JSON.stringify(S), lb=S.lastBackup;
+    if(d && d.definition && d.definition.id===CH.id) saveDef(d.definition);
     S=migrate(Object.assign(structuredClone(DEFAULT), st, {lastBackup:lb}));
     H("sistema","Restauraste un respaldo");
     save(); flush(); renderAll(); renderInv();
@@ -917,7 +933,7 @@ function updateCbar(){
   if(v==="habilidades") parts=[hp, `<span class="ci cmods">${ABIL.map(a=>`<span class="cm"><b class="hk">${a.ab}</b><strong>${sign(a.m)}</strong></span>`).join("")}</span>`, mode];
   else if(v==="conjuros") parts=[hp, slots, item("DC",CH.dc), item("ATK",sign(CH.atk)), S.conc?`<i class="hst mid">Conc.: ${esc(S.conc)}</i>`:""];
   else if(v==="inventario") parts=[hp, item("AC",ac()), item("GP", fmtPo(purseValue()))];
-  else parts=[hp, item("AC",ac()), slots, mode];
+  else parts=[hp, item("AC",ac()), CH.slots?slots:"", mode];
   c.innerHTML = parts.filter(Boolean).join("");
 }
 const CBAR_VIEWS = {combate:"#v-combate .hpcard", habilidades:"#v-habilidades .seg", conjuros:"#v-conjuros .sbar", aprender:"#v-aprender > :first-child", inventario:"#v-inventario > :first-child", personaje:"#v-personaje > :first-child", historial:"#v-historial > :first-child", ayuda:"#v-ayuda > :first-child"};
@@ -947,7 +963,7 @@ function renderCombat(){
   const undoOn = UI.undo && Date.now()-UI.undo.t < 12000;
   clearTimeout(UI.undoTimer);
   if(undoOn) UI.undoTimer = setTimeout(renderCombat, 12000-(Date.now()-UI.undo.t)+50);
-  const acNote = S.effects.mageArmor ? (S.effects.shield ? "Mage Armor + Shield" : "Mage Armor activa") : (S.effects.shield ? "Shield activo" : `${CH.acMageArmor} con Mage Armor`);
+  const acNote = S.effects.mageArmor ? (S.effects.shield ? "Mage Armor + Shield" : "Mage Armor activa") : (S.effects.shield ? "Shield activo" : CH.hasMageArmor ? `${CH.acMageArmor} con Mage Armor` : CH.acSourceEs+(CH.shield?" + escudo":""));
   $("#v-combate").innerHTML = `
   ${dying?`<div class="card deathcard"><h2>Salvaciones contra muerte</h2>
     <div class="row spread" style="margin-bottom:10px"><span>Éxitos</span><div class="pips">${[0,1,2].map(i=>`<button class="pip round s ${i<S.death.s?"on":""}" data-act="ds" data-i="${i}" aria-label="Éxito ${i+1}"></button>`).join("")}</div></div>
@@ -981,14 +997,14 @@ function renderCombat(){
     <div class="stat"><span class="sk-ab">PASIVA</span><b>${CH.passive}</b><span>Percepción</span></div>
   </div>
 
-  <div class="card slots">
+  ${CH.slots?`<div class="card slots">
     <div class="slr">
       <span class="slk">Espacios nivel 1</span>
       <div class="pips">${slotIdx().map(i=>`<button class="pip ${i>=slotsLeft()?"used":""}" data-act="slot" data-i="${i}" aria-label="Espacio ${i+1}"></button>`).join("")}</div>
       <span class="muted">${slotsLeft()} de ${CH.slots}</span>
     </div>
-    ${S.slotsUsed>0 && !S.arcaneUsed ? `<button class="arc" data-act="short">Recuperación arcana disponible</button>` : ""}
-  </div>
+    ${CH.arcaneRecovery && S.slotsUsed>0 && !S.arcaneUsed ? `<button class="arc" data-act="short">Recuperación arcana disponible</button>` : ""}
+  </div>`:""}
 
   <div class="card">
     <h2>Ataques <small>toca uno para ver los detalles</small></h2>
@@ -1011,7 +1027,7 @@ function renderCombat(){
       <button class="btn ghost" style="flex:1" data-act="short">Descanso corto</button>
       <button class="btn ghost" style="flex:1" data-act="long">Descanso largo</button>
     </div>
-    <p class="muted" style="margin:10px 0 0;font-size:14px">Dado de golpe: ${CH.hitDice-S.hitDiceUsed} de ${CH.hitDice} (d${CH.hitDie}). Recuperación arcana ${S.arcaneUsed?"usada hoy":"disponible"}.</p>
+    <p class="muted" style="margin:10px 0 0;font-size:14px">Dado de golpe: ${CH.hitDice-S.hitDiceUsed} de ${CH.hitDice} (d${CH.hitDie}). ${CH.arcaneRecovery?`Recuperación arcana ${S.arcaneUsed?"usada hoy":"disponible"}.`:""}</p>
   </div>`;
 }
 
@@ -1175,6 +1191,7 @@ function renderChar(){
       <button class="btn ghost sm" data-act="reset">Reiniciar la hoja</button>
       <button class="btn ghost sm" data-act="checkupd">Buscar actualizaciones</button>
       <a class="btn ghost sm" href="./">Cambiar de personaje</a>
+      ${CH.custom?`<button class="btn ghost sm" data-act="delchar">Borrar personaje</button>`:""}
     </div>
     <p class="muted" id="appver" style="margin:12px 0 0;font-size:13px"></p>
   </div>`;
@@ -1378,7 +1395,8 @@ function renderHelpList(){
   </details>`).join("");
 }
 
-const TABS = ["combate","habilidades","conjuros","aprender","inventario","personaje"];
+const TABS = CH.caster ? ["combate","habilidades","conjuros","aprender","inventario","personaje"] : ["combate","habilidades","inventario","personaje"];
+if(!CH.caster) document.querySelectorAll('nav a[data-tab="conjuros"],nav a[data-tab="aprender"]').forEach(a=>a.remove());
 
 /* ---------------- render: inventario ---------------- */
 const COINS = [["pc","CP","cobre",0.01],["pp","SP","plata",0.1],["pe","EP","electro",0.5],["po","GP","oro",1],["pt","PP","platino",10]];
@@ -1533,10 +1551,14 @@ document.addEventListener("click", e=>{
         <button class="btn pri" data-act="setmax">Guardar</button></div>`);
       break;}
     case "setmax":{ const v=parseInt($("#maxin").value,10); if(v>0){ S.hpMax=v; S.hp=Math.min(S.hp,v); H("sistema", `HP máximos: ${v}`); save(); renderAll(); } closeSheet(); break;}
+    case "delchar":{
+      openSheet(`<h3>Borrar a ${esc(CH.name)}</h3><p class="muted" style="margin-top:0">Se borran su hoja y su progreso de este dispositivo. No se puede deshacer; si quieres conservarlo, guarda antes un respaldo.</p>
+        <button class="btn dmg" style="width:100%" data-act="delcharok">Borrar para siempre</button>`); break;}
+    case "delcharok":{ deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
     case "acinfo":{
-      const parts = [S.effects.mageArmor?"Armadura de mago 13":"Base 10",`Destreza ${sign(CH.dexMod)}`];
+      const parts = S.effects.mageArmor ? ["Armadura de mago 13",`Destreza ${sign(CH.dexMod)}`] : [CH.acSourceEs, ...(CH.shield?["Escudo +2"]:[])];
       if(S.effects.shield) parts.push("Escudo +5");
-      showResult("Clase de armadura", ac(), parts.join(" · "), S.effects.mageArmor?"":`Lanza Armadura de mago para subir a ${CH.acMageArmor}`, "", "");
+      showResult("Clase de armadura", ac(), parts.join(" · "), S.effects.mageArmor||!CH.hasMageArmor?"":`Lanza Armadura de mago para subir a ${CH.acMageArmor}`, "", "");
       break;}
     case "init": rollD20("Iniciativa", CH.init); break;
     case "slot":{ const i=+el.dataset.i; const left=slotsLeft(); S.slotsUsed = i<left ? CH.slots-i : CH.slots-(i+1); S.slotsUsed=Math.max(0,Math.min(CH.slots,S.slotsUsed)); H("conjuro", `Espacios de conjuro ajustados`, `Quedan ${slotsLeft()} de ${CH.slots}`); save(); renderAll(); break;}
@@ -1574,7 +1596,7 @@ document.addEventListener("click", e=>{
       const canAR = !S.arcaneUsed && S.slotsUsed>0;
       openSheet(`<h3>Descanso corto</h3>
         <div class="opt"><div>Gastar dado de golpe<small>1d${CH.hitDie} ${sign(CH.conMod)} HP. Te quedan ${CH.hitDice-S.hitDiceUsed}.</small></div><button class="btn heal sm" data-act="hd" ${canHD?"":"disabled"}>Tirar</button></div>
-        <div class="opt"><div>Recuperación arcana<small>Recupera un espacio de nivel 1, una vez al día.</small></div><button class="btn pri sm" data-act="arcane" ${canAR?"":"disabled"}>Recuperar</button></div>`);
+        ${CH.arcaneRecovery?`<div class="opt"><div>Recuperación arcana<small>Recupera un espacio de nivel 1, una vez al día.</small></div><button class="btn pri sm" data-act="arcane" ${canAR?"":"disabled"}>Recuperar</button></div>`:""}`);
       break;}
     case "hd":{ const r=d(CH.hitDie); const h=Math.max(1,r+CH.conMod); S.hitDiceUsed++; S.hp=Math.min(S.hpMax,S.hp+h); H("descanso", `Descanso corto: gastaste tu dado de golpe y recuperaste ${h} HP`, `1d${CH.hitDie} [${r}] ${sign(CH.conMod)} · ${pg()}`); save(); renderAll(); showResult("Dado de golpe", h, `1d${CH.hitDie} [${r}] ${sign(CH.conMod)}`, `Ahora tienes ${S.hp} HP`, "crit", ""); break;}
     case "arcane":{ S.arcaneUsed=true; S.slotsUsed=Math.max(0,S.slotsUsed-1); H("descanso", "Recuperación arcana", `Quedan ${slotsLeft()} de ${CH.slots} espacios`); save(); renderAll(); closeSheet(); toast(`Recuperas un espacio. Tienes ${slotsLeft()} de ${CH.slots}`); break;}
@@ -1746,7 +1768,7 @@ async function showVersion(){
 setTimeout(showVersion, 1500);
 /* boot */
 document.title = CH.name;
-$("#cname").textContent = CH.name; $("#csub").textContent = CH.subtitle; $("#sig").innerHTML = sigHTML(CH);
+$("#cname").textContent = CH.name; $("#csub").textContent = CH.subtitle; $("#sig").innerHTML = sigHTML(CH); if(!CH.portrait) $("#sig").classList.remove("portrait");
 renderAll(); renderLearn(); route();
 </script>
 </body>
