@@ -429,6 +429,44 @@ header .hbtn+.hbtn{margin-left:-4px}
 .gqi:active{background:var(--surface-2)}
 #hq{scroll-margin-top:84px}
 @media (max-width:560px){.gq{grid-template-columns:1fr}.gqi:nth-child(2){border-top:1px solid var(--line)}}
+/* combat: HP block */
+.hp2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hpl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hpk{font:800 14px "Alegreya Sans",sans-serif;letter-spacing:.07em;color:var(--accent)}
+button.hp-num{font-family:"Alegreya",serif;font-weight:800;font-size:56px;line-height:.9;color:var(--ink)}
+.hst{font:700 13.5px "Alegreya Sans",sans-serif;font-style:normal;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.hst.ok{background:var(--moss-soft);color:var(--moss)}
+.hst.mid{background:color-mix(in srgb, var(--gold) 18%, transparent);color:var(--gold)}
+.hst.bad{background:var(--blood-soft);color:var(--blood)}
+.tpill{font:700 14px "Alegreya Sans",sans-serif;padding:7px 12px;border-radius:99px;border:1.5px dashed var(--line);color:var(--muted)}
+.tpill.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.bar.mid i:first-child{background:var(--gold)}
+.bar.bad i:first-child{background:var(--blood)}
+.hpq{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.hpq .btn{font-size:18px}
+.hpq .btn.ghost{font-size:15.5px}
+.undo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--surface-2);font-size:15px}
+.kpd{font:800 48px/1 "Alegreya",serif;text-align:center;padding:10px 0 14px}
+.kpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpg button{min-height:58px;border-radius:14px;background:var(--surface-2);font:800 24px "Alegreya Sans",sans-serif}
+.kpg button:active{background:var(--accent-soft)}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat .sk-ab{display:block;font:800 12.5px "Alegreya Sans",sans-serif;letter-spacing:.07em;color:var(--accent);margin:0 0 4px}
+.stat b{font-size:30px}
+.stat span:last-child{font-size:13px;line-height:1.25}
+.slots{padding:12px 16px}
+.slr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.slk{font:700 17px "Alegreya",serif}
+.arc{margin-top:10px;font:700 14px "Alegreya Sans",sans-serif;padding:6px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.cbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-12px);opacity:0;pointer-events:none;z-index:9;width:min(780px,calc(100% - 28px));background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;transition:opacity .2s,transform .2s}
+.cbar.on{opacity:1;transform:translate(-50%,0)}
+.cbar .hk{font:800 12px "Alegreya Sans",sans-serif;letter-spacing:.07em;color:var(--accent);margin-right:2px}
+.cbar strong{font:800 19px "Alegreya",serif}
+.cbar em{font-style:normal;color:var(--accent);font-weight:700}
+.cbar .hst{font-size:12px;padding:2px 8px;margin-left:4px}
+.cpip{width:14px;height:14px;border-radius:5px;background:var(--accent);display:inline-block;border:2px solid var(--accent)}
+.cpip.used{background:transparent}
+@media (max-width:480px){.stat b{font-size:26px}.stat span:last-child{font-size:12px}button.hp-num{font-size:48px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -477,6 +515,7 @@ header .hbtn+.hbtn{margin-left:-4px}
   <a href="#personaje" data-tab="personaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Personaje</a>
 </nav>
 
+<div class="cbar" id="cbar" aria-hidden="true"></div>
 <div class="upd" id="upd" hidden role="status"><span>Hay una versión nueva de la app</span><button class="btn pri sm" data-act="doupdate">Actualizar</button></div>
 <input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <div class="scrim" id="scrim"></div>
@@ -902,8 +941,17 @@ function amount(){
   const v = parseInt(document.getElementById("amt")?.value,10);
   return isNaN(v)||v<=0 ? 0 : v;
 }
+function kpSheet(){
+  const v=UI.kp||"0";
+  openSheet(`<h3>Otra cantidad</h3>
+    <div class="kpd">${esc(v)}</div>
+    <div class="kpg">${["1","2","3","4","5","6","7","8","9","C","0","del"].map(k=>`<button data-act="kpk" data-k="${k}" aria-label="${k==="del"?"Borrar":k==="C"?"Limpiar":k}">${k==="del"?"⌫":k}</button>`).join("")}</div>
+    <div class="row" style="gap:8px"><button class="btn dmg" style="flex:1" data-act="kpdmg" ${UI.kp?"":"disabled"}>Daño</button><button class="btn heal" style="flex:1" data-act="kpheal" ${UI.kp?"":"disabled"}>Curar</button></div>`);
+}
+function snapHp(text){ UI.undo={hp:S.hp,temp:S.temp,death:{...S.death},t:Date.now(),text}; }
 function takeDamage(n){
-  if(!n) return toast("Escribe cuánto daño recibes");
+  if(!n) return;
+  snapHp(`Recibiste ${n} de daño`);
   const wasZero = S.hp===0;
   let rest = n;
   if(S.temp>0){ const t=Math.min(S.temp,rest); S.temp-=t; rest-=t; }
@@ -918,17 +966,41 @@ function takeDamage(n){
     });
   } else if(S.hp===0 && !wasZero){
     toast("Has caído a 0 HP. Haz salvaciones contra muerte");
-  } else toast(`Recibes ${n} de daño`);
+  }
 }
 function heal(n){
-  if(!n) return toast("Escribe cuántos HP recuperas");
+  if(!n) return;
+  snapHp(`Recuperaste ${n} HP`);
   S.hp = Math.min(S.hpMax, S.hp+n);
   S.death = {s:0,f:0};
   H("combate", `Recuperaste ${n} HP`, pg());
-  save(); renderAll(); toast(`Recuperas ${n} HP`);
+  save(); renderAll();
 }
 
 /* ---------------- render: combate ---------------- */
+function hpState(){
+  if(S.hp<=0) return ["Inconsciente","bad"];
+  const r=S.hp/S.hpMax;
+  if(r>=1) return ["Ileso","ok"];
+  if(r<=0.3) return ["Grave","bad"];
+  return ["Herido","mid"];
+}
+let hpObs=null;
+function updateCbar(){
+  const c=document.getElementById("cbar"); if(!c) return;
+  const hs=hpState();
+  c.innerHTML = `<span><b class="hk">HP</b> <strong>${S.hp}</strong>/${S.hpMax}${S.temp?` <em>+${S.temp}</em>`:""} <i class="hst ${hs[1]}">${hs[0]}</i></span><span><b class="hk">AC</b> <strong>${ac()}</strong></span><span class="row" style="gap:5px"><b class="hk">Espacios</b> ${[0,1].map(i=>`<i class="cpip ${i>=slotsLeft()?"used":""}"></i>`).join("")}</span>`;
+}
+function watchHp(){
+  const card=document.querySelector("#v-combate .hpcard"), c=document.getElementById("cbar");
+  if(!card||!c||!("IntersectionObserver" in window)) return;
+  if(hpObs) hpObs.disconnect();
+  hpObs=new IntersectionObserver(([e])=>{
+    const onCombat=document.getElementById("v-combate").classList.contains("on");
+    c.classList.toggle("on", onCombat && !e.isIntersecting && e.boundingClientRect.top<0);
+  }, {rootMargin:"-80px 0px 0px 0px"});
+  hpObs.observe(card);
+}
 function renderCombat(){
   const pct = Math.max(0, Math.min(100, S.hp/S.hpMax*100));
   const tpct = Math.min(100-pct, S.temp/S.hpMax*100);
@@ -938,6 +1010,11 @@ function renderCombat(){
   if(S.effects.shield) fx.push(["shield","Escudo +5"]);
   if(S.conc) fx.push(["conc","Concentración: "+S.conc]);
   const dying = S.hp===0;
+  const hs = hpState();
+  const undoOn = UI.undo && Date.now()-UI.undo.t < 12000;
+  clearTimeout(UI.undoTimer);
+  if(undoOn) UI.undoTimer = setTimeout(renderCombat, 12000-(Date.now()-UI.undo.t)+50);
+  const acNote = S.effects.mageArmor ? (S.effects.shield ? "Mage Armor + Shield" : "Mage Armor activa") : (S.effects.shield ? "Shield activo" : "15 con Mage Armor");
   $("#v-combate").innerHTML = `
   ${dying?`<div class="card deathcard"><h2>Salvaciones contra muerte</h2>
     <div class="row spread" style="margin-bottom:10px"><span>Éxitos</span><div class="pips">${[0,1,2].map(i=>`<button class="pip round s ${i<S.death.s?"on":""}" data-act="ds" data-i="${i}" aria-label="Éxito ${i+1}"></button>`).join("")}</div></div>
@@ -946,31 +1023,38 @@ function renderCombat(){
     ${S.death.s>=3?`<p class="muted" style="margin:10px 0 0">Estás estable, aunque inconsciente.</p>`:""}
     ${S.death.f>=3?`<p style="margin:10px 0 0;color:var(--blood);font-weight:700">Herneval ha muerto.</p>`:""}
   </div>`:""}
-  <div class="card">
-    <div class="hp">
-      <div>
-        <div class="hp-num"><button data-act="editmax" aria-label="Editar HP máximos">${S.hp}<span> / ${S.hpMax}</span></button></div>
-        <div class="hp-temp">${S.temp?`+${S.temp} HP temporales`:""}</div>
+  <div class="card hpcard">
+    <div class="hp2">
+      <div class="hpl">
+        <span class="hpk">HP</span>
+        <button class="hp-num" data-act="editmax" aria-label="HP ${S.hp} de ${S.hpMax}. Editar HP máximos">${S.hp}<span> / ${S.hpMax}</span></button>
+        <span class="hst ${hs[1]}">${hs[0]}</span>
       </div>
-      <button class="temp-link" data-act="temp">HP temporales</button>
+      <button class="tpill ${S.temp?"on":""}" data-act="temp">${S.temp?`+${S.temp} temp`:"+ Temp HP"}</button>
     </div>
-    <div class="bar ${pct<=30?"low":""}"><i style="width:${pct}%"></i><i class="t" style="width:${tpct}%"></i></div>
-    <div class="hp-ctl">
-      <button class="btn dmg" data-act="damage">Daño</button>
-      <input id="amt" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Cantidad" value="${esc(UI.amount)}">
-      <button class="btn heal" data-act="heal">Curar</button>
+    <div class="bar ${hs[1]}"><i style="width:${pct}%"></i><i class="t" style="width:${tpct}%"></i></div>
+    <div class="hpq">
+      <button class="btn dmg" data-act="hpq" data-v="-1" aria-label="Recibir 1 de daño">−1</button>
+      <button class="btn ghost" data-act="kp">Otra cantidad</button>
+      <button class="btn heal" data-act="hpq" data-v="1" aria-label="Curar 1">+1</button>
     </div>
+    ${undoOn?`<div class="undo"><span>${esc(UI.undo.text)}</span><button class="btn ghost sm" data-act="hpundo">Deshacer</button></div>`:""}
   </div>
 
   <div class="stats">
-    <button class="stat tap" data-act="acinfo">${S.effects.mageArmor||S.effects.shield?'<i class="tag"></i>':""}<b>${ac()}</b><span>Clase de armadura</span></button>
-    <button class="stat tap" data-act="init"><b>+2</b><span>Iniciativa</span></button>
-    <div class="stat"><b class="mid">35 <small style="font-size:15px">pies</small></b><span>Velocidad</span></div>
+    <button class="stat tap" data-act="acinfo">${S.effects.mageArmor||S.effects.shield?'<i class="tag"></i>':""}<span class="sk-ab">AC</span><b>${ac()}</b><span>${acNote}</span></button>
+    <button class="stat tap" data-act="init"><span class="sk-ab">INIT</span><b>+2</b><span>Toca para tirar</span></button>
+    <div class="stat"><span class="sk-ab">SPEED</span><b>35</b><span>pies · 7 casillas</span></div>
+    <div class="stat"><span class="sk-ab">PASIVA</span><b>11</b><span>Percepción</span></div>
   </div>
 
-  <div class="card">
-    <div class="row spread" style="margin-bottom:10px"><h2 style="margin:0">Espacios de conjuro</h2><span class="muted">${slotsLeft()} de 2</span></div>
-    <div class="pips">${[0,1].map(i=>`<button class="pip ${i>=slotsLeft()?"used":""}" data-act="slot" data-i="${i}" aria-label="Espacio ${i+1}"></button>`).join("")}</div>
+  <div class="card slots">
+    <div class="slr">
+      <span class="slk">Espacios nivel 1</span>
+      <div class="pips">${[0,1].map(i=>`<button class="pip ${i>=slotsLeft()?"used":""}" data-act="slot" data-i="${i}" aria-label="Espacio ${i+1}"></button>`).join("")}</div>
+      <span class="muted">${slotsLeft()} de 2</span>
+    </div>
+    ${S.slotsUsed>0 && !S.arcaneUsed ? `<button class="arc" data-act="short">Recuperación arcana disponible</button>` : ""}
   </div>
 
   <div class="card">
@@ -997,6 +1081,9 @@ function renderCombat(){
     <p class="muted" style="margin:10px 0 0;font-size:14px">Dado de golpe: ${1-S.hitDiceUsed} de 1 (d6). Recuperación arcana ${S.arcaneUsed?"usada hoy":"disponible"}.</p>
   </div>`;
 }
+
+const _renderCombat = renderCombat;
+renderCombat = function(){ _renderCombat(); updateCbar(); watchHp(); };
 
 /* ---------------- render: habilidades ---------------- */
 function renderSkills(){
@@ -1474,6 +1561,7 @@ function route(){
     const a = HDR[t] ? document.getElementById(HDR[t]) : document.querySelector(`nav a[data-tab="${t}"]`);
     if(a){ if(t===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
   });
+  if(tab!=="combate") document.getElementById("cbar")?.classList.remove("on");
   if(tab==="historial") renderHistory();
   if(tab==="ayuda") renderHelp();
   window.scrollTo(0,0);
@@ -1507,8 +1595,17 @@ document.addEventListener("click", e=>{
   if(!el) return;
   const act = el.dataset.act;
   switch(act){
-    case "damage":{ const n=amount(); if(n){ UI.amount=""; $("#amt").value=""; } takeDamage(n); break;}
-    case "heal":{ const n=amount(); if(n){ UI.amount=""; $("#amt").value=""; } heal(n); break;}
+    case "hpq":{ +el.dataset.v<0 ? takeDamage(1) : heal(1); break;}
+    case "hpundo":{
+      const u=UI.undo; if(!u) break;
+      S.hp=u.hp; S.temp=u.temp; S.death=u.death; UI.undo=null;
+      H("combate", `Deshiciste: ${u.text.toLowerCase()}`, pg()); save(); renderAll(); break;}
+    case "kp": UI.kp=""; kpSheet(); break;
+    case "kpk":{ const k=el.dataset.k;
+      if(k==="C") UI.kp=""; else if(k==="del") UI.kp=UI.kp.slice(0,-1); else if(UI.kp.length<3) UI.kp=(UI.kp+k).replace(/^0+/,"");
+      kpSheet(); break;}
+    case "kpdmg":{ const n=parseInt(UI.kp,10); if(n>0){ closeSheet(); takeDamage(n); } break;}
+    case "kpheal":{ const n=parseInt(UI.kp,10); if(n>0){ closeSheet(); heal(n); } break;}
     case "temp":{
       openSheet(`<h3>HP temporales</h3><p class="muted" style="margin-top:0">No se suman entre sí: te quedas con el valor más alto.</p>
         <div class="row" style="gap:8px"><input id="tempin" type="number" inputmode="numeric" min="0" value="${S.temp||""}" style="flex:1;font:700 22px 'Alegreya Sans',sans-serif;text-align:center;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink)">
