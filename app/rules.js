@@ -51,13 +51,18 @@ export function derive(char, idx) {
   const mods = Object.fromEntries(ABILITIES.map(a => [a, mod(scores[a])]));
 
   const saveProf = new Set(cls.saves || []);
-  const saves = Object.fromEntries(ABILITIES.map(a => [a, { value: mods[a] + (saveProf.has(a) ? pb : 0), prof: saveProf.has(a) }]));
+  const saves = Object.fromEntries(ABILITIES.map(a => {
+    const calc = mods[a] + (saveProf.has(a) ? pb : 0), ov = char.overrides?.saves?.[a];
+    return [a, { value: ov ?? calc, calc, prof: saveProf.has(a), overridden: ov != null }];
+  }));
 
   const skillProf = new Set(char.proficiencies?.skills || []);
   const expertise = new Set(char.proficiencies?.expertise || []);
   const skills = Object.fromEntries(Object.entries(SKILLS).map(([id, ab]) => {
     const p = skillProf.has(id), e = expertise.has(id);
-    return [id, { ability: ab, prof: p, expertise: e, value: mods[ab] + (e ? pb * 2 : p ? pb : 0) }];
+    const calc = mods[ab] + (e ? pb * 2 : p ? pb : 0);
+    const ov = char.overrides?.skills?.[id];
+    return [id, { ability: ab, prof: p, expertise: e, value: ov ?? calc, calc, overridden: ov != null }];
   }));
 
   // Puntos de golpe: máximo del dado a nivel 1, luego promedio fijo (o tiradas guardadas).
@@ -127,7 +132,10 @@ export function derive(char, idx) {
   return {
     level, pb, scores, mods, saves, skills, hpMax, ac, acSource, speed,
     initiative: mods.dex + (char.initiativeBonus || 0),
-    passive: { perception: 10 + skills.perception.value, insight: 10 + skills.insight.value, investigation: 10 + skills.investigation.value },
+    passive: {
+      perception: char.overrides?.passive?.perception ?? 10 + skills.perception.calc,
+      insight: 10 + skills.insight.value, investigation: 10 + skills.investigation.value
+    },
     casting, spells, attacks, hitDie: hd,
     features: classFeatures(cls, level, char.subclass)
   };

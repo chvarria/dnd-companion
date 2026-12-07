@@ -34,6 +34,10 @@ test("habilidades competentes", () => {
   assert.equal(d.skills.medicine.value, 3); assert.equal(d.skills.insight.value, 3);
   assert.equal(d.skills.arcana.value, 2); assert.equal(d.passive.perception, 11);
 });
+test("ajustes manuales de la hoja tienen prioridad", () => {
+  assert.equal(d.skills.perception.value, 3); assert.equal(d.skills.perception.calc, 1); assert.ok(d.skills.perception.overridden);
+  assert.equal(d.skills.nature.value, 3); assert.equal(d.skills.survival.value, 3); assert.equal(d.skills.stealth.value, 2);
+});
 test("ataques: bastón, golpe sin armas y Rayo de fuego", () => {
   const by = Object.fromEntries(d.attacks.map(a => [a.id, a]));
   assert.equal(by.quarterstaff.bonus, 3); assert.equal(by.quarterstaff.damage.dice, "1d6"); assert.equal(by.quarterstaff.damage.mod, 1);

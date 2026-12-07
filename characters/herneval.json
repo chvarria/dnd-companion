@@ -146,5 +146,14 @@
     "desc": "Mientras dure, cada vez que alguien te ataque resta 1d4 a su tirada de ataque."
    }
   ]
+ },
+ "overrides": {
+  "_note": "Valores fijados a mano en una sesión de juego; tienen prioridad sobre el cálculo.",
+  "skills": {
+   "perception": 3,
+   "nature": 3,
+   "survival": 3,
+   "stealth": 2
+  }
  }
 }
