@@ -382,7 +382,7 @@ header .hbtn+.hbtn{margin-left:-4px}
 .fx{width:66px;min-height:54px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;padding:5px 3px;text-align:center}
 .fx b{font:800 17px/1.05 "Alegreya Sans",sans-serif;white-space:nowrap}
 .fx.sm b{font-size:13.5px;white-space:normal;line-height:1.1}
-.fx small{font-size:12px;font-weight:700;line-height:1.1;margin-top:3px}
+.fx small{font-size:12px;font-weight:700;line-height:1.1;margin-top:3px;overflow-wrap:anywhere}
 .fx.dmg{background:var(--blood-soft);color:var(--blood)}
 .fx.def{background:var(--sky-soft);color:var(--sky)}
 .fx.ctl{background:var(--accent-soft);color:var(--accent)}
@@ -414,6 +414,10 @@ header .hbtn+.hbtn{margin-left:-4px}
 .ext span{font-weight:500;color:var(--muted);font-size:13.5px}
 .ext svg{width:16px;height:16px}
 .ext:hover{text-decoration:underline}
+.upd{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:26;max-width:560px;margin:0 auto;background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow);font-weight:700;color:var(--ink)}
+.upd[hidden]{display:none}
+.spr-b ul{margin:0 0 10px;padding-left:20px;font-size:15.5px;line-height:1.5}
+.spr-b li{margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -462,6 +466,7 @@ header .hbtn+.hbtn{margin-left:-4px}
   <a href="#personaje" data-tab="personaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Personaje</a>
 </nav>
 
+<div class="upd" id="upd" hidden role="status"><span>Hay una versión nueva de la app</span><button class="btn pri sm" data-act="doupdate">Actualizar</button></div>
 <input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalle"><div class="grab"></div><div id="sheet-body"></div></div>
@@ -527,26 +532,26 @@ const FEATURES = [
 ];
 
 const ATTACKS = [
-  {key:"firebolt", n:"Rayo de fuego", en:"Fire Bolt", sub:`<span class="rs">ATK +4</span> 1d10 fuego · 120 pies`,
+  {key:"firebolt", n:"Rayo de fuego", en:"Fire Bolt", fx:{v:"1d10",s:"fuego",k:"dmg"}, res:"ATK +4", time:"Acción", range:"120 pies", tags:[["Truco","r"]],
    meta:[["Tipo","Truco de evocación"],["Alcance","120 pies"],["Ataque","ATK +4 (INT +2, PB +2)"]],
    desc:"Lanzas una mota de fuego contra una criatura u objeto que puedas ver. Es tu ataque principal: no gasta espacios y lo puedes usar todos los turnos.",
    notes:["Si impacta causa 1d10 de daño de fuego.","Los objetos inflamables que nadie lleve encima se prenden.","Tienes desventaja si un enemigo está a 5 pies de ti al lanzarlo.","A nivel 5 sube a 2d10."],
    btns:[["atk","firebolt","Atacar"],["dmgdirect","firebolt","Solo daño"]]},
-  {key:"staff", n:"Bastón", en:"Quarterstaff", sub:`<span class="rs">ATK +3</span> 1d6+1 contundente`,
+  {key:"missile", n:"Proyectil mágico", en:"Magic Missile", fx:{v:"3 × 1d4+1",s:"fuerza",k:"dmg",sm:true}, res:"Auto", time:"Acción", range:"120 pies", tags:[["Gasta 1 espacio","c"]],
+   meta:[["Tipo","Conjuro de nivel 1"],["Alcance","120 pies"],["Coste","1 espacio"]],
+   desc:"Tres dardos de fuerza brillante salen de tu mano. No necesitas tirada de ataque: impactan siempre, ideal para rematar enemigos o golpear a quien es difícil de acertar.",
+   notes:["Cada dardo causa 1d4+1 de daño de fuerza.","Puedes repartirlos entre varias criaturas que veas.","Con un espacio de nivel 2 lanzas un dardo más.","El conjuro Escudo bloquea los dardos."],
+   btns:[["cast","missile","Lanzar"]]},
+  {key:"staff", n:"Bastón", en:"Quarterstaff", fx:{v:"1d6+1",s:"contund.",k:"dmg"}, res:"ATK +3", time:"Acción", range:"5 pies", tags:[["Versátil · 1d8+1","r"]],
    meta:[["Tipo","Arma sencilla, versátil"],["Alcance","5 pies"],["Ataque","ATK +3 (STR +1, PB +2)"]],
    desc:"Tu bastón de viaje, que también te sirve como canalizador para lanzar conjuros. Útil cuando alguien se te acerca demasiado.",
    notes:["Con una mano causa 1d6+1 de daño contundente.","Versátil: a dos manos causa 1d8+1.","Usarlo a dos manos te deja sin mano libre para otra cosa."],
    btns:[["atk","staff","Atacar"],["dmgdirect","staff","Daño"],["dmgdirect","staff2","Daño a dos manos"]]},
-  {key:"unarmed", n:"Golpe sin armas", en:"Unarmed Strike", sub:`<span class="rs">ATK +3</span> 2 contundente`,
+  {key:"unarmed", n:"Golpe sin armas", en:"Unarmed Strike", fx:{v:"2",s:"contund.",k:"dmg"}, res:"ATK +3", time:"Acción", range:"5 pies", tags:[],
    meta:[["Tipo","Cuerpo a cuerpo"],["Alcance","5 pies"],["Ataque","ATK +3 (STR +1, PB +2)"]],
    desc:"Un puñetazo, una patada o un empujón cuando no tienes nada mejor a mano.",
    notes:["Causa 1 + tu Fuerza (2) de daño contundente.","En lugar de dañar puedes intentar agarrar o empujar: el objetivo hace una salvación de Fuerza o Destreza contra DC 11."],
-   btns:[["atk","unarmed","Atacar"]]},
-  {key:"missile", n:"Proyectil mágico", en:"Magic Missile", sub:`<span class="rs">Auto</span> 3 dardos × 1d4+1 fuerza`,
-   meta:[["Tipo","Conjuro de nivel 1"],["Alcance","120 pies"],["Coste","1 espacio"]],
-   desc:"Tres dardos de fuerza brillante salen de tu mano. No necesitas tirada de ataque: impactan siempre, ideal para rematar enemigos o golpear a quien es difícil de acertar.",
-   notes:["Cada dardo causa 1d4+1 de daño de fuerza.","Puedes repartirlos entre varias criaturas que veas.","Con un espacio de nivel 2 lanzas un dardo más.","El conjuro Escudo bloquea los dardos."],
-   btns:[["cast","missile","Lanzar"]]}
+   btns:[["atk","unarmed","Atacar"]]}
 ];
 const DMG = {
   firebolt:{n:1,d:10,m:0,t:"fuego",l:"Rayo de fuego"},
@@ -555,21 +560,28 @@ const DMG = {
 };
 function attackCard(a){
   const open = UI.open["atk-"+a.key];
-  const btn = ([act,key,label]) => act==="cast"
-    ? `<button class="btn pri sm" data-act="cast" data-id="${key}" ${slotsLeft()?"":"disabled"}>${label}</button>`
-    : `<button class="btn ${act==="atk"?"pri":"ghost"} sm" data-act="${act}" data-key="${key}">${label}</button>`;
-  return `<div class="sp ${open?"open":""}">
-    <div class="atkrow">
-      <button class="sp-h" data-act="toggleatk" data-id="${a.key}" aria-expanded="${!!open}">
-        <span class="nm"><b>${a.n}</b><small><span class="en">${a.en}</span> · ${a.sub}</small></span>${chev}
+  const btn = ([act,key,label], main) => act==="cast"
+    ? `<button class="btn pri sm ${main?"spr-go":""}" data-act="cast" data-id="${key}">${label}</button>`
+    : `<button class="btn ${act==="atk"?"pri":"ghost"} sm ${main?"spr-go":""}" data-act="${act}" data-key="${key}">${label}</button>`;
+  const meta = [`<span class="rs ${a.res==="Auto"?"":""}">${a.res}</span>`, a.time, a.range].join(" · ");
+  const tags = a.tags.map(([t,k])=>`<span class="tg ${k}">${t}</span>`).join("");
+  return `<div class="spr ${open?"open":""}">
+    <div class="spr-r">
+      <span class="fx ${a.fx.k} ${a.fx.sm?"sm":""}" aria-hidden="true"><b>${a.fx.v}</b><small>${a.fx.s}</small></span>
+      <button class="spr-main" data-act="toggleatk" data-id="${a.key}" aria-expanded="${!!open}">
+        <span class="spr-t">
+          <span class="spr-n">${a.n}<span>${a.en}</span></span>
+          <span class="spr-m">${meta}</span>
+          ${tags?`<span class="spr-tags">${tags}</span>`:""}
+        </span>${chev}
       </button>
-      ${btn(a.btns[0])}
+      ${btn(a.btns[0], true)}
     </div>
-    <div class="sp-b">
+    <div class="spr-b">
       <div class="meta">${a.meta.map(([k,v])=>`<div><span>${k}</span>${v}</div>`).join("")}</div>
       <p>${a.desc}</p>
       <ul>${a.notes.map(n=>`<li>${n}</li>`).join("")}</ul>
-      ${a.btns.length>1?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">${a.btns.slice(1).map(btn).join("")}</div>`:""}
+      ${a.btns.length>1?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">${a.btns.slice(1).map(b=>btn(b,false)).join("")}</div>`:""}
       ${REF_RULES[a.key] ? refLink(REF_RULES[a.key].url, REF_RULES[a.key].src+" · reglas 2024") : refLink(spellURL(a.en), "AideDD · PHB 2024")}
     </div>
   </div>`;
@@ -952,7 +964,7 @@ function renderCombat(){
 
   <div class="card">
     <h2>Ataques <small>toca uno para ver los detalles</small></h2>
-    ${ATTACKS.map(attackCard).join("")}
+    <div class="sps">${ATTACKS.map(attackCard).join("")}</div>
   </div>
 
   <div class="card">
@@ -1141,7 +1153,9 @@ function renderChar(){
       <button class="btn ghost sm" data-act="export">Copiar progreso</button>
       <button class="btn ghost sm" data-act="import">Pegar progreso</button>
       <button class="btn ghost sm" data-act="reset">Reiniciar la hoja</button>
+      <button class="btn ghost sm" data-act="checkupd">Buscar actualizaciones</button>
     </div>
+    <p class="muted" id="appver" style="margin:12px 0 0;font-size:13px"></p>
   </div>`;
 }
 
@@ -1280,7 +1294,7 @@ const HELP = [
   ["Guardado automático","Autosave","Todo se guarda solo en este dispositivo, en su base de datos local. La app funciona sin internet."],
   ["Respaldo","Backup","En Personaje, Guardar respaldo crea un archivo que puedes mandar a Archivos o iCloud Drive. Restaurar respaldo lo vuelve a cargar."],
   ["Copiar y pegar progreso","Copy and paste","Para pasar tu progreso a otra versión del companion en forma de texto."],
-  ["Actualizaciones","Updates","Cuando hay una versión nueva, abre la app con internet, ciérrala y vuelve a abrirla."],
+  ["Actualizaciones","Updates","Cuando hay una versión nueva aparece un aviso abajo con el botón Actualizar. También puedes buscarla en Personaje, en Ajustes, donde ves tu versión actual."],
  ]},
 ];
 const norm = x => String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -1570,6 +1584,17 @@ document.addEventListener("click", e=>{
       break;
     case "doreset": S=Object.assign(structuredClone(DEFAULT),{lastBackup:S.lastBackup, history:S.history}); H("sistema","Reiniciaste la hoja"); save(); flush(); renderAll(); closeSheet(); toast("Hoja reiniciada"); break;
     case "backup": makeBackup(); break;
+    case "doupdate": flush().finally(()=>location.reload()); break;
+    case "checkupd":{
+      if(!swReg){ toast("Las actualizaciones funcionan en la app instalada desde GitHub Pages"); break; }
+      toast("Buscando actualizaciones…");
+      swReg.update().catch(()=>{}).finally(()=>setTimeout(()=>{
+        const u=document.getElementById("upd");
+        if(u && !u.hidden) return;
+        if(swReg.installing||swReg.waiting){ toast("Descargando la versión nueva…"); return; }
+        toast("Ya tienes la versión más reciente");
+      }, 2500));
+      break;}
     case "hf": UI.hf=el.dataset.k; UI.hn=150; renderHistory(); break;
     case "hmore": UI.hn+=150; renderHistory(); break;
     case "hsess":{ const n=(S.history||[]).filter(e=>e.k==="sesion").length+1; H("sesion", `Sesión ${n}`); save(); renderHistory(); toast(`Sesión ${n} iniciada`); break;}
@@ -1638,13 +1663,25 @@ function openDice(){
 $("#fab").addEventListener("click",()=>{ diceN=1; diceMod=0; openDice(); });
 
 /* offline */
-if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
-  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+let swReg=null;
+const SW_OK = "serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost");
+if(SW_OK){
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(hadController){ const u=document.getElementById("upd"); if(u) u.hidden=false; } hadController=true; showVersion(); });
+  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").then(r=>{ swReg=r; r.update().catch(()=>{}); }).catch(()=>{}); });
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && swReg) swReg.update().catch(()=>{}); });
 }
 document.getElementById("restoreFile").addEventListener("change", e=>{
   const f=e.target.files && e.target.files[0]; e.target.value="";
   if(f) restoreFrom(f);
 });
+async function showVersion(){
+  try{
+    const ks = await caches.keys(); const k = ks.find(x=>x.startsWith("herneval-"));
+    const el=document.getElementById("appver"); if(el) el.textContent = k ? `Versión de la app: ${k.replace("herneval-","")}` : "";
+  }catch(e){}
+}
+setTimeout(showVersion, 1500);
 /* boot */
 renderAll(); renderLearn(); route();
 </script>
