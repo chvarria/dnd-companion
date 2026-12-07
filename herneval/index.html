@@ -381,6 +381,7 @@ header .hbtn+.hbtn{margin-left:-4px}
 .spr-r{display:flex;align-items:center;gap:12px;padding:12px 0}
 .fx{width:66px;min-height:54px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;padding:5px 3px;text-align:center}
 .fx b{font:800 17px/1.05 "Alegreya Sans",sans-serif;white-space:nowrap}
+.fx.sm b{font-size:13.5px;white-space:normal;line-height:1.1}
 .fx small{font-size:12px;font-weight:700;line-height:1.1;margin-top:3px}
 .fx.dmg{background:var(--blood-soft);color:var(--blood)}
 .fx.def{background:var(--sky-soft);color:var(--sky)}
@@ -537,7 +538,7 @@ const ATTACKS = [
    desc:"Un puñetazo, una patada o un empujón cuando no tienes nada mejor a mano.",
    notes:["Causa 1 + tu Fuerza (2) de daño contundente.","En lugar de dañar puedes intentar agarrar o empujar: el objetivo hace una salvación de Fuerza o Destreza contra DC 11."],
    btns:[["atk","unarmed","Atacar"]]},
-  {key:"missile", n:"Proyectil mágico", en:"Magic Missile", sub:`<span class="rs">Auto</span> 3d4+3 fuerza · 3 dardos`,
+  {key:"missile", n:"Proyectil mágico", en:"Magic Missile", sub:`<span class="rs">Auto</span> 3 dardos × 1d4+1 fuerza`,
    meta:[["Tipo","Conjuro de nivel 1"],["Alcance","120 pies"],["Coste","1 espacio"]],
    desc:"Tres dardos de fuerza brillante salen de tu mano. No necesitas tirada de ataque: impactan siempre, ideal para rematar enemigos o golpear a quien es difícil de acertar.",
    notes:["Cada dardo causa 1d4+1 de daño de fuerza.","Puedes repartirlos entre varias criaturas que veas.","Con un espacio de nivel 2 lanzas un dardo más.","El conjuro Escudo bloquea los dardos."],
@@ -998,7 +999,7 @@ const FX = {
   druidcraft:{v:"Efecto",s:"natural",k:"util",res:"Sin tirada"},
   magearmor:{v:"AC 15",s:"base",k:"def",res:"Sin tirada"},
   shield:{v:"+5",s:"AC",k:"def",res:"Sin tirada"},
-  missile:{v:"3d4+3",s:"fuerza",k:"dmg",res:"Auto"},
+  missile:{v:"3 × 1d4+1",s:"fuerza",k:"dmg",res:"Auto",sm:true},
   sleep:{v:"DC 12",s:"WIS",k:"ctl",res:"Save WIS"},
   grease:{v:"DC 12",s:"DEX",k:"ctl",res:"Save DEX"},
   detect:{v:"30 pies",s:"detecta",k:"util",res:"Sin tirada"}
@@ -1031,7 +1032,7 @@ function spellCard(s){
   if(act && !s.atk) extra.push(`<button class="btn ghost sm" data-act="cast" data-id="${s.id}">Lanzar de nuevo</button>`);
   return `<div class="spr ${open?"open":""} ${act?"act":""} ${book?"book":""}">
     <div class="spr-r">
-      <span class="fx ${f.k}" aria-hidden="true"><b>${f.v}</b><small>${f.s}</small></span>
+      <span class="fx ${f.k} ${f.sm?"sm":""}" aria-hidden="true"><b>${f.v}</b><small>${f.s}</small></span>
       <button class="spr-main" data-act="toggle" data-id="${s.id}" aria-expanded="${!!open}">
         <span class="spr-t">
           <span class="spr-n">${s.n}<span>${s.en}</span></span>
