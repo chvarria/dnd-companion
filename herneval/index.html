@@ -407,6 +407,8 @@ header .hbtn+.hbtn{margin-left:-4px}
 .spr-b p{margin:0 0 10px;font-size:16px;line-height:1.5}
 .sec-note{font-size:14px;color:var(--muted);margin:-4px 0 6px}
 @media (max-width:480px){.spr-b{padding-left:0}.fx{width:58px}.spr-go{min-width:0}.sbar{grid-template-columns:1.2fr 1fr 1fr}.sb{padding:8px 9px}.sb span{font-size:12.5px}}
+.rs{display:inline-flex;align-items:center;font:800 13.5px/1.25 "Alegreya Sans",sans-serif;padding:1px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);letter-spacing:.02em;white-space:nowrap;margin-right:4px}
+.rs.none{font-weight:600;color:var(--muted);border-style:dashed;background:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -490,19 +492,19 @@ const SPELLS = [
   {id:"druidcraft",lvl:0,n:"Druidismo",en:"Druidcraft",time:"Acción",range:"30 pies",dur:"Instantáneo",
    desc:"Pequeños prodigios de la naturaleza: predices el clima de las próximas 24 horas, haces brotar una flor o abrir un capullo, creas un efecto sensorial inofensivo como hojas que caen o una brisa, o enciendes y apagas una vela."},
   {id:"magearmor",lvl:1,n:"Armadura de mago",en:"Mage Armor",time:"Acción",range:"Toque",dur:"8 horas",
-   desc:"Una fuerza mágica protectora envuelve a una criatura voluntaria que no lleve armadura. Su CA base pasa a ser 13 + su modificador de Destreza. Termina si se pone armadura.",
+   desc:"Una fuerza mágica protectora envuelve a una criatura voluntaria que no lleve armadura. Su AC base pasa a ser 13 + su modificador de Destreza. Termina si se pone armadura.",
    effect:"mageArmor"},
   {id:"shield",lvl:1,n:"Escudo",en:"Shield",time:"Reacción",range:"Personal",dur:"1 asalto",
-   desc:"Úsalo cuando un ataque te impacte o te apunte Proyectil mágico. Ganas +5 a la CA hasta el inicio de tu siguiente turno, incluso contra el ataque que lo provocó, y no recibes daño de Proyectil mágico.",
+   desc:"Úsalo cuando un ataque te impacte o te apunte Proyectil mágico. Ganas +5 a la AC hasta el inicio de tu siguiente turno, incluso contra el ataque que lo provocó, y no recibes daño de Proyectil mágico.",
    effect:"shield"},
   {id:"missile",lvl:1,n:"Proyectil mágico",en:"Magic Missile",time:"Acción",range:"120 pies",dur:"Instantáneo",
    desc:"Creas tres dardos de fuerza mágica que siempre aciertan. Cada uno causa 1d4 + 1 de daño de fuerza; puedes repartirlos entre una o varias criaturas que veas.",
    missile:true},
   {id:"sleep",lvl:1,n:"Dormir",en:"Sleep",time:"Acción",range:"60 pies",dur:"Concentración, 1 min",conc:true,
-   desc:"Cada criatura que elijas en una esfera de 5 pies de radio hace una salvación de Sabiduría (CD 12). Si falla, queda Incapacitada hasta el final de su siguiente turno; si vuelve a fallar entonces, cae Inconsciente mientras dure el conjuro, hasta que reciba daño o alguien la despierte. Las criaturas que no duermen o son inmunes al agotamiento lo superan automáticamente.",
+   desc:"Cada criatura que elijas en una esfera de 5 pies de radio hace una salvación de Sabiduría (DC 12). Si falla, queda Incapacitada hasta el final de su siguiente turno; si vuelve a fallar entonces, cae Inconsciente mientras dure el conjuro, hasta que reciba daño o alguien la despierte. Las criaturas que no duermen o son inmunes al agotamiento lo superan automáticamente.",
    save:"Sabiduría"},
   {id:"grease",lvl:1,n:"Grasa",en:"Grease",time:"Acción",range:"60 pies",dur:"1 minuto",
-   desc:"Cubres de grasa resbaladiza un cuadrado de 10 pies. Es terreno difícil. Quien esté en él al aparecer, entre en él o termine su turno ahí, hace una salvación de Destreza (CD 12) o cae Derribado.",
+   desc:"Cubres de grasa resbaladiza un cuadrado de 10 pies. Es terreno difícil. Quien esté en él al aparecer, entre en él o termine su turno ahí, hace una salvación de Destreza (DC 12) o cae Derribado.",
    save:"Destreza"},
   {id:"detect",lvl:1,n:"Detectar magia",en:"Detect Magic",time:"Acción",range:"Personal",dur:"Concentración, 10 min",conc:true,ritual:true,
    desc:"Percibes la presencia de magia a 30 pies de ti. Con una acción puedes ver un aura tenue alrededor de cualquier criatura u objeto mágico visible y conocer su escuela de magia. Lo bloquean 1 pie de piedra, 1 pulgada de metal o una lámina de plomo."}
@@ -516,26 +518,26 @@ const FEATURES = [
   ["Sentidos agudos","Tus sentidos élficos te dan una agudeza natural para notar lo que otros pasan por alto."],
   ["Trance","No necesitas dormir y la magia no puede dormirte. Tu descanso largo dura 4 horas de meditación."],
   ["Elfo de los bosques","Velocidad de 35 pies y el truco Druidismo. A nivel 3 aprendes Zancada prodigiosa y a nivel 5, Pasar sin rastro."],
-  ["Sanador","Con un equipo de sanador puedes atender a una criatura para que gaste un dado de golpe y recupere PG. Repites los 1 en tus dados de curación."]
+  ["Sanador","Con un equipo de sanador puedes atender a una criatura para que gaste un dado de golpe y recupere HP. Repites los 1 en tus dados de curación."]
 ];
 
 const ATTACKS = [
-  {key:"firebolt", n:"Rayo de fuego", en:"Fire Bolt", sub:"+4 al ataque, 1d10 de fuego",
-   meta:[["Tipo","Truco de evocación"],["Alcance","120 pies"],["Ataque","+4 (Int +2, comp. +2)"]],
+  {key:"firebolt", n:"Rayo de fuego", en:"Fire Bolt", sub:`<span class="rs">ATK +4</span> 1d10 fuego · 120 pies`,
+   meta:[["Tipo","Truco de evocación"],["Alcance","120 pies"],["Ataque","ATK +4 (INT +2, PB +2)"]],
    desc:"Lanzas una mota de fuego contra una criatura u objeto que puedas ver. Es tu ataque principal: no gasta espacios y lo puedes usar todos los turnos.",
    notes:["Si impacta causa 1d10 de daño de fuego.","Los objetos inflamables que nadie lleve encima se prenden.","Tienes desventaja si un enemigo está a 5 pies de ti al lanzarlo.","A nivel 5 sube a 2d10."],
    btns:[["atk","firebolt","Atacar"],["dmgdirect","firebolt","Solo daño"]]},
-  {key:"staff", n:"Bastón", en:"Quarterstaff", sub:"+3 al ataque, 1d6+1 contundente",
-   meta:[["Tipo","Arma sencilla, versátil"],["Alcance","5 pies"],["Ataque","+3 (Fue +1, comp. +2)"]],
+  {key:"staff", n:"Bastón", en:"Quarterstaff", sub:`<span class="rs">ATK +3</span> 1d6+1 contundente`,
+   meta:[["Tipo","Arma sencilla, versátil"],["Alcance","5 pies"],["Ataque","ATK +3 (STR +1, PB +2)"]],
    desc:"Tu bastón de viaje, que también te sirve como canalizador para lanzar conjuros. Útil cuando alguien se te acerca demasiado.",
    notes:["Con una mano causa 1d6+1 de daño contundente.","Versátil: a dos manos causa 1d8+1.","Usarlo a dos manos te deja sin mano libre para otra cosa."],
    btns:[["atk","staff","Atacar"],["dmgdirect","staff","Daño"],["dmgdirect","staff2","Daño a dos manos"]]},
-  {key:"unarmed", n:"Golpe sin armas", en:"Unarmed Strike", sub:"+3 al ataque, 2 contundente",
-   meta:[["Tipo","Cuerpo a cuerpo"],["Alcance","5 pies"],["Ataque","+3 (Fue +1, comp. +2)"]],
+  {key:"unarmed", n:"Golpe sin armas", en:"Unarmed Strike", sub:`<span class="rs">ATK +3</span> 2 contundente`,
+   meta:[["Tipo","Cuerpo a cuerpo"],["Alcance","5 pies"],["Ataque","ATK +3 (STR +1, PB +2)"]],
    desc:"Un puñetazo, una patada o un empujón cuando no tienes nada mejor a mano.",
-   notes:["Causa 1 + tu Fuerza (2) de daño contundente.","En lugar de dañar puedes intentar agarrar o empujar: el objetivo hace una salvación de Fuerza o Destreza contra CD 11."],
+   notes:["Causa 1 + tu Fuerza (2) de daño contundente.","En lugar de dañar puedes intentar agarrar o empujar: el objetivo hace una salvación de Fuerza o Destreza contra DC 11."],
    btns:[["atk","unarmed","Atacar"]]},
-  {key:"missile", n:"Proyectil mágico", en:"Magic Missile", sub:"3 dardos que siempre aciertan",
+  {key:"missile", n:"Proyectil mágico", en:"Magic Missile", sub:`<span class="rs">Auto</span> 3d4+3 fuerza · 3 dardos`,
    meta:[["Tipo","Conjuro de nivel 1"],["Alcance","120 pies"],["Coste","1 espacio"]],
    desc:"Tres dardos de fuerza brillante salen de tu mano. No necesitas tirada de ataque: impactan siempre, ideal para rematar enemigos o golpear a quien es difícil de acertar.",
    notes:["Cada dardo causa 1d4+1 de daño de fuerza.","Puedes repartirlos entre varias criaturas que veas.","Con un espacio de nivel 2 lanzas un dardo más.","El conjuro Escudo bloquea los dardos."],
@@ -572,7 +574,7 @@ const LEARN = {
   c:[
     ["Salpicadura de ácido","Acid Splash","Evocación","","Una burbuja de ácido estalla en una esfera de 5 pies de radio a hasta 60 pies. Quienes estén dentro hacen una salvación de Destreza o reciben 1d6 de daño de ácido."],
     ["Cuchilla protectora","Blade Ward","Abjuración","c","Durante un minuto, quien te ataque resta 1d4 a su tirada de ataque."],
-    ["Toque helado","Chill Touch","Nigromancia","","Ataque de conjuro cuerpo a cuerpo: 1d10 de daño necrótico y el objetivo no puede recuperar PG hasta el final de tu siguiente turno."],
+    ["Toque helado","Chill Touch","Nigromancia","","Ataque de conjuro cuerpo a cuerpo: 1d10 de daño necrótico y el objetivo no puede recuperar HP hasta el final de tu siguiente turno."],
     ["Luces danzantes","Dancing Lights","Ilusión","c","Creas hasta cuatro luces del tamaño de una antorcha que flotan y puedes mover por el aire."],
     ["Elementalismo","Elementalism","Transmutación","","Manipulas los elementos a pequeña escala: una ráfaga de aire, unas chispas, un poco de agua o tierra moldeada."],
     ["Rayo de fuego","Fire Bolt","Evocación","","Ataque de conjuro a distancia de 120 pies: 1d10 de daño de fuego. Prende objetos inflamables."],
@@ -600,7 +602,7 @@ const LEARN = {
     ["Detectar magia","Detect Magic","Adivinación","rc","Percibes la magia a 30 pies de ti y puedes ver su aura y su escuela."],
     ["Disfrazarse","Disguise Self","Ilusión","","Cambias tu apariencia, ropa y equipo durante una hora."],
     ["Retirada expeditiva","Expeditious Retreat","Transmutación","c","Puedes usar la acción de Correr como acción adicional cada turno."],
-    ["Falsa vida","False Life","Nigromancia","","Ganas 2d4 + 4 PG temporales."],
+    ["Falsa vida","False Life","Nigromancia","","Ganas 2d4 + 4 HP temporales."],
     ["Caída de pluma","Feather Fall","Transmutación","","Reacción: hasta cinco criaturas que caen descienden lentamente y no reciben daño."],
     ["Encontrar familiar","Find Familiar","Conjuración","r","Invocas un espíritu con forma animal que te sirve de familiar: explora, distrae y te deja ver a través de sus sentidos."],
     ["Nube de niebla","Fog Cloud","Conjuración","c","Una esfera de niebla de 20 pies de radio que oscurece por completo la zona."],
@@ -610,11 +612,11 @@ const LEARN = {
     ["Escritura ilusoria","Illusory Script","Ilusión","r","Escribes un mensaje secreto que solo las criaturas que elijas pueden leer."],
     ["Salto","Jump","Transmutación","","Una criatura puede dar saltos enormes durante un minuto."],
     ["Zancada prodigiosa","Longstrider","Transmutación","","La velocidad de una criatura aumenta 10 pies durante una hora."],
-    ["Armadura de mago","Mage Armor","Abjuración","","Sin armadura, tu CA base pasa a 13 + Destreza durante 8 horas."],
+    ["Armadura de mago","Mage Armor","Abjuración","","Sin armadura, tu AC base pasa a 13 + Destreza durante 8 horas."],
     ["Proyectil mágico","Magic Missile","Evocación","","Tres dardos que siempre aciertan, 1d4 + 1 de daño de fuerza cada uno."],
     ["Protección contra el bien y el mal","Protection from Evil and Good","Abjuración","c","Aberraciones, celestiales, elementales, feéricos, demonios y no muertos tienen desventaja al atacar a la criatura protegida."],
     ["Rayo nauseabundo","Ray of Sickness","Nigromancia","","Ataque de conjuro a distancia: 2d8 de daño de veneno y el objetivo queda Envenenado."],
-    ["Escudo","Shield","Abjuración","","Reacción: +5 a la CA hasta el inicio de tu siguiente turno."],
+    ["Escudo","Shield","Abjuración","","Reacción: +5 a la AC hasta el inicio de tu siguiente turno."],
     ["Imagen silenciosa","Silent Image","Ilusión","c","Creas la imagen de un objeto, criatura o fenómeno que cabe en un cubo de 15 pies. Puedes moverla."],
     ["Dormir","Sleep","Encantamiento","c","Las criaturas en una esfera de 5 pies pueden quedar Incapacitadas y luego Inconscientes."],
     ["Risa horrible de Tasha","Tasha’s Hideous Laughter","Encantamiento","c","Una criatura hace una salvación de Sabiduría o cae al suelo riendo, Derribada e Incapacitada."],
@@ -841,7 +843,7 @@ function H(k, text, detail){
   if(S.history.length>3000) S.history=S.history.slice(-3000);
   if(document.getElementById("v-historial")?.classList.contains("on")) queueMicrotask(renderHistory);
 }
-const pg = () => `PG ${S.hp}/${S.hpMax}${S.temp?` +${S.temp} temp.`:""}`;
+const pg = () => `HP ${S.hp}/${S.hpMax}${S.temp?` +${S.temp} temp.`:""}`;
 
 /* ---------------- sheet / toast ---------------- */
 function openSheet(html){
@@ -882,19 +884,19 @@ function takeDamage(n){
   save(); renderAll();
   if(S.conc && rest>0 && S.hp>0){
     const dc = Math.max(10, Math.floor(n/2));
-    toast(`Mantén ${S.conc}: salvación de Constitución CD ${dc}`, "Tirar", ()=>{
-      rollD20(`Concentración (CD ${dc})`, 1, {mode:"normal", note:(k,t)=> t>=dc? "Mantienes la concentración" : "Pierdes la concentración"});
+    toast(`Mantén ${S.conc}: salvación de Constitución DC ${dc}`, "Tirar", ()=>{
+      rollD20(`Concentración (DC ${dc})`, 1, {mode:"normal", note:(k,t)=> t>=dc? "Mantienes la concentración" : "Pierdes la concentración"});
     });
   } else if(S.hp===0 && !wasZero){
-    toast("Has caído a 0 PG. Haz salvaciones contra muerte");
+    toast("Has caído a 0 HP. Haz salvaciones contra muerte");
   } else toast(`Recibes ${n} de daño`);
 }
 function heal(n){
-  if(!n) return toast("Escribe cuántos PG recuperas");
+  if(!n) return toast("Escribe cuántos HP recuperas");
   S.hp = Math.min(S.hpMax, S.hp+n);
   S.death = {s:0,f:0};
-  H("combate", `Recuperaste ${n} PG`, pg());
-  save(); renderAll(); toast(`Recuperas ${n} PG`);
+  H("combate", `Recuperaste ${n} HP`, pg());
+  save(); renderAll(); toast(`Recuperas ${n} HP`);
 }
 
 /* ---------------- render: combate ---------------- */
@@ -918,10 +920,10 @@ function renderCombat(){
   <div class="card">
     <div class="hp">
       <div>
-        <div class="hp-num"><button data-act="editmax" aria-label="Editar PG máximos">${S.hp}<span> / ${S.hpMax}</span></button></div>
-        <div class="hp-temp">${S.temp?`+${S.temp} PG temporales`:""}</div>
+        <div class="hp-num"><button data-act="editmax" aria-label="Editar HP máximos">${S.hp}<span> / ${S.hpMax}</span></button></div>
+        <div class="hp-temp">${S.temp?`+${S.temp} HP temporales`:""}</div>
       </div>
-      <button class="temp-link" data-act="temp">PG temporales</button>
+      <button class="temp-link" data-act="temp">HP temporales</button>
     </div>
     <div class="bar ${pct<=30?"low":""}"><i style="width:${pct}%"></i><i class="t" style="width:${tpct}%"></i></div>
     <div class="hp-ctl">
@@ -975,7 +977,7 @@ function renderSkills(){
   </div>
   <div class="abil">${ABIL.map(a=>{ const cast=a.k==="int"; return `<div class="ab ${cast?"cast":""}">
     <button class="ab-main" data-act="check" data-k="${a.k}" aria-label="Prueba de ${a.n}, ${sign(a.m)}">
-      <span class="ab-top"><span class="ab-ab">${a.ab}</span>${cast?'<span class="ab-tag">Mágica · CD 12</span>':""}</span>
+      <span class="ab-top"><span class="ab-ab">${a.ab}</span>${cast?'<span class="ab-tag">Mágica · DC 12</span>':""}</span>
       <span class="ab-n">${a.n}</span><span class="ab-en">${a.en}</span>
       <span class="ab-mid"><span class="ab-m">${sign(a.m)}</span><span class="ab-s" title="Puntuación">${a.s}</span></span>
     </button>
@@ -990,15 +992,15 @@ function renderSkills(){
 
 /* ---------------- render: conjuros ---------------- */
 const FX = {
-  firebolt:{v:"1d10",s:"fuego",k:"dmg",res:"Ataque +4"},
+  firebolt:{v:"1d10",s:"fuego",k:"dmg",res:"ATK +4"},
   bladeward:{v:"−1d4",s:"a su ataque",k:"def",res:"Sin tirada"},
   mending:{v:"Repara",s:"objeto",k:"util",res:"Sin tirada"},
   druidcraft:{v:"Efecto",s:"natural",k:"util",res:"Sin tirada"},
-  magearmor:{v:"CA 15",s:"base",k:"def",res:"Sin tirada"},
-  shield:{v:"+5",s:"CA",k:"def",res:"Reacción"},
-  missile:{v:"3d4+3",s:"fuerza",k:"dmg",res:"Acierta siempre"},
-  sleep:{v:"CD 12",s:"SAB",k:"ctl",res:"Salvación de SAB"},
-  grease:{v:"CD 12",s:"DES",k:"ctl",res:"Salvación de DES"},
+  magearmor:{v:"AC 15",s:"base",k:"def",res:"Sin tirada"},
+  shield:{v:"+5",s:"AC",k:"def",res:"Sin tirada"},
+  missile:{v:"3d4+3",s:"fuerza",k:"dmg",res:"Auto"},
+  sleep:{v:"DC 12",s:"WIS",k:"ctl",res:"Save WIS"},
+  grease:{v:"DC 12",s:"DEX",k:"ctl",res:"Save DEX"},
   detect:{v:"30 pies",s:"detecta",k:"util",res:"Sin tirada"}
 };
 function spellActive(s){
@@ -1014,7 +1016,7 @@ function spellCard(s){
   const open = UI.open[s.id];
   const act = spellActive(s);
   const durTxt = s.conc ? s.dur.replace(/^Concentración,\s*/,"") : s.dur;
-  const meta = [`<b>${f.res}</b>`, s.time, s.range].concat(!s.conc && s.dur!=="Instantáneo" && s.dur!=="1 asalto" ? [s.dur] : []).join(" · ");
+  const meta = [`<span class="rs ${f.res==="Sin tirada"?"none":""}">${f.res}</span>`, s.time, s.range].concat(!s.conc && s.dur!=="Instantáneo" && s.dur!=="1 asalto" ? [s.dur] : []).join(" · ");
   const tags = [];
   if(act) tags.push(`<span class="tg on">${act.l}</span>`);
   if(s.conc && !act) tags.push(`<span class="tg c">Concentración · ${durTxt}</span>`);
@@ -1057,8 +1059,8 @@ function renderSpells(){
   $("#v-conjuros").innerHTML = `
   <div class="sbar">
     <div class="sb"><span>Espacios</span><div class="row" style="gap:8px"><div class="pips">${[0,1].map(i=>`<i class="pip ${i>=left?"used":""}"></i>`).join("")}</div><b>${left}<small style="font-size:14px;color:var(--muted)">/2</small></b></div></div>
-    <div class="sb"><span>CD</span><b>12</b></div>
-    <div class="sb"><span>Ataque</span><b>+4</b></div>
+    <div class="sb"><span>Save DC</span><b>12</b></div>
+    <div class="sb"><span>Spell ATK</span><b>+4</b></div>
   </div>
   <div class="card"><div class="card-h"><h2>Trucos</h2><span class="pp">a voluntad</span></div><div class="sps">${cantrips.map(spellCard).join("")}</div></div>
   <div class="card"><div class="card-h"><h2>Nivel 1</h2><span class="pp"><strong>${prep.length}</strong> de 4 preparados</span></div>
@@ -1119,7 +1121,7 @@ function renderChar(){
   <div class="card">
     <h2>Ajustes</h2>
     <div class="row" style="gap:8px;flex-wrap:wrap">
-      <button class="btn ghost sm" data-act="editmax">Cambiar PG máximos</button>
+      <button class="btn ghost sm" data-act="editmax">Cambiar HP máximos</button>
       <button class="btn ghost sm" data-act="export">Copiar progreso</button>
       <button class="btn ghost sm" data-act="import">Pegar progreso</button>
       <button class="btn ghost sm" data-act="reset">Reiniciar la hoja</button>
@@ -1173,9 +1175,9 @@ function renderHistory(){
 /* ---------------- render: ayuda ---------------- */
 const HELP = [
  {t:"Cómo usar la app", sub:"Qué hay en cada pantalla", open:true, items:[
-  ["Combate","","Tus PG con botones de Daño y Curar (escribe la cantidad en medio), CA, iniciativa, espacios de conjuro, ataques, efectos activos, condiciones y descansos. Toca la iniciativa o un ataque para tirar."],
+  ["Combate","","Tus HP con botones de Daño y Curar (escribe la cantidad en medio), AC, iniciativa, espacios de conjuro, ataques, efectos activos, condiciones y descansos. Toca la iniciativa o un ataque para tirar."],
   ["Habilidades","","Cada tarjeta de característica tira una prueba al tocarla, y su franja Salvación tira la tirada de salvación. Abajo, toca cualquier habilidad para tirarla. Elige Ventaja o Desventaja arriba antes de tirar."],
-  ["Conjuros","","Tus trucos y conjuros de nivel 1. Despliega uno para leerlo y lanzarlo: gasta el espacio solo, aplica Armadura de mago o Escudo a tu CA y lleva la cuenta de la concentración."],
+  ["Conjuros","","Tus trucos y conjuros de nivel 1. Despliega uno para leerlo y lanzarlo: gasta el espacio solo, aplica Armadura de mago o Escudo a tu AC y lleva la cuenta de la concentración."],
   ["Aprender","","La lista de conjuros de mago que puedes copiar a tu libro, con búsqueda en español o inglés."],
   ["Inventario","","Dinero con botones para recibir y gastar (da el cambio solo) y tus objetos por categoría. Usa − y + para raciones, antorchas o aceite."],
   ["Personaje","","Personalidad, rasgos, competencias, historia, notas de la partida, respaldos y ajustes."],
@@ -1188,35 +1190,35 @@ const HELP = [
   ["Prueba de característica","Ability check","1d20 + el modificador de la característica, para lo que no cubre ninguna habilidad. El DM fija la dificultad."],
   ["Habilidad","Skill","Una prueba especializada, como Sigilo o Arcanos. Suma el modificador de su característica y tu bonificador de competencia si eres competente."],
   ["Tirada de salvación","Saving throw","1d20 + modificador para resistir un efecto, como un veneno o un conjuro. Si eres competente en esa salvación, sumas también el bonificador de competencia.","Eres competente en salvaciones de Inteligencia (+4) y Sabiduría (+3)."],
-  ["Bonificador de competencia","Proficiency bonus","Se suma a todo aquello en lo que eres competente: habilidades, salvaciones, armas y tus ataques de conjuro.","+2 a nivel 1."],
+  ["Bonificador de competencia (PB)","Proficiency Bonus","Se suma a todo aquello en lo que eres competente: habilidades, salvaciones, armas y tus ataques de conjuro.","+2 a nivel 1."],
   ["Competente","Proficient","Que sabes hacer algo bien. En la app se marca en verde."],
   ["Ventaja","Advantage","Tiras dos d20 y te quedas con el más alto."],
   ["Desventaja","Disadvantage","Tiras dos d20 y te quedas con el más bajo. Si tienes ventaja y desventaja a la vez, se cancelan."],
   ["Crítico","Critical hit","Un 20 natural en una tirada de ataque siempre impacta y tiras el doble de dados de daño. En la app, el botón Tirar daño ya lo duplica."],
   ["Uno natural","Natural 1","Un 1 en el d20 de un ataque siempre falla."],
-  ["Clase de dificultad (CD)","Difficulty Class, DC","El número que hay que igualar o superar en una tirada."],
+  ["Clase de dificultad (DC)","Difficulty Class","El número que hay que igualar o superar en una tirada."],
   ["Percepción pasiva","Passive Perception","10 + tu modificador de Percepción. El DM la usa para saber si notas algo sin tirar.","Tu hoja dice 11; con Percepción +3 sería 13. Coméntalo con tu DM."],
  ]},
  {t:"Características", sub:"Puntuaciones, modificadores y abreviaturas", items:[
   ["Puntuación","Ability score","El número de 1 a 20 de cada característica, en el óvalo de cada tarjeta."],
   ["Modificador","Modifier","Lo que sumas a las tiradas: (puntuación − 10) ÷ 2, redondeado hacia abajo. Es el número grande de cada tarjeta."],
   ["Fuerza · STR","Strength","Potencia física: Atletismo, ataques con el bastón y golpes sin armas."],
-  ["Destreza · DEX","Dexterity","Agilidad y reflejos: Acrobacias, Juego de manos, Sigilo, tu CA y tu iniciativa."],
-  ["Constitución · CON","Constitution","Aguante: tus PG y las salvaciones para mantener la concentración."],
-  ["Inteligencia · INT","Intelligence","Razonamiento y memoria: Arcanos, Historia, Investigación, Naturaleza, Religión. Es tu característica mágica.","Define tu CD de conjuros (12) y tu ataque de conjuro (+4)."],
+  ["Destreza · DEX","Dexterity","Agilidad y reflejos: Acrobacias, Juego de manos, Sigilo, tu AC y tu iniciativa."],
+  ["Constitución · CON","Constitution","Aguante: tus HP y las salvaciones para mantener la concentración."],
+  ["Inteligencia · INT","Intelligence","Razonamiento y memoria: Arcanos, Historia, Investigación, Naturaleza, Religión. Es tu característica mágica.","Define tu DC de conjuros (12) y tu ataque de conjuro (+4)."],
   ["Sabiduría · WIS","Wisdom","Intuición y percepción: Medicina, Percepción, Perspicacia, Supervivencia, Trato con animales."],
   ["Carisma · CHA","Charisma","Presencia: Engaño, Interpretación, Intimidación, Persuasión."],
  ]},
  {t:"Combate", sub:"Vida, defensa y turnos", items:[
-  ["Puntos de golpe (PG)","Hit Points, HP","Tu vida. Al llegar a 0 caes inconsciente y empiezas a hacer salvaciones contra muerte.","7 máximos a nivel 1."],
-  ["PG temporales","Temporary HP","Un colchón que se gasta antes que tus PG. No se suman entre sí: te quedas con el valor más alto, y no se recuperan curándote."],
-  ["Clase de armadura (CA)","Armor Class, AC","Lo que un ataque debe igualar o superar para impactarte.","12 normal (10 + DEX 2); 15 con Armadura de mago; +5 más con Escudo."],
+  ["Puntos de golpe (HP)","Hit Points","Tu vida. Al llegar a 0 caes inconsciente y empiezas a hacer salvaciones contra muerte.","7 máximos a nivel 1."],
+  ["HP temporales","Temporary HP","Un colchón que se gasta antes que tus HP. No se suman entre sí: te quedas con el valor más alto, y no se recuperan curándote."],
+  ["Clase de armadura (AC)","Armor Class","Lo que un ataque debe igualar o superar para impactarte.","12 normal (10 + DEX 2); 15 con Armadura de mago; +5 más con Escudo."],
   ["Iniciativa","Initiative","1d20 + Destreza al empezar un combate para decidir el orden de turnos.","+2."],
   ["Velocidad","Speed","Cuánto te mueves en tu turno, en pies. 5 pies equivalen a una casilla.","35 pies por ser elfo de los bosques."],
-  ["Tirada de ataque","Attack roll","1d20 + bonificador de ataque contra la CA del objetivo. Si impacta, tiras el daño."],
+  ["Tirada de ataque","Attack roll","1d20 + bonificador de ataque contra la AC del objetivo. Si impacta, tiras el daño."],
   ["Ataque de conjuro","Spell attack","Una tirada de ataque hecha con un conjuro, como Rayo de fuego.","+4 (INT 2 + competencia 2)."],
   ["Versátil","Versatile","Un arma que hace más daño usada a dos manos.","Bastón: 1d6+1 a una mano, 1d8+1 a dos."],
-  ["Salvaciones contra muerte","Death saving throws","A 0 PG, al inicio de tu turno tiras 1d20 sin modificador: 10 o más es éxito. Con 3 éxitos te estabilizas; con 3 fallos mueres. Un 20 te devuelve 1 PG; un 1 cuenta como dos fallos. Recibir daño a 0 PG suma un fallo."],
+  ["Salvaciones contra muerte","Death saving throws","A 0 HP, al inicio de tu turno tiras 1d20 sin modificador: 10 o más es éxito. Con 3 éxitos te estabilizas; con 3 fallos mueres. Un 20 te devuelve 1 HP; un 1 cuenta como dos fallos. Recibir daño a 0 HP suma un fallo."],
   ["Inspiración heroica","Heroic Inspiration","El DM te la da por buen juego. La gastas para volver a tirar un dado; solo puedes tener una."],
   ["Acción, acción adicional y reacción","Action, Bonus Action, Reaction","En tu turno tienes una acción y quizá una acción adicional. La reacción es algo que haces fuera de tu turno, como lanzar Escudo, y se recupera al inicio de tu turno."],
  ]},
@@ -1224,17 +1226,17 @@ const HELP = [
   ["Truco","Cantrip","Conjuro de nivel 0 que lanzas sin límite y sin gastar espacios."],
   ["Espacio de conjuro","Spell slot","La energía para lanzar conjuros de nivel 1 o más. Se gastan al lanzar y vuelven con un descanso largo.","2 espacios de nivel 1."],
   ["Conjuros preparados","Prepared spells","Los conjuros de tu libro que tienes listos hoy. Solo puedes lanzar los preparados; los cambias al terminar un descanso largo.","Hasta 4 a nivel 1."],
-  ["Libro de conjuros","Spellbook","Donde un mago guarda todos sus conjuros. Ganas 2 nuevos cada nivel y puedes copiar más de pergaminos (2 horas y 50 po por nivel del conjuro)."],
-  ["CD de salvación de conjuros","Spell save DC","Lo que el objetivo debe igualar o superar para resistir tu conjuro: 8 + competencia + INT.","12."],
-  ["Concentración","Concentration","Algunos conjuros duran mientras te concentras. Solo puedes concentrarte en uno a la vez; si recibes daño, haces una salvación de Constitución con CD 10 o la mitad del daño (la mayor) para no perderla. La app te avisa."],
+  ["Libro de conjuros","Spellbook","Donde un mago guarda todos sus conjuros. Ganas 2 nuevos cada nivel y puedes copiar más de pergaminos (2 horas y 50 gp por nivel del conjuro)."],
+  ["DC de salvación de conjuros","Spell save DC","Lo que el objetivo debe igualar o superar para resistir tu conjuro: 8 + competencia + INT.","12."],
+  ["Concentración","Concentration","Algunos conjuros duran mientras te concentras. Solo puedes concentrarte en uno a la vez; si recibes daño, haces una salvación de Constitución con DC 10 o la mitad del daño (la mayor) para no perderla. La app te avisa."],
   ["Ritual","Ritual","Lanzar un conjuro con etiqueta Ritual tardando 10 minutos más, sin gastar espacio. Como mago puedes hacerlo aunque no esté preparado."],
   ["Componentes","Components","Verbal (palabras), somático (gestos) y material (objetos). Tu bolsa de componentes cubre los materiales sin coste indicado."],
   ["Escuela de magia","School of magic","La familia de un conjuro: abjuración, conjuración, adivinación, encantamiento, evocación, ilusión, nigromancia o transmutación."],
  ]},
  {t:"Descansos", sub:"Cómo recuperarte", items:[
   ["Descanso corto","Short Rest","Al menos 1 hora de reposo. Puedes gastar dados de golpe para curarte y usar Recuperación arcana."],
-  ["Descanso largo","Long Rest","8 horas, que para ti son 4 de trance élfico. Recuperas todos los PG, los espacios de conjuro y los dados de golpe, y puedes cambiar tus conjuros preparados."],
-  ["Dado de golpe","Hit Die","Tiras el dado y sumas Constitución para recuperar PG en un descanso corto.","1d6 + 1; tienes 1."],
+  ["Descanso largo","Long Rest","8 horas, que para ti son 4 de trance élfico. Recuperas todos los HP, los espacios de conjuro y los dados de golpe, y puedes cambiar tus conjuros preparados."],
+  ["Dado de golpe","Hit Die","Tiras el dado y sumas Constitución para recuperar HP en un descanso corto.","1d6 + 1; tienes 1."],
   ["Recuperación arcana","Arcane Recovery","Una vez al día, tras un descanso corto, recuperas espacios de conjuro gastados.","1 espacio de nivel 1."],
   ["Trance","Trance","Los elfos no duermen: meditan 4 horas y eso cuenta como descanso largo. La magia no puede dormirte."],
  ]},
@@ -1252,7 +1254,7 @@ const HELP = [
   ["Agotamiento","Exhaustion","Se acumula por niveles: cada nivel resta 2 a tus tiradas de d20 y 5 pies a tu velocidad. En el nivel 6 mueres. Un descanso largo quita un nivel."],
  ]},
  {t:"Dinero y equipo", sub:"Monedas y objetos", items:[
-  ["Monedas","Coins","PC cobre, PP plata, PE electro, PO oro y PT platino. 1 po = 10 pp = 100 pc; 1 pe = 5 pp; 1 pt = 10 po."],
+  ["Monedas","Coins","CP cobre, SP plata, EP electro, GP oro y PP platino. 1 gp = 10 sp = 100 cp; 1 ep = 5 sp; 1 pp = 10 gp."],
   ["Valor total","Total value","La suma de todas tus monedas convertida a piezas de oro."],
   ["Gastar con cambio","Change","Si pagas en una moneda que no tienes suficiente, la app convierte tus otras monedas y te devuelve el cambio."],
   ["Equipo de explorador","Explorer's Pack","Mochila, petate, frascos de aceite, raciones, cuerda, yesquero, antorchas y odre."],
@@ -1299,7 +1301,8 @@ function renderHelpList(){
 const TABS = ["combate","habilidades","conjuros","aprender","inventario","personaje"];
 
 /* ---------------- render: inventario ---------------- */
-const COINS = [["pc","PC","cobre",0.01],["pp","PP","plata",0.1],["pe","PE","electro",0.5],["po","PO","oro",1],["pt","PT","platino",10]];
+const COINS = [["pc","CP","cobre",0.01],["pp","SP","plata",0.1],["pe","EP","electro",0.5],["po","GP","oro",1],["pt","PP","platino",10]];
+const CABBR = {pc:"cp",pp:"sp",pe:"ep",po:"gp",pt:"pp"};
 function purseValue(){ return COINS.reduce((t,[k,,,v])=>t+(S.coins[k]||0)*v,0); }
 function fmtPo(v){ return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/0$/,""); }
 function itemRow(it){
@@ -1326,7 +1329,7 @@ function renderInv(){
   const groups = ITEM_CATS.map(c=>[c, S.items.filter(i=>i.cat===c)]).filter(([,l])=>l.length);
   $("#v-inventario").innerHTML = `
   <div class="card">
-    <div class="purse"><div><h2 style="margin:0 0 4px">Dinero</h2><span class="muted" style="font-size:15px">Valor total</span></div><b id="ptotal">${fmtPo(purseValue())}<span> po</span></b></div>
+    <div class="purse"><div><h2 style="margin:0 0 4px">Dinero</h2><span class="muted" style="font-size:15px">Valor total</span></div><b id="ptotal">${fmtPo(purseValue())}<span> gp</span></b></div>
     <div class="coins">
       ${COINS.map(([k,l,n])=>`<label class="coin"><input type="number" inputmode="numeric" min="0" data-coin="${k}" value="${S.coins[k]}" aria-label="Piezas de ${n}"><span>${l}</span><small>${n}</small></label>`).join("")}
     </div>
@@ -1334,7 +1337,7 @@ function renderInv(){
       <button class="btn heal" style="flex:1" data-act="money" data-m="gain">Recibir</button>
       <button class="btn dmg" style="flex:1" data-act="money" data-m="spend">Gastar</button>
     </div>
-    <p class="muted" style="font-size:14px;margin:12px 0 0">1 po = 10 pp = 100 pc · 1 pe = 5 pp · 1 pt = 10 po</p>
+    <p class="muted" style="font-size:14px;margin:12px 0 0">1 gp = 10 sp = 100 cp · 1 ep = 5 sp · 1 pp = 10 gp</p>
   </div>
   ${groups.map(([c,l])=>`<div class="card"><div class="card-h"><h2>${c}</h2><span class="pp"><strong>${l.length}</strong> ${l.length===1?"objeto":"objetos"}</span></div>${l.map(itemRow).join("")}</div>`).join("")}
   <button class="btn pri" style="width:100%" data-act="iadd">Añadir objeto</button>`;
@@ -1353,7 +1356,7 @@ function renderLearn(){
   <div class="card how">
     <h2>Cómo aprende un mago</h2>
     <p>Cada vez que subes de nivel añades 2 conjuros de mago nuevos a tu libro. Los de nivel 2 se abren cuando llegas a nivel 3.</p>
-    <p>También puedes copiar conjuros que encuentres en pergaminos o en otros libros: tarda 2 horas y cuesta 50 po por cada nivel del conjuro.</p>
+    <p>También puedes copiar conjuros que encuentres en pergaminos o en otros libros: tarda 2 horas y cuesta 50 gp por cada nivel del conjuro.</p>
     <p style="margin:0">Ganas un truco más a nivel 4 y otro a nivel 10. Al terminar un descanso largo puedes cambiar uno de tus trucos de mago por otro de esta lista.</p>
   </div>
   <div class="seg" role="group" aria-label="Nivel">
@@ -1412,10 +1415,10 @@ function castSpell(s, ritual){
   save(); renderAll();
   if(s.missile){ rollMissiles(); return; }
   if(s.save){
-    showResult(s.n, "CD 12", `Salvación de ${s.save}`, ritual?"Lanzado como ritual":(s.lvl? `Te quedan ${slotsLeft()} espacios`:""), "", "");
+    showResult(s.n, "DC 12", `Salvación de ${s.save}`, ritual?"Lanzado como ritual":(s.lvl? `Te quedan ${slotsLeft()} espacios`:""), "", "");
     return;
   }
-  const msg = s.effect==="mageArmor" ? `Tu CA ahora es ${ac()}` : s.effect==="shield" ? `CA ${ac()} hasta el inicio de tu turno` : ritual ? "Lanzado como ritual, tarda 10 minutos más" : s.lvl ? `Te quedan ${slotsLeft()} espacios` : "Lanzado";
+  const msg = s.effect==="mageArmor" ? `Tu AC ahora es ${ac()}` : s.effect==="shield" ? `AC ${ac()} hasta el inicio de tu turno` : ritual ? "Lanzado como ritual, tarda 10 minutos más" : s.lvl ? `Te quedan ${slotsLeft()} espacios` : "Lanzado";
   toast(`${s.n}: ${msg}`);
 }
 
@@ -1427,17 +1430,17 @@ document.addEventListener("click", e=>{
     case "damage":{ const n=amount(); if(n){ UI.amount=""; $("#amt").value=""; } takeDamage(n); break;}
     case "heal":{ const n=amount(); if(n){ UI.amount=""; $("#amt").value=""; } heal(n); break;}
     case "temp":{
-      openSheet(`<h3>PG temporales</h3><p class="muted" style="margin-top:0">No se suman entre sí: te quedas con el valor más alto.</p>
+      openSheet(`<h3>HP temporales</h3><p class="muted" style="margin-top:0">No se suman entre sí: te quedas con el valor más alto.</p>
         <div class="row" style="gap:8px"><input id="tempin" type="number" inputmode="numeric" min="0" value="${S.temp||""}" style="flex:1;font:700 22px 'Alegreya Sans',sans-serif;text-align:center;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink)">
         <button class="btn pri" data-act="settemp">Guardar</button></div>`);
       break;}
-    case "settemp":{ const v=parseInt($("#tempin").value,10); S.temp = isNaN(v)||v<0?0:v; H("combate", `PG temporales: ${S.temp}`, pg()); save(); renderAll(); closeSheet(); break;}
+    case "settemp":{ const v=parseInt($("#tempin").value,10); S.temp = isNaN(v)||v<0?0:v; H("combate", `HP temporales: ${S.temp}`, pg()); save(); renderAll(); closeSheet(); break;}
     case "editmax":{
-      openSheet(`<h3>PG máximos</h3><p class="muted" style="margin-top:0">A nivel 1 un mago con Constitución +1 tiene 7.</p>
+      openSheet(`<h3>HP máximos</h3><p class="muted" style="margin-top:0">A nivel 1 un mago con Constitución +1 tiene 7.</p>
         <div class="row" style="gap:8px"><input id="maxin" type="number" inputmode="numeric" min="1" value="${S.hpMax}" style="flex:1;font:700 22px 'Alegreya Sans',sans-serif;text-align:center;padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink)">
         <button class="btn pri" data-act="setmax">Guardar</button></div>`);
       break;}
-    case "setmax":{ const v=parseInt($("#maxin").value,10); if(v>0){ S.hpMax=v; S.hp=Math.min(S.hp,v); H("sistema", `PG máximos: ${v}`); save(); renderAll(); } closeSheet(); break;}
+    case "setmax":{ const v=parseInt($("#maxin").value,10); if(v>0){ S.hpMax=v; S.hp=Math.min(S.hp,v); H("sistema", `HP máximos: ${v}`); save(); renderAll(); } closeSheet(); break;}
     case "acinfo":{
       const parts = [S.effects.mageArmor?"Armadura de mago 13":"Base 10","Destreza +2"];
       if(S.effects.shield) parts.push("Escudo +5");
@@ -1468,7 +1471,7 @@ document.addEventListener("click", e=>{
     case "df": { const i=+el.dataset.i; S.death.f = S.death.f>i ? i : i+1; H("combate", `Fallos contra muerte: ${S.death.f}`); save(); renderAll(); break;}
     case "deathroll":{
       const r = d(20); let note;
-      if(r===20){ S.hp=1; S.death={s:0,f:0}; note="¡Recuperas 1 PG y despiertas!"; }
+      if(r===20){ S.hp=1; S.death={s:0,f:0}; note="¡Recuperas 1 HP y despiertas!"; }
       else if(r===1){ S.death.f=Math.min(3,S.death.f+2); note="Dos fallos"; }
       else if(r>=10){ S.death.s=Math.min(3,S.death.s+1); note="Éxito"; }
       else { S.death.f=Math.min(3,S.death.f+1); note="Fallo"; }
@@ -1479,19 +1482,19 @@ document.addEventListener("click", e=>{
       const canHD = S.hitDiceUsed<1 && S.hp<S.hpMax;
       const canAR = !S.arcaneUsed && S.slotsUsed>0;
       openSheet(`<h3>Descanso corto</h3>
-        <div class="opt"><div>Gastar dado de golpe<small>1d6 + 1 PG. Te queda ${1-S.hitDiceUsed}.</small></div><button class="btn heal sm" data-act="hd" ${canHD?"":"disabled"}>Tirar</button></div>
+        <div class="opt"><div>Gastar dado de golpe<small>1d6 + 1 HP. Te queda ${1-S.hitDiceUsed}.</small></div><button class="btn heal sm" data-act="hd" ${canHD?"":"disabled"}>Tirar</button></div>
         <div class="opt"><div>Recuperación arcana<small>Recupera un espacio de nivel 1, una vez al día.</small></div><button class="btn pri sm" data-act="arcane" ${canAR?"":"disabled"}>Recuperar</button></div>`);
       break;}
-    case "hd":{ const r=d(6); const h=r+1; S.hitDiceUsed=1; S.hp=Math.min(S.hpMax,S.hp+h); H("descanso", `Descanso corto: gastaste tu dado de golpe y recuperaste ${h} PG`, `1d6 [${r}] + 1 · ${pg()}`); save(); renderAll(); showResult("Dado de golpe", h, `1d6 [${r}] + 1`, `Ahora tienes ${S.hp} PG`, "crit", ""); break;}
+    case "hd":{ const r=d(6); const h=r+1; S.hitDiceUsed=1; S.hp=Math.min(S.hpMax,S.hp+h); H("descanso", `Descanso corto: gastaste tu dado de golpe y recuperaste ${h} HP`, `1d6 [${r}] + 1 · ${pg()}`); save(); renderAll(); showResult("Dado de golpe", h, `1d6 [${r}] + 1`, `Ahora tienes ${S.hp} HP`, "crit", ""); break;}
     case "arcane":{ S.arcaneUsed=true; S.slotsUsed=Math.max(0,S.slotsUsed-1); H("descanso", "Recuperación arcana", `Quedan ${slotsLeft()} de 2 espacios`); save(); renderAll(); closeSheet(); toast(`Recuperas un espacio. Tienes ${slotsLeft()} de 2`); break;}
     case "long":{
-      openSheet(`<h3>Descanso largo</h3><p class="muted" style="margin-top:0">Recuperas todos los PG, los espacios, el dado de golpe y la Recuperación arcana. Terminan Armadura de mago, Escudo y la concentración.</p>
+      openSheet(`<h3>Descanso largo</h3><p class="muted" style="margin-top:0">Recuperas todos los HP, los espacios, el dado de golpe y la Recuperación arcana. Terminan Armadura de mago, Escudo y la concentración.</p>
         <button class="btn pri" style="width:100%" data-act="dolong">Descansar 4 horas de trance</button>`);
       break;}
     case "dolong":{
       Object.assign(S,{hp:S.hpMax,temp:0,slotsUsed:0,hitDiceUsed:0,arcaneUsed:false,death:{s:0,f:0},conc:null,effects:{mageArmor:false,shield:false}});
       S.conditions = S.conditions.filter(c=>c==="Agotamiento");
-      H("descanso", "Descanso largo", "Recuperaste todos los PG, espacios y el dado de golpe");
+      H("descanso", "Descanso largo", "Recuperaste todos los HP, espacios y el dado de golpe");
       save(); renderAll(); closeSheet(); toast("Descanso largo completado"); break;}
     case "mode": S.mode=el.dataset.m; save(); renderSkills(); break;
     case "check":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Prueba de ${a.n}`, a.m); break;}
@@ -1529,10 +1532,10 @@ document.addEventListener("click", e=>{
     case "money": moneySheet(el.dataset.m); break;
     case "mcoin": UI.mcoin=el.dataset.c; document.querySelectorAll('[data-act="mcoin"]').forEach(b=>b.setAttribute("aria-pressed", b.dataset.c===UI.mcoin)); break;
     case "mgain":{ const v=parseInt($("#mamt").value,10); if(!(v>0)){ toast("Escribe una cantidad"); break; }
-      S.coins[UI.mcoin]+=v; H("dinero", `Recibiste ${v} ${UI.mcoin}`, `Total: ${fmtPo(purseValue())} po`); save(); renderInv(); closeSheet(); toast(`Recibes ${v} ${UI.mcoin}`); break;}
+      S.coins[UI.mcoin]+=v; H("dinero", `Recibiste ${v} ${CABBR[UI.mcoin]}`, `Total: ${fmtPo(purseValue())} gp`); save(); renderInv(); closeSheet(); toast(`Recibes ${v} ${CABBR[UI.mcoin]}`); break;}
     case "mspend":{ const v=parseInt($("#mamt").value,10); if(!(v>0)){ toast("Escribe una cantidad"); break; }
       const k=UI.mcoin;
-      if(S.coins[k]>=v){ S.coins[k]-=v; H("dinero", `Gastaste ${v} ${k}`, `Total: ${fmtPo(purseValue())} po`); save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${k}`); break; }
+      if(S.coins[k]>=v){ S.coins[k]-=v; H("dinero", `Gastaste ${v} ${CABBR[k]}`, `Total: ${fmtPo(purseValue())} gp`); save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${CABBR[k]}`); break; }
       const rate={pc:1,pp:10,pe:50,po:100,pt:1000};
       const totalPc=Object.keys(rate).reduce((t,c)=>t+S.coins[c]*rate[c],0), cost=v*rate[k];
       if(totalPc<cost){ toast("No tienes suficiente dinero"); break; }
@@ -1540,13 +1543,13 @@ document.addEventListener("click", e=>{
       const pt=Math.min(S.coins.pt, Math.floor(rest/1000)); rest-=pt*1000;
       const po=Math.floor(rest/100); rest-=po*100; const pp=Math.floor(rest/10); rest-=pp*10;
       S.coins={pc:rest,pp,pe:0,po,pt};
-      H("dinero", `Gastaste ${v} ${k} (con cambio)`, `Total: ${fmtPo(purseValue())} po`);
-      save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${k} y recibes el cambio`); break;}
+      H("dinero", `Gastaste ${v} ${CABBR[k]} (con cambio)`, `Total: ${fmtPo(purseValue())} gp`);
+      save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${CABBR[k]} y recibes el cambio`); break;}
     case "die": rollFree(diceN, +el.dataset.d, diceMod); break;
     case "dn": diceN=Math.max(1,Math.min(10,diceN+(+el.dataset.v))); openDice(); break;
     case "dm": diceMod=Math.max(-10,Math.min(20,diceMod+(+el.dataset.v))); openDice(); break;
     case "reset":
-      openSheet(`<h3>Reiniciar la hoja</h3><p class="muted" style="margin-top:0">Vuelve a los valores iniciales: PG, espacios, inventario, monedas, conjuros preparados y notas.</p><button class="btn dmg" style="width:100%" data-act="doreset">Reiniciar todo</button>`);
+      openSheet(`<h3>Reiniciar la hoja</h3><p class="muted" style="margin-top:0">Vuelve a los valores iniciales: HP, espacios, inventario, monedas, conjuros preparados y notas.</p><button class="btn dmg" style="width:100%" data-act="doreset">Reiniciar todo</button>`);
       break;
     case "doreset": S=Object.assign(structuredClone(DEFAULT),{lastBackup:S.lastBackup, history:S.history}); H("sistema","Reiniciaste la hoja"); save(); flush(); renderAll(); closeSheet(); toast("Hoja reiniciada"); break;
     case "backup": makeBackup(); break;
@@ -1592,7 +1595,7 @@ document.addEventListener("focusin", e=>{ if(e.target.dataset && e.target.datase
 document.addEventListener("change", e=>{
   const k = e.target.dataset && e.target.dataset.coin; if(!k) return;
   const prev = +e.target.dataset.prev, now = S.coins[k];
-  if(!isNaN(prev) && prev!==now){ H("dinero", `Ajustaste ${k}: ${prev} → ${now}`, `Total: ${fmtPo(purseValue())} po`); save(); }
+  if(!isNaN(prev) && prev!==now){ H("dinero", `Ajustaste ${CABBR[k]}: ${prev} → ${now}`, `Total: ${fmtPo(purseValue())} gp`); save(); }
   e.target.dataset.prev = now;
 });
 document.addEventListener("input", e=>{
@@ -1600,7 +1603,7 @@ document.addEventListener("input", e=>{
   if(e.target.id==="notes"){ S.notes = e.target.value; save(); }
   if(e.target.id==="lq"){ UI.q = e.target.value; renderLearnList(); }
   if(e.target.id==="hq"){ UI.hq = e.target.value; renderHelpList(); }
-  if(e.target.dataset.coin){ const v=parseInt(e.target.value,10); S.coins[e.target.dataset.coin]=isNaN(v)||v<0?0:v; save(); const t=$("#ptotal"); if(t) t.innerHTML=fmtPo(purseValue())+"<span> po</span>"; }
+  if(e.target.dataset.coin){ const v=parseInt(e.target.value,10); S.coins[e.target.dataset.coin]=isNaN(v)||v<0?0:v; save(); const t=$("#ptotal"); if(t) t.innerHTML=fmtPo(purseValue())+"<span> gp</span>"; }
 });
 $("#insp").addEventListener("click",()=>{ S.insp=!S.insp; H("combate", S.insp?"Obtuviste inspiración heroica":"Gastaste la inspiración heroica"); save(); renderHeader(); toast(S.insp?"Tienes inspiración heroica":"Inspiración gastada"); });
 
