@@ -372,7 +372,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 header .hbtn+.hbtn{margin-left:-4px}
 @media (max-width:420px){header{gap:8px}.who p{font-size:13px}}
 /* spells: effect-first rows */
-.sbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:8;background:var(--bg);display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;padding:2px 0 10px}
+.sbar{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;padding:2px 0 10px}
 .sb{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .sb span{font-size:14px;color:var(--muted);font-weight:600;line-height:1.15}
 .sb b{font:800 22px/1 "Alegreya",serif;white-space:nowrap}
@@ -460,6 +460,12 @@ button.hp-num{font-family:"Alegreya",serif;font-weight:800;font-size:56px;line-h
 .arc{margin-top:10px;font:700 14px "Alegreya Sans",sans-serif;padding:6px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
 .cbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-12px);opacity:0;pointer-events:none;z-index:9;width:min(780px,calc(100% - 28px));background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;transition:opacity .2s,transform .2s}
 .cbar.on{opacity:1;transform:translate(-50%,0)}
+.cbar{flex-wrap:wrap;row-gap:6px;justify-content:flex-start;column-gap:22px}
+@media (max-width:520px){.cbar{column-gap:14px}.cbar .cmods{flex-basis:100%;justify-content:space-between;gap:4px}.cm strong{font-size:16px}}
+.ci{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cmods{gap:12px;flex-wrap:nowrap}
+.cm{display:inline-flex;align-items:baseline;gap:4px}
+.cm strong{font-size:17px}
 .cbar .hk{font:800 12px "Alegreya Sans",sans-serif;letter-spacing:.07em;color:var(--accent);margin-right:2px}
 .cbar strong{font:800 19px "Alegreya",serif}
 .cbar em{font-style:normal;color:var(--accent);font-weight:700}
@@ -757,6 +763,7 @@ async function idbPut(v){
 }
 function save(){
   S.updatedAt = Date.now();
+  if(typeof updateCbar==="function") queueMicrotask(updateCbar);
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flush, 250);
@@ -986,12 +993,22 @@ function hpState(){
   return ["Herido","mid"];
 }
 let hpObs=null;
+function curView(){ const v=document.querySelector("main .view.on"); return v ? v.id.slice(2) : "combate"; }
 function updateCbar(){
   const c=document.getElementById("cbar"); if(!c) return;
-  const hs=hpState();
-  c.innerHTML = `<span><b class="hk">HP</b> <strong>${S.hp}</strong>/${S.hpMax}${S.temp?` <em>+${S.temp}</em>`:""} <i class="hst ${hs[1]}">${hs[0]}</i></span><span><b class="hk">AC</b> <strong>${ac()}</strong>${S.mode!=="normal"?` <i class="hst ${S.mode==="ventaja"?"ok":"bad"}">${S.mode==="ventaja"?"Ventaja":"Desventaja"}</i>`:""}</span><span class="row" style="gap:5px"><b class="hk">Espacios</b> ${[0,1].map(i=>`<i class="cpip ${i>=slotsLeft()?"used":""}"></i>`).join("")}</span>`;
+  const v=curView(), hs=hpState();
+  const item=(k,val,extra="")=>`<span class="ci"><b class="hk">${k}</b> <strong>${val}</strong>${extra}</span>`;
+  const hp = `<span class="ci"><b class="hk">HP</b> <strong>${S.hp}</strong>/${S.hpMax}${S.temp?` <em>+${S.temp}</em>`:""} <i class="hst ${hs[1]}">${hs[0]}</i></span>`;
+  const slots = `<span class="ci"><b class="hk">Espacios</b> ${[0,1].map(i=>`<i class="cpip ${i>=slotsLeft()?"used":""}"></i>`).join("")}</span>`;
+  const mode = S.mode!=="normal" ? `<i class="hst ${S.mode==="ventaja"?"ok":"bad"}">${S.mode==="ventaja"?"Ventaja":"Desventaja"}</i>` : "";
+  let parts;
+  if(v==="habilidades") parts=[hp, `<span class="ci cmods">${ABIL.map(a=>`<span class="cm"><b class="hk">${a.ab}</b><strong>${sign(a.m)}</strong></span>`).join("")}</span>`, mode];
+  else if(v==="conjuros") parts=[hp, slots, item("DC","12"), item("ATK","+4"), S.conc?`<i class="hst mid">Conc.: ${esc(S.conc)}</i>`:""];
+  else if(v==="inventario") parts=[hp, item("AC",ac()), item("GP", fmtPo(purseValue()))];
+  else parts=[hp, item("AC",ac()), slots, mode];
+  c.innerHTML = parts.filter(Boolean).join("");
 }
-const CBAR_VIEWS = {combate:"#v-combate .hpcard", habilidades:"#v-habilidades .seg"};
+const CBAR_VIEWS = {combate:"#v-combate .hpcard", habilidades:"#v-habilidades .seg", conjuros:"#v-conjuros .sbar", aprender:"#v-aprender > :first-child", inventario:"#v-inventario > :first-child", personaje:"#v-personaje > :first-child", historial:"#v-historial > :first-child", ayuda:"#v-ayuda > :first-child"};
 function watchHp(){
   const c=document.getElementById("cbar");
   if(!c||!("IntersectionObserver" in window)) return;
@@ -1090,6 +1107,7 @@ const _renderCombat = renderCombat;
 renderCombat = function(){ _renderCombat(); updateCbar(); watchHp(); };
 const _renderSkills = renderSkills;
 renderSkills = function(){ _renderSkills(); watchHp(); };
+let _wq=0; new MutationObserver(()=>{ cancelAnimationFrame(_wq); _wq=requestAnimationFrame(watchHp); }).observe(document.querySelector("main"), {childList:true, subtree:true});
 
 /* ---------------- render: habilidades ---------------- */
 function renderSkills(){
@@ -1567,8 +1585,8 @@ function route(){
     const a = HDR[t] ? document.getElementById(HDR[t]) : document.querySelector(`nav a[data-tab="${t}"]`);
     if(a){ if(t===tab) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
   });
-  if(!CBAR_VIEWS[tab]) document.getElementById("cbar")?.classList.remove("on");
-  else { document.getElementById("cbar")?.classList.remove("on"); requestAnimationFrame(watchHp); }
+  document.getElementById("cbar")?.classList.remove("on");
+  updateCbar(); requestAnimationFrame(watchHp);
   if(tab==="historial") renderHistory();
   if(tab==="ayuda") renderHelp();
   window.scrollTo(0,0);
