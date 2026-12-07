@@ -7,6 +7,10 @@ const AB_EN = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "In
 const DMG_SHORT = { contundente: "contund.", perforante: "perfor.", cortante: "cortante" };
 const SKILL_EN = id => id.split("-").map(w => w === "of" ? "of" : w[0].toUpperCase() + w.slice(1)).join(" ");
 
+// Nombres del Player's Handbook para conjuros que el SRD renombra (para mostrar y enlazar).
+export const PHB_NAMES = { "Hideous Laughter": "Tasha’s Hideous Laughter", "Floating Disk": "Tenser’s Floating Disk", "Acid Arrow": "Melf’s Acid Arrow", "Arcane Hand": "Bigby’s Hand", "Black Tentacles": "Evard’s Black Tentacles", "Faithful Hound": "Mordenkainen’s Faithful Hound", "Private Sanctum": "Mordenkainen’s Private Sanctum", "Arcane Sword": "Mordenkainen’s Sword", "Resilient Sphere": "Otiluke’s Resilient Sphere", "Freezing Sphere": "Otiluke’s Freezing Sphere", "Secret Chest": "Leomund’s Secret Chest", "Tiny Hut": "Leomund’s Tiny Hut", "Telepathic Bond": "Rary’s Telepathic Bond", "Irresistible Dance": "Otto’s Irresistible Dance", "Instant Summons": "Drawmij’s Instant Summons", "Magnificent Mansion": "Mordenkainen’s Magnificent Mansion", "Arcanist’s Magic Aura": "Nystul’s Magic Aura" };
+const enName = s => PHB_NAMES[s.name] || s.name;
+
 export const sign = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 
 /** Traduce los textos cortos del SRD (tiempo, alcance, duración). */
@@ -25,8 +29,13 @@ export function trDur(d = "") {
 }
 const firstSentence = t => (String(t || "").split(/(?<=\.)\s/)[0] || "").slice(0, 220);
 
-export function buildSheet(def, srd, es) {
-  const idx = buildIndex(srd, def.custom || {});
+export function buildSheet(def, srd, es, shared = {}) {
+  // contenido propio: el compartido y luego el del personaje (gana el del personaje)
+  const own = def.custom || {}, custom = {};
+  for (const k of new Set([...Object.keys(shared), ...Object.keys(own)])) {
+    if (Array.isArray(shared[k]) || Array.isArray(own[k])) custom[k] = [...(shared[k] || []), ...(own[k] || [])];
+  }
+  const idx = buildIndex(srd, custom);
   const D = derive(def, idx);
   const cls = idx.classes[def.class];
   const T = def.texts || {};
@@ -51,7 +60,7 @@ export function buildSheet(def, srd, es) {
     const s = idx.spells[id]; if (!s) return null;
     const tx = es?.spellText?.[id] || {};
     const o = {
-      id, lvl: s.level, n: s.es || esName("spells", id, s.name), en: s.name,
+      id, lvl: s.level, n: s.es || esName("spells", id, s.name), en: enName(s),
       time: tx.time || trTime(s.time), range: tx.range || trRange(s.range), dur: tx.dur || trDur(s.duration),
       desc: tx.desc || (s.custom ? s.desc : s.desc), descEn: !tx.desc && !s.custom
     };
@@ -92,7 +101,7 @@ export function buildSheet(def, srd, es) {
       time: "Acción", range: trRange(s.range), tags: [["Truco", "r"]],
       meta: txA(a.id).meta || [["Tipo", `Truco de ${(es?.schools?.[s.school] || s.school).toLowerCase()}`], ["Alcance", trRange(s.range)], ["Ataque", `ATK ${sign(a.bonus)} (${ABBR[a.ability]} ${sign(D.mods[a.ability])}, PB +${D.pb})`]],
       desc: txA(a.id).desc || (es?.spellText?.[a.id]?.desc) || firstSentence(s.desc), notes: txA(a.id).notes || [],
-      btns: [["atk", a.id, "Atacar"], ["dmgdirect", a.id, "Solo daño"]]
+      btns: [["atk", a.id, "Atacar"], ["dmgdirect", a.id, "Solo daño"]], bonus: a.bonus
     });
   }
   if (SPELLS.some(s => s.id === "magic-missile")) {
@@ -120,7 +129,7 @@ export function buildSheet(def, srd, es) {
       key: a.id, n: name, en: a.name, fx: { v: `${a.damage.dice}${a.damage.mod ? sign(a.damage.mod).replace("−", "-") : ""}`, s: dmgShort(a.damage.type), k: "dmg" },
       res: `ATK ${sign(a.bonus)}`, time: "Acción", range: a.range, tags,
       meta: txA(a.id).meta || [["Tipo", "Arma"], ["Alcance", a.range], ["Ataque", `ATK ${sign(a.bonus)} (${ABBR[a.ability]} ${sign(D.mods[a.ability])}, PB +${D.pb})`]],
-      desc: txA(a.id).desc || "", notes: txA(a.id).notes || [], btns
+      desc: txA(a.id).desc || "", notes: txA(a.id).notes || [], btns, bonus: a.bonus, ref: "weapon"
     });
   }
   const un = D.attacks.find(a => a.kind === "unarmed");
@@ -128,7 +137,7 @@ export function buildSheet(def, srd, es) {
     key: "unarmed", n: "Golpe sin armas", en: "Unarmed Strike", fx: { v: String(un.damage.flat), s: "contund.", k: "dmg" }, res: `ATK ${sign(un.bonus)}`,
     time: "Acción", range: "5 pies", tags: [],
     meta: txA("unarmed").meta || [["Tipo", "Cuerpo a cuerpo"], ["Alcance", "5 pies"], ["Ataque", `ATK ${sign(un.bonus)} (STR ${sign(D.mods.str)}, PB +${D.pb})`]],
-    desc: txA("unarmed").desc || "Un puñetazo, una patada o un empujón.", notes: txA("unarmed").notes || [], btns: [["atk", "unarmed", "Atacar"]], flat: un.damage.flat
+    desc: txA("unarmed").desc || "Un puñetazo, una patada o un empujón.", notes: txA("unarmed").notes || [], btns: [["atk", "unarmed", "Atacar"]], flat: un.damage.flat, bonus: un.bonus, ref: "unarmed"
   });
 
   // ---- rasgos
@@ -139,9 +148,10 @@ export function buildSheet(def, srd, es) {
 
   // ---- conjuros que puede aprender (lista de clase hasta el nivel de espacio disponible)
   const maxLvl = (D.casting?.slots || []).reduce((m, n, i) => (n ? i + 1 : m), 0);
-  const learnRow = s => [s.es || esName("spells", s.id, s.name), s.name, es?.schools?.[s.school] || s.school,
-    (s.ritual ? "r" : "") + (s.concentration ? "c" : ""), es?.spellShort?.[s.id] || firstSentence(s.desc)];
-  const list = (cls.spellList || []).map(id => idx.spells[id]).filter(Boolean);
+  const learnRow = s => [s.es || esName("spells", s.id, s.name), enName(s), es?.schools?.[s.school] || s.school,
+    (s.ritual ? "r" : "") + (s.concentration ? "c" : ""), es?.spellShort?.[s.id] || s.short || firstSentence(s.desc)];
+  const listIds = new Set([...(cls.spellList || []), ...Object.values(idx.spells).filter(s => s.custom && s.classes?.includes(def.class)).map(s => s.id)]);
+  const list = [...listIds].map(id => idx.spells[id]).filter(Boolean).sort((a, b) => enName(a).localeCompare(enName(b), "en"));
   const LEARN = { c: list.filter(s => s.level === 0).map(learnRow) };
   for (let l = 1; l <= Math.max(1, maxLvl); l++) LEARN[l] = list.filter(s => s.level === l).map(learnRow);
 

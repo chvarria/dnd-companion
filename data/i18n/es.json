@@ -224,7 +224,8 @@
   "hideous-laughter": "Una criatura hace una salvación de Sabiduría o cae al suelo riendo, Derribada e Incapacitada.",
   "floating-disk": "Un disco de fuerza te sigue y carga hasta 500 libras durante una hora.",
   "thunderwave": "Un cubo de 15 pies de trueno: salvación de Constitución o 2d8 de daño y son empujados 10 pies.",
-  "unseen-servant": "Una fuerza invisible hace tareas simples por ti durante una hora."
+  "unseen-servant": "Una fuerza invisible hace tareas simples por ti durante una hora.",
+  "blade-ward": "Durante un minuto, quien te ataque resta 1d4 a su tirada de ataque."
  },
  "fx": {
   "mending": {

@@ -8,7 +8,7 @@ const load = async p => JSON.parse(await readFile(new URL("../" + p, import.meta
 const srd = Object.fromEntries(await Promise.all(["classes", "spells", "species", "backgrounds", "feats", "weapons", "armor", "items"]
   .map(async k => [k, await load(`data/srd-5.2/${k}.json`)])));
 const es = await load("data/i18n/es.json");
-const H = buildSheet(await load("characters/herneval.json"), srd, es);
+const H = buildSheet(await load("characters/herneval.json"), srd, es, await load("data/custom/shared.json"));
 
 test("características igual que la app", () => {
   assert.deepEqual(H.ABIL.map(a => [a.n, a.ab, a.s, a.m, a.sv, a.p]), [
@@ -40,4 +40,10 @@ test("datos del personaje", () => {
   assert.equal(H.CH.subtitle, "Mago nivel 1, elfo de los bosques");
   assert.equal(H.CH.passive, 11); assert.equal(H.CH.speed, 35); assert.equal(H.CH.dc, 12); assert.equal(H.CH.slots, 2);
   assert.equal(H.LEARN.c.length >= 14, true); assert.equal(H.LEARN[1].find(r => r[1] === "Sleep")[0], "Dormir");
+});
+test("lista para aprender igual que antes", () => {
+  const X = { c: ["Blade Ward", "Friends", "Thunderclap", "Toll the Dead"], 1: ["Witch Bolt", "Tasha’s Hideous Laughter", "Tenser’s Floating Disk"] };
+  for (const lv of ["c", "1"]) for (const en of X[lv]) assert.ok(H.LEARN[lv].some(r => r[1] === en), en);
+  assert.equal(H.LEARN.c.length, 19); assert.equal(H.LEARN[1].length, 31);
+  assert.equal(H.LEARN.c[0][0], "Salpicadura de ácido");
 });
