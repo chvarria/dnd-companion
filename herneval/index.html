@@ -421,6 +421,14 @@ header .hbtn+.hbtn{margin-left:-4px}
 .upd[hidden]{display:none}
 .spr-b ul{margin:0 0 10px;padding-left:20px;font-size:15.5px;line-height:1.5}
 .spr-b li{margin-bottom:4px}
+.gq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.gqi{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;text-align:left;padding:9px 2px;border-top:1px solid var(--line);width:100%}
+.gqi:nth-child(-n+2){border-top:0}
+.gqi .rs{justify-self:start;white-space:normal;max-width:118px}
+.gqi>span:last-child{font-size:15px;line-height:1.35;color:var(--ink)}
+.gqi:active{background:var(--surface-2)}
+#hq{scroll-margin-top:84px}
+@media (max-width:560px){.gq{grid-template-columns:1fr}.gqi:nth-child(2){border-top:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -1313,10 +1321,39 @@ const norm = x => String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""
 function termHTML([es,en,def,mine]){
   return `<div class="term"><p class="tn">${esc(es)}${en?`<span>${esc(en)}</span>`:""}</p><p class="td">${esc(def)}</p>${mine?`<p class="tm">En Herneval: ${esc(mine)}</p>`:""}</div>`;
 }
+const GLOSS = [
+  ["AC","Clase de armadura: lo que deben sacar para impactarte","clase de armadura"],
+  ["HP","Puntos de golpe, tu vida","puntos de golpe"],
+  ["Temp HP","Puntos de golpe temporales","temporales"],
+  ["DC","Dificultad a igualar o superar","dificultad"],
+  ["ATK +4","Ataque: tiras 1d20 + 4 contra la AC","tirada de ataque"],
+  ["Save WIS","El objetivo hace una salvación de Sabiduría","tirada de salvación"],
+  ["Auto","Impacta siempre, sin tirada","proyectil"],
+  ["PB","Bonificador de competencia (+2)","competencia"],
+  ["STR · DEX · CON","Fuerza, Destreza, Constitución","características"],
+  ["INT · WIS · CHA","Inteligencia, Sabiduría, Carisma","características"],
+  ["1d20","Un dado de 20 caras","notación"],
+  ["1d6 +1","Tiras 1d6 y sumas 1 (insignia dorada)","notación"],
+  ["×3","Se repite 3 veces (insignia roja)","proyectil"],
+  ["Ventaja","Tiras 2d20 y te quedas con el mayor","ventaja"],
+  ["Desventaja","Tiras 2d20 y te quedas con el menor","desventaja"],
+  ["Nat 20","20 natural: crítico, doble de dados de daño","crítico"],
+  ["Nat 1","1 natural: el ataque falla","natural 1"],
+  ["Truco","Conjuro sin límite, no gasta espacios","truco"],
+  ["Espacio","Energía para lanzar conjuros de nivel 1+","espacio de conjuro"],
+  ["Concentración","Solo un conjuro a la vez; el daño puede romperla","concentración"],
+  ["Ritual","Se lanza 10 min más lento sin gastar espacio","ritual"],
+  ["Reacción","Algo que haces fuera de tu turno, como Escudo","reacción"],
+  ["CP · SP · EP · GP · PP","Cobre, plata, electro, oro, platino","monedas"],
+];
 function renderHelp(){
   const box=document.getElementById("v-ayuda"); if(!box) return;
   box.innerHTML = `
   <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Ayuda y referencias</h2></div>
+  <div class="card">
+    <div class="card-h"><h2>Glosario rápido</h2><span class="pp">toca para ver más</span></div>
+    <div class="gq">${GLOSS.map(([t,m,q])=>`<button class="gqi" data-act="gq" data-q="${esc(q)}"><span class="rs">${esc(t)}</span><span>${esc(m)}</span></button>`).join("")}</div>
+  </div>
   <input class="search" id="hq" type="search" placeholder="Buscar, por ejemplo concentración o advantage" value="${esc(UI.hq)}" aria-label="Buscar en la ayuda">
   <div id="help-list"></div>`;
   renderHelpList();
@@ -1607,6 +1644,7 @@ document.addEventListener("click", e=>{
         toast("Ya tienes la versión más reciente");
       }, 2500));
       break;}
+    case "gq":{ UI.hq=el.dataset.q; const i=$("#hq"); if(i){ i.value=UI.hq; renderHelpList(); i.scrollIntoView({block:"start", behavior:"smooth"}); } break;}
     case "hf": UI.hf=el.dataset.k; UI.hn=150; renderHistory(); break;
     case "hmore": UI.hn+=150; renderHistory(); break;
     case "hsess":{ const n=(S.history||[]).filter(e=>e.k==="sesion").length+1; H("sesion", `Sesión ${n}`); save(); renderHistory(); toast(`Sesión ${n} iniciada`); break;}
