@@ -28,7 +28,7 @@
   --bg:#e9eee4; --surface:#f8faf5; --surface-2:#eef2ea; --line:#d3dccd;
   --ink:#1c2620; --muted:#5f6d64; --accent:#4237a3; --accent-soft:#e3e0f7;
   --moss:#2f6b4f; --moss-soft:#dcebe1; --blood:#b0372b; --blood-soft:#f6dfdb;
-  --ember:#c25a12; --gold:#9a6b00; --shadow:0 1px 0 rgba(28,38,32,.06), 0 6px 18px -10px rgba(28,38,32,.35);
+  --ember:#c25a12; --gold:#9a6b00; --sky:#24518f; --sky-soft:#e2ecf9; --shadow:0 1px 0 rgba(28,38,32,.06), 0 6px 18px -10px rgba(28,38,32,.35);
   --nav:#f8faf5;
   color-scheme:light;
   box-sizing:border-box;
@@ -40,7 +40,7 @@
     --bg:#111712; --surface:#1a221c; --surface-2:#212b24; --line:#2e3a31;
     --ink:#e3eae1; --muted:#94a399; --accent:#a49cf2; --accent-soft:#2a2650;
     --moss:#72c196; --moss-soft:#1f3a2b; --blood:#ec7a69; --blood-soft:#3d211d;
-    --ember:#f09a5a; --gold:#e4b84e; --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 20px -12px rgba(0,0,0,.8);
+    --ember:#f09a5a; --gold:#e4b84e; --sky:#8fb6ec; --sky-soft:#1d2a3d; --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 20px -12px rgba(0,0,0,.8);
     --nav:#161d18; color-scheme:dark; --on-moss:#0d1a12; --on:#11131a;
   }
 }
@@ -48,7 +48,7 @@
   --bg:#111712; --surface:#1a221c; --surface-2:#212b24; --line:#2e3a31;
   --ink:#e3eae1; --muted:#94a399; --accent:#a49cf2; --accent-soft:#2a2650;
   --moss:#72c196; --moss-soft:#1f3a2b; --blood:#ec7a69; --blood-soft:#3d211d;
-  --ember:#f09a5a; --gold:#e4b84e; --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 20px -12px rgba(0,0,0,.8);
+  --ember:#f09a5a; --gold:#e4b84e; --sky:#8fb6ec; --sky-soft:#1d2a3d; --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 20px -12px rgba(0,0,0,.8);
   --nav:#161d18; color-scheme:dark; --on-moss:#0d1a12; --on:#11131a;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -371,6 +371,42 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .hres{font:700 14px "Alegreya Sans",sans-serif;color:var(--muted);margin:14px 2px 6px}
 header .hbtn+.hbtn{margin-left:-4px}
 @media (max-width:420px){header{gap:8px}.who p{font-size:13px}}
+/* spells: effect-first rows */
+.sbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:8;background:var(--bg);display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;padding:2px 0 10px}
+.sb{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.sb span{font-size:14px;color:var(--muted);font-weight:600;line-height:1.15}
+.sb b{font:800 22px/1 "Alegreya",serif;white-space:nowrap}
+.sb .pips{gap:5px}.sb .pip{width:18px;height:18px;border-radius:6px;border-width:2px}
+.sps>.spr+.spr{border-top:1px solid var(--line)}
+.spr-r{display:flex;align-items:center;gap:12px;padding:12px 0}
+.fx{width:66px;min-height:54px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;padding:5px 3px;text-align:center}
+.fx b{font:800 17px/1.05 "Alegreya Sans",sans-serif;white-space:nowrap}
+.fx small{font-size:12px;font-weight:700;line-height:1.1;margin-top:3px}
+.fx.dmg{background:var(--blood-soft);color:var(--blood)}
+.fx.def{background:var(--sky-soft);color:var(--sky)}
+.fx.ctl{background:var(--accent-soft);color:var(--accent)}
+.fx.util{background:var(--surface-2);color:var(--ink)}
+.spr.act .fx{box-shadow:0 0 0 2.5px var(--moss)}
+.spr.book .fx{background:var(--surface-2);color:var(--muted)}
+.spr-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:2px 0}
+.spr-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.spr-n{font:700 18px/1.2 "Alegreya",serif;color:var(--ink)}
+.spr-n span{font:500 13.5px "Alegreya Sans",sans-serif;color:var(--muted);margin-left:6px;white-space:nowrap}
+.spr-m{font-size:14.5px;color:var(--muted);line-height:1.35}
+.spr-m b{color:var(--ink);font-weight:700}
+.spr-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tg{font:700 12.5px "Alegreya Sans",sans-serif;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tg.c{background:var(--accent-soft);color:var(--accent)}
+.tg.on{background:var(--moss-soft);color:var(--moss)}
+.tg.r{background:var(--surface-2);color:var(--muted)}
+.spr-main .chev{width:18px;height:18px;color:var(--muted);flex:none;transition:transform .2s}
+.spr.open .chev{transform:rotate(180deg)}
+.spr-go{flex:none;min-width:84px}
+.spr-b{display:none;padding:0 0 14px 78px}
+.spr.open .spr-b{display:block}
+.spr-b p{margin:0 0 10px;font-size:16px;line-height:1.5}
+.sec-note{font-size:14px;color:var(--muted);margin:-4px 0 6px}
+@media (max-width:480px){.spr-b{padding-left:0}.fx{width:58px}.spr-go{min-width:0}.sbar{grid-template-columns:1.2fr 1fr 1fr}.sb{padding:8px 9px}.sb span{font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -953,47 +989,81 @@ function renderSkills(){
 }
 
 /* ---------------- render: conjuros ---------------- */
+const FX = {
+  firebolt:{v:"1d10",s:"fuego",k:"dmg",res:"Ataque +4"},
+  bladeward:{v:"−1d4",s:"a su ataque",k:"def",res:"Sin tirada"},
+  mending:{v:"Repara",s:"objeto",k:"util",res:"Sin tirada"},
+  druidcraft:{v:"Efecto",s:"natural",k:"util",res:"Sin tirada"},
+  magearmor:{v:"CA 15",s:"base",k:"def",res:"Sin tirada"},
+  shield:{v:"+5",s:"CA",k:"def",res:"Reacción"},
+  missile:{v:"3d4+3",s:"fuerza",k:"dmg",res:"Acierta siempre"},
+  sleep:{v:"CD 12",s:"SAB",k:"ctl",res:"Salvación de SAB"},
+  grease:{v:"CD 12",s:"DES",k:"ctl",res:"Salvación de DES"},
+  detect:{v:"30 pies",s:"detecta",k:"util",res:"Sin tirada"}
+};
+function spellActive(s){
+  if(s.effect==="mageArmor" && S.effects.mageArmor) return {k:"mageArmor", l:"Activa"};
+  if(s.effect==="shield" && S.effects.shield) return {k:"shield", l:"Activo"};
+  if(s.conc && S.conc===s.n) return {k:"conc", l:"Concentrando"};
+  return null;
+}
 function spellCard(s){
+  const f = FX[s.id] || {v:"",s:"",k:"util",res:""};
   const prepared = S.prepared.includes(s.id);
+  const isC = s.lvl===0, book = !isC && !prepared;
   const open = UI.open[s.id];
-  const isC = s.lvl===0;
-  const badges = [];
-  if(s.conc) badges.push('<span class="badge c">Concentración</span>');
-  if(s.ritual) badges.push('<span class="badge">Ritual</span>');
-  if(!isC) badges.push(prepared?'<span class="badge prep">Preparado</span>':'<span class="badge">En el libro</span>');
-  let actions = [];
-  if(s.atk) actions.push(`<button class="btn pri sm" data-act="atk" data-key="${s.id}">Atacar</button>`);
-  if(isC && !s.atk) actions.push(`<button class="btn pri sm" data-act="cast" data-id="${s.id}">Lanzar</button>`);
-  if(!isC){
-    actions.push(`<button class="btn pri sm" data-act="cast" data-id="${s.id}" ${prepared&&slotsLeft()?"":"disabled"}>Lanzar (gasta espacio)</button>`);
-    if(s.ritual) actions.push(`<button class="btn ghost sm" data-act="ritual" data-id="${s.id}">Como ritual</button>`);
-  }
-  return `<div class="sp ${open?"open":""}">
-    <button class="sp-h" data-act="toggle" data-id="${s.id}" aria-expanded="${!!open}">
-      <span class="nm"><b>${s.n}</b><small>${s.en} · ${s.time}, ${s.range}</small></span>
-      ${badges.join("")}${chev}
-    </button>
-    <div class="sp-b">
+  const act = spellActive(s);
+  const durTxt = s.conc ? s.dur.replace(/^Concentración,\s*/,"") : s.dur;
+  const meta = [`<b>${f.res}</b>`, s.time, s.range].concat(!s.conc && s.dur!=="Instantáneo" && s.dur!=="1 asalto" ? [s.dur] : []).join(" · ");
+  const tags = [];
+  if(act) tags.push(`<span class="tg on">${act.l}</span>`);
+  if(s.conc && !act) tags.push(`<span class="tg c">Concentración · ${durTxt}</span>`);
+  if(s.ritual) tags.push(`<span class="tg r">Ritual</span>`);
+  let go;
+  if(act) go = `<button class="btn ghost sm spr-go" data-act="endfx" data-k="${act.k}">Terminar</button>`;
+  else if(s.atk) go = `<button class="btn pri sm spr-go" data-act="atk" data-key="${s.id}">Atacar</button>`;
+  else if(book) go = s.ritual ? `<button class="btn ghost sm spr-go" data-act="ritual" data-id="${s.id}">Ritual</button>` : `<button class="btn ghost sm spr-go" data-act="prep" data-id="${s.id}">Preparar</button>`;
+  else go = `<button class="btn pri sm spr-go" data-act="cast" data-id="${s.id}">Lanzar</button>`;
+  const extra = [];
+  if(s.ritual && !book) extra.push(`<button class="btn ghost sm" data-act="ritual" data-id="${s.id}">Lanzar como ritual</button>`);
+  if(act && !s.atk) extra.push(`<button class="btn ghost sm" data-act="cast" data-id="${s.id}">Lanzar de nuevo</button>`);
+  return `<div class="spr ${open?"open":""} ${act?"act":""} ${book?"book":""}">
+    <div class="spr-r">
+      <span class="fx ${f.k}" aria-hidden="true"><b>${f.v}</b><small>${f.s}</small></span>
+      <button class="spr-main" data-act="toggle" data-id="${s.id}" aria-expanded="${!!open}">
+        <span class="spr-t">
+          <span class="spr-n">${s.n}<span>${s.en}</span></span>
+          <span class="spr-m">${meta}</span>
+          ${tags.length?`<span class="spr-tags">${tags.join("")}</span>`:""}
+        </span>${chev}
+      </button>
+      ${go}
+    </div>
+    <div class="spr-b">
       <div class="meta"><div><span>Tiempo</span>${s.time}</div><div><span>Alcance</span>${s.range}</div><div><span>Duración</span>${s.dur}</div></div>
       <p>${s.desc}</p>
       <div class="row spread" style="flex-wrap:wrap;gap:8px">
-        <div class="row" style="gap:8px;flex-wrap:wrap">${actions.join("")}</div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">${extra.join("")}</div>
         ${!isC?`<label class="row muted" style="gap:8px;font-size:14px">Preparado<button class="prep-t" data-act="prep" data-id="${s.id}" aria-pressed="${prepared}" aria-label="Preparar ${s.n}"></button></label>`:""}
       </div>
     </div>
   </div>`;
 }
 function renderSpells(){
+  const left = slotsLeft();
+  const cantrips = SPELLS.filter(s=>s.lvl===0);
+  const prep = SPELLS.filter(s=>s.lvl===1 && S.prepared.includes(s.id));
+  const book = SPELLS.filter(s=>s.lvl===1 && !S.prepared.includes(s.id));
   $("#v-conjuros").innerHTML = `
-  <div class="dc">
-    <div class="stat"><b>12</b><span>CD de salvación</span></div>
-    <div class="stat"><b>+4</b><span>Ataque de conjuro</span></div>
-    <div class="stat"><b>${slotsLeft()}<small style="font-size:16px;color:var(--muted)">/2</small></b><span>Espacios nivel 1</span></div>
+  <div class="sbar">
+    <div class="sb"><span>Espacios</span><div class="row" style="gap:8px"><div class="pips">${[0,1].map(i=>`<i class="pip ${i>=left?"used":""}"></i>`).join("")}</div><b>${left}<small style="font-size:14px;color:var(--muted)">/2</small></b></div></div>
+    <div class="sb"><span>CD</span><b>12</b></div>
+    <div class="sb"><span>Ataque</span><b>+4</b></div>
   </div>
-  ${S.conc?`<div class="card row spread" style="background:var(--accent-soft)"><span><b>Concentrado en</b> ${esc(S.conc)}</span><button class="btn sm ghost" data-act="endfx" data-k="conc">Terminar</button></div>`:""}
-  <div class="card"><h2>Trucos <small>a voluntad</small></h2>${SPELLS.filter(s=>s.lvl===0).map(spellCard).join("")}</div>
-  <div class="card"><h2>Nivel 1 <small>${S.prepared.length} de 4 preparados</small></h2>${SPELLS.filter(s=>s.lvl===1).map(spellCard).join("")}</div>
-  <p class="muted" style="font-size:14px;text-align:center;margin:4px 0 0">Cambia tus conjuros preparados al terminar un descanso largo.</p>`;
+  <div class="card"><div class="card-h"><h2>Trucos</h2><span class="pp">a voluntad</span></div><div class="sps">${cantrips.map(spellCard).join("")}</div></div>
+  <div class="card"><div class="card-h"><h2>Nivel 1</h2><span class="pp"><strong>${prep.length}</strong> de 4 preparados</span></div>
+    ${prep.length?`<div class="sps">${prep.map(spellCard).join("")}</div>`:`<p class="empty" style="margin:4px 0 8px">No tienes conjuros preparados. Prepara hasta 4 de tu libro.</p>`}</div>
+  ${book.length?`<div class="card"><div class="card-h"><h2>En tu libro</h2><span class="pp">no preparados</span></div><p class="sec-note">Prepáralos al terminar un descanso largo. Los rituales se pueden lanzar sin prepararlos.</p><div class="sps">${book.map(spellCard).join("")}</div></div>`:""}`;
 }
 
 /* ---------------- render: personaje ---------------- */
