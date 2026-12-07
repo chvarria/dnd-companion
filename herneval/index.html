@@ -41,7 +41,7 @@
     --ink:#e3eae1; --muted:#94a399; --accent:#a49cf2; --accent-soft:#2a2650;
     --moss:#72c196; --moss-soft:#1f3a2b; --blood:#ec7a69; --blood-soft:#3d211d;
     --ember:#f09a5a; --gold:#e4b84e; --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 20px -12px rgba(0,0,0,.8);
-    --nav:#161d18; color-scheme:dark;
+    --nav:#161d18; color-scheme:dark; --on-moss:#0d1a12;
   }
 }
 :root[data-theme="dark"]{
@@ -49,7 +49,7 @@
   --ink:#e3eae1; --muted:#94a399; --accent:#a49cf2; --accent-soft:#2a2650;
   --moss:#72c196; --moss-soft:#1f3a2b; --blood:#ec7a69; --blood-soft:#3d211d;
   --ember:#f09a5a; --gold:#e4b84e; --shadow:0 1px 0 rgba(0,0,0,.3), 0 8px 20px -12px rgba(0,0,0,.8);
-  --nav:#161d18; color-scheme:dark;
+  --nav:#161d18; color-scheme:dark; --on-moss:#0d1a12;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
@@ -109,7 +109,7 @@ main{max-width:640px;margin:0 auto;padding:4px 14px 170px}
 .stat{background:var(--surface);border-radius:18px;padding:12px 8px 10px;text-align:center;box-shadow:var(--shadow);position:relative}
 .stat b{display:block;font-family:"Alegreya",serif;font-size:32px;line-height:1;font-weight:800}
 .stat b.mid{font-size:24px;line-height:32px}
-.stat span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.stat span{display:block;font-size:14px;color:var(--muted);margin-top:4px}
 .stat .tag{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .stat.tap:active{transform:scale(.97)}
 
@@ -133,7 +133,7 @@ main{max-width:640px;margin:0 auto;padding:4px 14px 170px}
 .li{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--line);width:100%;text-align:left}
 .li:first-child{border-top:0}
 .li .nm{flex:1;min-width:0}
-.li .nm small{display:block;color:var(--muted);font-size:13px}
+.li .nm small{display:block;color:var(--muted);font-size:14px}
 .li .val{font-weight:800;font-size:18px;min-width:40px;text-align:right}
 .dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
 .dot.on{background:var(--moss);border-color:var(--moss)}
@@ -143,18 +143,19 @@ button.li:active{background:var(--surface-2);border-radius:10px}
 .atk{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .atk:first-of-type{border-top:0;padding-top:2px}
 .atk .t{font-weight:700;font-size:17px}
-.atk .t small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.atk .t small{display:block;font-weight:500;color:var(--muted);font-size:14px}
 .atk .b{display:flex;gap:6px}
 .atk:last-of-type .b{margin-right:0}
 
 /* abilities */
 .abil{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.ab{background:var(--surface);border-radius:18px;padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
-.ab span{display:block;font-size:13px;color:var(--muted)}
-.ab b{display:block;font-family:"Alegreya",serif;font-size:30px;line-height:1.05;font-weight:800}
-.ab em{display:inline-block;font-style:normal;font-size:13px;font-weight:700;background:var(--surface-2);border-radius:99px;padding:1px 9px;margin-top:3px}
-.ab small{display:block;font-size:11.5px;font-style:italic;color:var(--muted);line-height:1.1}
-.ab .abbr{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--accent);margin-top:5px}
+.ab{background:var(--surface);border-radius:18px;padding:14px 8px 12px;text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:2px}
+.ab .ab-n{font-size:16px;font-weight:700;color:var(--ink);line-height:1.2}
+.ab .ab-en{font-size:13px;color:var(--muted);line-height:1.2}
+.ab .ab-en b{font:800 12px "Alegreya Sans",sans-serif;color:var(--accent);letter-spacing:.04em}
+.ab .ab-m{font-family:"Alegreya",serif;font-size:38px;line-height:1;font-weight:800;margin:6px 0 4px}
+.ab .ab-s{font-size:13.5px;color:var(--muted)}
+.ab .ab-s strong{color:var(--ink);font-weight:800;margin-left:3px}
 .ab:active{transform:scale(.97)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:14px;padding:4px;margin-bottom:12px;box-shadow:var(--shadow)}
 .seg button{min-height:38px;border-radius:10px;font-weight:700;font-size:15px;color:var(--muted)}
@@ -167,16 +168,16 @@ button.li:active{background:var(--surface-2);border-radius:10px}
 .sp-h{display:flex;align-items:center;gap:10px;width:100%;padding:12px 2px;text-align:left}
 .sp-h .nm{flex:1;min-width:0}
 .sp-h .nm b{font-family:"Alegreya",serif;font-size:18px;font-weight:700}
-.sp-h .nm small{display:block;color:var(--muted);font-size:13px}
+.sp-h .nm small{display:block;color:var(--muted);font-size:14px;line-height:1.35;margin-top:1px}
 .sp-h .chev{width:18px;height:18px;color:var(--muted);transition:transform .2s;flex:none}
 .sp.open .chev{transform:rotate(180deg)}
 .sp-b{display:none;padding:0 2px 14px}
 .sp.open .sp-b{display:block}
 .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-.meta div{background:var(--surface-2);border-radius:10px;padding:6px 8px;font-size:13px}
-.meta div span{display:block;color:var(--muted);font-size:12px}
+.meta div{background:var(--surface-2);border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:600}
+.meta div span{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
 .sp-b p{margin:0 0 10px;font-size:15.5px;line-height:1.5}
-.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.badge{font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
 .badge.prep{background:var(--moss-soft);color:var(--moss)}
 .badge.c{background:var(--accent-soft);color:var(--accent)}
 .prep-t{width:42px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
@@ -201,7 +202,7 @@ details.fold .in p{margin:0 0 10px}
 .coins{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .coin{background:var(--surface-2);border-radius:12px;padding:6px 4px;text-align:center}
 .coin input{width:100%;border:0;background:transparent;text-align:center;font:800 18px "Alegreya Sans",sans-serif;color:var(--ink);padding:2px 0}
-.coin span{font-size:12px;color:var(--muted);font-weight:700}
+.coin span{font-size:13px;color:var(--muted);font-weight:700}
 textarea{width:100%;min-height:150px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);font:16px/1.5 "Alegreya Sans",sans-serif;padding:12px}
 .eq{margin:0;padding:0;list-style:none}
 .eq li{padding:8px 0;border-top:1px solid var(--line)}
@@ -268,7 +269,7 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
 .lrn:first-child{border-top:0}
 .lrn-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .lrn-h b{font-family:"Alegreya",serif;font-size:18px;font-weight:700}
-.lrn-h small{display:block;color:var(--muted);font-size:13px}
+.lrn-h small{display:block;color:var(--muted);font-size:14px}
 .lrn .tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:50%}
 .lrn p{margin:6px 0 0;font-size:15px;line-height:1.5}
 .search{width:100%;font:16px "Alegreya Sans",sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:10px}
@@ -290,6 +291,32 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .cats button{padding:7px 12px;border-radius:99px;background:var(--surface-2);font-size:14px;font-weight:600;border:1.5px solid transparent}
 .cats button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+/* legibility: modifier-first rows */
+.rows{display:flex;flex-direction:column}
+.sk{display:flex;align-items:center;gap:14px;padding:10px 6px;border-top:1px solid var(--line);width:100%;text-align:left;border-radius:0}
+.rows>.sk:first-child{border-top:0}
+.sk:active{background:var(--surface-2)}
+.sk .mod{width:50px;height:40px;border-radius:12px;display:grid;place-items:center;font:800 20px "Alegreya Sans",sans-serif;background:var(--surface-2);color:var(--ink);flex:none;border:1.5px solid var(--line)}
+.sk.pro .mod{background:var(--moss);border-color:var(--moss);color:var(--on-moss,#fff)}
+.sk .nm{flex:1;min-width:0;font-size:17px;line-height:1.25}
+.sk.pro .nm{font-weight:700}
+.sk .nm small{display:block;color:var(--muted);font-size:14px;font-weight:400;margin-top:1px}
+.sk .nm small b{font-weight:800;letter-spacing:.03em;color:var(--accent);font-size:13px}
+.legend{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);font-weight:500;font-family:"Alegreya Sans",sans-serif}
+.legend i{width:14px;height:14px;border-radius:4px;background:var(--moss);display:inline-block}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.card-h h2{margin:0}
+.pp{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border-radius:99px;padding:4px 12px;font-size:14px;color:var(--muted)}
+.pp strong{color:var(--ink);font-size:16px}
+.en{color:var(--muted)}
+@media (min-width:700px){
+  main{max-width:780px;padding-left:20px;padding-right:20px}
+  .rows.two{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;column-gap:28px}
+  .rows.two>.sk.c2{border-top:0}
+  nav.tabs a{font-size:12.5px}
+  nav.tabs a svg{width:26px;height:26px}
+  .hint{font-size:15px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -429,7 +456,7 @@ function attackCard(a){
   return `<div class="sp ${open?"open":""}">
     <div class="atkrow">
       <button class="sp-h" data-act="toggleatk" data-id="${a.key}" aria-expanded="${!!open}">
-        <span class="nm"><b>${a.n}</b><small><i>${a.en}</i></small><small>${a.sub}</small></span>${chev}
+        <span class="nm"><b>${a.n}</b><small><span class="en">${a.en}</span> · ${a.sub}</small></span>${chev}
       </button>
       ${btn(a.btns[0])}
     </div>
@@ -835,14 +862,16 @@ function renderSkills(){
   <div class="seg" role="group" aria-label="Modo de tirada">
     ${["normal","ventaja","desventaja"].map(m=>`<button data-act="mode" data-m="${m}" aria-pressed="${S.mode===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join("")}
   </div>
-  <div class="abil">${ABIL.map(a=>`<button class="ab" data-act="check" data-k="${a.k}"><span>${a.n}</span><small>${a.en}</small><b>${sign(a.m)}</b><em>${a.s}</em><i class="abbr">${a.ab}</i></button>`).join("")}</div>
-  <div class="card"><h2>Tiradas de salvación</h2><div class="list">
-    ${ABIL.map(a=>`<button class="li" data-act="save" data-k="${a.k}"><i class="dot ${a.p?"on":""}"></i><span class="nm">${a.n}<small>${a.en} (${a.ab})</small></span><span class="val">${sign(a.sv)}</span>${d20i}</button>`).join("")}
-  </div></div>
-  <div class="card"><h2>Habilidades <small>Percepción pasiva 11</small></h2><div class="list">
-    ${SKILLS.map(([n,a,v,p,en],i)=>`<button class="li" data-act="skill" data-i="${i}"><i class="dot ${p?"on":""}"></i><span class="nm">${n}<small>${en} (${ABIL.find(x=>x.short===a).ab})</small></span><span class="val">${sign(v)}</span>${d20i}</button>`).join("")}
-  </div></div>
-  <p class="muted" style="font-size:14px;text-align:center;margin:4px 0 0">Toca cualquier valor para tirar 1d20. Bonificador de competencia +2.</p>`;
+  <div class="abil">${ABIL.map(a=>`<button class="ab" data-act="check" data-k="${a.k}" aria-label="Prueba de ${a.n}, ${sign(a.m)}"><span class="ab-n">${a.n}</span><span class="ab-en">${a.en} · <b>${a.ab}</b></span><span class="ab-m">${sign(a.m)}</span><span class="ab-s">Puntuación <strong>${a.s}</strong></span></button>`).join("")}</div>
+  <div class="card">
+    <div class="card-h"><h2>Tiradas de salvación</h2><span class="legend"><i></i>Competente</span></div>
+    <div class="rows two" style="--r:3">${ABIL.map((a,i)=>`<button class="sk ${a.p?"pro":""} ${i===3?"c2":""}" data-act="save" data-k="${a.k}" aria-label="Salvación de ${a.n}, ${sign(a.sv)}${a.p?", competente":""}"><span class="mod">${sign(a.sv)}</span><span class="nm">${a.n}<small>${a.en} · <b>${a.ab}</b></small></span></button>`).join("")}</div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Habilidades</h2><span class="pp">Percepción pasiva <strong>11</strong></span></div>
+    <div class="rows two" style="--r:${Math.ceil(SKILLS.length/2)}">${SKILLS.map(([n,a,v,p,en],i)=>`<button class="sk ${p?"pro":""} ${i===Math.ceil(SKILLS.length/2)?"c2":""}" data-act="skill" data-i="${i}" aria-label="${n}, ${sign(v)}${p?", competente":""}"><span class="mod">${sign(v)}</span><span class="nm">${n}<small>${en} · <b>${ABIL.find(x=>x.short===a).ab}</b></small></span></button>`).join("")}</div>
+  </div>
+  <p class="muted hint" style="font-size:14px;text-align:center;margin:4px 0 0">Toca cualquier valor para tirar 1d20. El recuadro verde marca competencia (+2).</p>`;
 }
 
 /* ---------------- render: conjuros ---------------- */
@@ -863,7 +892,7 @@ function spellCard(s){
   }
   return `<div class="sp ${open?"open":""}">
     <button class="sp-h" data-act="toggle" data-id="${s.id}" aria-expanded="${!!open}">
-      <span class="nm"><b>${s.n}</b><small><i>${s.en}</i></small><small>${s.time}, ${s.range}</small></span>
+      <span class="nm"><b>${s.n}</b><small>${s.en} · ${s.time}, ${s.range}</small></span>
       ${badges.join("")}${chev}
     </button>
     <div class="sp-b">
@@ -972,7 +1001,7 @@ function itemRow(it){
   return `<div class="sp it ${open?"open":""}">
     <div class="it-r">
       <button class="sp-h" data-act="itoggle" data-id="${esc(it.id)}" aria-expanded="${!!open}">
-        <span class="nm"><b${it.secret?' style="color:var(--accent)"':""}>${esc(it.n)}</b>${it.en?`<small><i>${esc(it.en)}</i></small>`:""}</span>${chev}
+        <span class="nm"><b${it.secret?' style="color:var(--accent)"':""}>${esc(it.n)}</b>${it.en?`<small>${esc(it.en)}</small>`:""}</span>${chev}
       </button>${qty}
     </div>
     <div class="sp-b">
