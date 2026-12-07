@@ -383,7 +383,7 @@ header .hbtn+.hbtn{margin-left:-4px}
 .fx b{font:800 17px/1.05 "Alegreya Sans",sans-serif;white-space:nowrap}
 .fx{position:relative}
 .fx b{display:inline-flex;align-items:flex-start}
-.fxm{font-size:12.5px;font-weight:800;margin-left:1px;margin-top:-3px;padding:0 3px;border-radius:5px;background:color-mix(in srgb, currentColor 16%, transparent)}
+.fxm{position:absolute;bottom:-7px;right:-7px;font:800 12.5px/1 "Alegreya Sans",sans-serif;font-style:normal;background:var(--surface);color:currentColor;border:1.5px solid currentColor;padding:3px 6px;border-radius:99px}
 .fxx{position:absolute;top:-7px;right:-7px;font:800 12.5px/1 "Alegreya Sans",sans-serif;font-style:normal;background:var(--blood);color:var(--on,#fff);padding:4px 6px;border-radius:99px;box-shadow:0 0 0 2px var(--surface)}
 .fx small{font-size:12px;font-weight:700;line-height:1.1;margin-top:3px;overflow-wrap:anywhere}
 .fx.dmg{background:var(--blood-soft);color:var(--blood)}
@@ -1024,7 +1024,7 @@ function refLink(url, src){
 function fxVal(v){
   const m = String(v).match(/^(?:(\d+)\s*×\s*)?(\d*d\d+|\d+)([+-]\d+)?$/);
   if(!m) return {html:`<b>${v}</b>`, mult:""};
-  return {html:`<b>${m[2]}${m[3]?`<span class="fxm">${m[3]}</span>`:""}</b>`, mult: m[1] ? `<i class="fxx">×${m[1]}</i>` : ""};
+  return {html:`<b>${m[2]}</b>${m[3]?`<i class="fxm">${m[3]}</i>`:""}`, mult: m[1] ? `<i class="fxx">×${m[1]}</i>` : ""};
 }
 function fxTile(f){
   const x = fxVal(f.v);
