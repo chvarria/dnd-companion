@@ -330,6 +330,7 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
   <a href="#personaje" data-tab="personaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Personaje</a>
 </nav>
 
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalle"><div class="grab"></div><div id="sheet-body"></div></div>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden></button></div>
@@ -536,48 +537,112 @@ function load(){
   }catch(e){}
   return structuredClone(DEFAULT);
 }
-let saveTimer=null;
+/* ---------------- storage: IndexedDB + localStorage mirror ---------------- */
+const IDB_NAME="dnd-companion", IDB_STORE="characters", CHAR_ID="herneval";
+let idbP=null, idbOk=false, persisted=null, saveTimer=null;
+function idb(){
+  if(idbP) return idbP;
+  idbP = new Promise((res,rej)=>{
+    if(!("indexedDB" in window)) return rej(new Error("sin IndexedDB"));
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains(IDB_STORE)) r.result.createObjectStore(IDB_STORE); };
+    r.onsuccess=()=>{ const db=r.result; db.onversionchange=()=>{ db.close(); idbP=null; }; res(db); };
+    r.onerror=()=>rej(r.error);
+  });
+  idbP.catch(()=>{ idbP=null; });
+  return idbP;
+}
+async function idbGet(){
+  const db=await idb();
+  return new Promise((res,rej)=>{ const q=db.transaction(IDB_STORE).objectStore(IDB_STORE).get(CHAR_ID); q.onsuccess=()=>res(q.result||null); q.onerror=()=>rej(q.error); });
+}
+async function idbPut(v){
+  const db=await idb();
+  return new Promise((res,rej)=>{ const tx=db.transaction(IDB_STORE,"readwrite"); tx.objectStore(IDB_STORE).put(v,CHAR_ID); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error); });
+}
 function save(){
   S.updatedAt = Date.now();
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(pushRemote, 900);
+  saveTimer = setTimeout(flush, 250);
 }
-
-/* cloud sync (optional) */
-let remoteRef=null, writing=false, pending=false;
-async function pushRemote(){
-  if(!remoteRef) return;
-  if(writing){ pending=true; return; }
-  writing=true;
-  try{ await remoteRef.set(JSON.parse(JSON.stringify(S))); setSync("Sincronizado con tu cuenta"); }
-  catch(e){ setSync("Guardado en este dispositivo"); }
-  writing=false;
-  if(pending){ pending=false; pushRemote(); }
+async function flush(){
+  clearTimeout(saveTimer);
+  try{ await idbPut(JSON.parse(JSON.stringify(S))); idbOk=true; }catch(e){ idbOk=false; }
+  setStatus();
 }
-function setSync(t){ document.getElementById("sync").textContent=t; }
-(async function initCloud(){
-  setSync("Guardado en este dispositivo, funciona sin conexión");
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flush(); });
+window.addEventListener("pagehide", flush);
+function setStatus(){
+  const el=document.getElementById("sync");
+  if(el) el.textContent = idbOk ? "Guardado en este dispositivo, funciona sin conexión" : "Guardado en el almacenamiento básico del navegador";
+}
+(async function initStorage(){
   try{
-    if(!window.claude || !window.claude.use) return;
-    const [db,user] = await Promise.all([claude.use("db"), claude.use("user")]);
-    if(!db || !user) return;
-    const uid = await user.id();
-    if(!uid) return;
-    remoteRef = db.doc("data/users/"+uid+"/state");
-    const timer = new Promise(r=>setTimeout(()=>r(null),10000));
-    const snap = await Promise.race([remoteRef.get(), timer]);
-    if(snap && snap.exists){
-      const r = snap.data();
-      if(r && (r.updatedAt||0) > (S.updatedAt||0)){
-        S = Object.assign(structuredClone(DEFAULT), JSON.parse(JSON.stringify(r)));
-        try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
-        renderAll();
-      } else { pushRemote(); }
-      setSync("Sincronizado con tu cuenta");
-    } else if(snap){ pushRemote(); }
-  }catch(e){ remoteRef=null; }
+    const r = await idbGet();
+    if(r && (r.updatedAt||0) > (S.updatedAt||0)){
+      S = Object.assign(structuredClone(DEFAULT), r);
+      try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+      renderAll(); renderInv();
+    } else if(!r || (S.updatedAt||0) > (r.updatedAt||0)){
+      await idbPut(JSON.parse(JSON.stringify(S)));
+    }
+    idbOk=true;
+  }catch(e){ idbOk=false; }
+  try{
+    if(navigator.storage && navigator.storage.persisted){
+      persisted = await navigator.storage.persisted();
+      if(!persisted && navigator.storage.persist) persisted = await navigator.storage.persist();
+    }
+  }catch(e){}
+  setStatus();
+  if(!document.activeElement || document.activeElement.id!=="notes") renderChar();
 })();
+
+/* ---------------- backups ---------------- */
+function today(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; }
+function backupLine(){
+  if(!S.lastBackup) return "Aún no tienes respaldos. Guarda uno en Archivos o iCloud Drive por si se borra la app.";
+  const days = Math.floor((Date.now()-S.lastBackup)/86400000);
+  const when = days<=0 ? "hoy" : days===1 ? "ayer" : `hace ${days} días`;
+  return `Último respaldo: ${when}.` + (days>14 ? " Conviene guardar uno nuevo." : "");
+}
+function storageLine(){
+  if(!idbOk) return "Este navegador no permite la base de datos local; tus datos usan el almacenamiento básico. Guarda respaldos seguido.";
+  if(persisted) return "Tus datos están en la base de datos local de este dispositivo, marcada como persistente.";
+  return "Tus datos están en la base de datos local de este dispositivo. Ábrela desde el ícono de inicio: si no la usas en semanas, Safari podría limpiar los datos de sitios web.";
+}
+function makeBackup(){
+  const name=`herneval-respaldo-${today()}.json`;
+  const payload={app:"dnd-companion",character:CHAR_ID,version:1,savedAt:new Date().toISOString(),state:S};
+  const blob=new Blob([JSON.stringify(payload,null,1)],{type:"application/json"});
+  let file=null; try{ file=new File([blob],name,{type:"application/json"}); }catch(e){}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:"Respaldo de Herneval"}).then(markBackup).catch(e=>{
+      if(!e || e.name!=="AbortError") downloadBlob(blob,name);
+    });
+    return;
+  }
+  downloadBlob(blob,name);
+}
+function downloadBlob(blob,name){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  markBackup();
+}
+function markBackup(){ S.lastBackup=Date.now(); save(); renderChar(); toast("Respaldo guardado"); }
+async function restoreFrom(file){
+  try{
+    const d=JSON.parse(await file.text());
+    const st = d && d.state ? d.state : d;
+    if(!st || typeof st!=="object" || typeof st.hp!=="number" || !st.coins) throw 0;
+    const prev=JSON.stringify(S), lb=S.lastBackup;
+    S=Object.assign(structuredClone(DEFAULT), st, {lastBackup:lb});
+    save(); flush(); renderAll(); renderInv();
+    toast("Respaldo restaurado", "Deshacer", ()=>{ S=JSON.parse(prev); save(); flush(); renderAll(); renderInv(); });
+  }catch(e){ toast("Ese archivo no es un respaldo del companion"); }
+}
 
 /* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
@@ -866,6 +931,15 @@ function renderChar(){
     <textarea id="notes" placeholder="Nombres, pistas, deudas, lo que viste en sueños…">${esc(S.notes)}</textarea>
   </div>
   <div class="card">
+    <h2>Respaldo</h2>
+    <p style="margin:0 0 12px;font-size:15px">${backupLine()}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn pri sm" data-act="backup">Guardar respaldo</button>
+      <button class="btn ghost sm" data-act="restore">Restaurar respaldo</button>
+    </div>
+    <p class="muted" style="margin:12px 0 0;font-size:13px">${storageLine()}</p>
+  </div>
+  <div class="card">
     <h2>Ajustes</h2>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" data-act="editmax">Cambiar PG máximos</button>
@@ -1127,7 +1201,9 @@ document.addEventListener("click", e=>{
     case "reset":
       openSheet(`<h3>Reiniciar la hoja</h3><p class="muted" style="margin-top:0">Vuelve a los valores iniciales: PG, espacios, inventario, monedas, conjuros preparados y notas.</p><button class="btn dmg" style="width:100%" data-act="doreset">Reiniciar todo</button>`);
       break;
-    case "doreset": S=structuredClone(DEFAULT); save(); renderAll(); closeSheet(); toast("Hoja reiniciada"); break;
+    case "doreset": S=Object.assign(structuredClone(DEFAULT),{lastBackup:S.lastBackup}); save(); flush(); renderAll(); closeSheet(); toast("Hoja reiniciada"); break;
+    case "backup": makeBackup(); break;
+    case "restore": document.getElementById("restoreFile").click(); break;
     case "export":{
       const data = JSON.stringify(Object.assign({}, S, {log:[]}));
       openSheet(`<h3>Copiar progreso</h3><p class="muted" style="margin-top:0">Copia este texto y pégalo en la otra versión del companion con "Pegar progreso".</p>
@@ -1152,7 +1228,7 @@ document.addEventListener("click", e=>{
         const d = JSON.parse($("#imp").value);
         if(!d || typeof d!=="object" || typeof d.hp!=="number" || !d.coins) throw 0;
         const prev = JSON.stringify(S);
-        S = Object.assign(structuredClone(DEFAULT), d); save(); renderAll(); renderInv(); closeSheet();
+        S = Object.assign(structuredClone(DEFAULT), d); save(); flush(); renderAll(); renderInv(); closeSheet();
         toast("Progreso cargado", "Deshacer", ()=>{ S=JSON.parse(prev); save(); renderAll(); renderInv(); });
       }catch(e){ toast("Ese texto no es un progreso válido del companion"); }
       break;}
@@ -1183,6 +1259,10 @@ $("#fab").addEventListener("click",()=>{ diceN=1; diceMod=0; openDice(); });
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
   window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
+document.getElementById("restoreFile").addEventListener("change", e=>{
+  const f=e.target.files && e.target.files[0]; e.target.value="";
+  if(f) restoreFrom(f);
+});
 /* boot */
 renderAll(); renderLearn(); route();
 </script>
