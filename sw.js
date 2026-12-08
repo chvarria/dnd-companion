@@ -1,5 +1,5 @@
 // App única: cachea la app, el motor, los datos del SRD y los personajes.
-const CACHE="companion-v6";
+const CACHE="companion-v7";
 const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png",
   "app/rules.js","app/sheet.js","app/generator.js","app/wizard.js","app/drive.js","app/config.js","data/i18n/es.json","data/custom/shared.json",
   ...["classes","spells","species","backgrounds","feats","weapons","armor","items"].map(k=>`data/srd-5.2/${k}.json`),
