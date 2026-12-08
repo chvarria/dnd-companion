@@ -157,7 +157,7 @@ export function buildSheet(def, srd, es, shared = {}) {
   for (let l = 1; l <= Math.max(1, maxLvl); l++) LEARN[l] = list.filter(s => s.level === l).map(learnRow);
 
   const sp = idx.species[def.species?.id];
-  const subtitle = T.subtitle || `${esName("classes", def.class, cls.name)} nivel ${D.level}, ${def.species?.lineage ? esName("lineages", def.species.lineage, def.species.lineage) : (esName("species", sp?.id, sp?.name) || "")}`.toLowerCase().replace(/^./, c => c.toUpperCase());
+  const subtitle = (T.subtitle && T.subtitle.replace(/nivel \d+/, `nivel ${D.level}`)) || `${esName("classes", def.class, cls.name)} nivel ${D.level}, ${def.species?.lineage ? esName("lineages", def.species.lineage, def.species.lineage) : (esName("species", sp?.id, sp?.name) || "")}`.toLowerCase().replace(/^./, c => c.toUpperCase());
 
   const CH = {
     id: def.id, name: def.name, portrait: def.portrait || null, subtitle, level: D.level, pb: D.pb,

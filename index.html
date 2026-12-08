@@ -494,6 +494,102 @@ button.hp-num{font-family:"Alegreya",serif;font-weight:800;font-size:56px;line-h
 .hhp.ok{background:var(--moss-soft);color:var(--moss)}
 .hhp.mid{background:color-mix(in srgb, var(--gold) 18%, transparent);color:var(--gold)}
 .hhp.bad{background:var(--blood-soft);color:var(--blood)}
+
+/* ---- modificadores siempre visibles ---- */
+header{flex-wrap:wrap}
+.hmods{display:flex;gap:6px;flex-basis:100%;order:9}
+.hmods button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:46px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font:800 18px/1 "Alegreya",serif}
+.hmods button b{font:800 11px "Alegreya Sans",sans-serif;letter-spacing:.08em;color:var(--accent)}
+.hmods button.cast{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.hmods button:active{transform:scale(.97)}
+/* ---- experiencia ---- */
+.xpbar{display:flex;align-items:center;gap:8px;margin-top:4px;padding:0;border:0;background:none;font:600 13.5px "Alegreya Sans",sans-serif;color:var(--muted);cursor:pointer}
+.xpbar i{display:block;width:74px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.xpbar i span{display:block;height:100%;background:var(--gold)}
+.xpbar.up{color:var(--gold);font-weight:800}
+.xpq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.xpq button{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font:800 18px "Alegreya Sans",sans-serif;color:var(--ink)}
+.xpprog{position:relative;height:14px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.xpprog span{position:absolute;top:0;bottom:0;left:0;background:var(--gold)}
+.xpprog em{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--gold) 55%,transparent) 0 6px,color-mix(in srgb,var(--gold) 30%,transparent) 6px 12px)}
+.xprow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);margin-top:10px}
+.xprow .stp{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:800 20px "Alegreya Sans",sans-serif;color:var(--ink)}
+.xprow input,.physin input{min-width:0;flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 12px;font:500 16px "Alegreya Sans",sans-serif;color:var(--ink)}
+.luo{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.luo button{flex:1;min-width:140px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font:700 15px "Alegreya Sans",sans-serif;color:var(--ink);padding:6px 10px}
+.luo button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.lurow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.lurow span{flex:1}
+.lurow b{font:800 18px "Alegreya",serif}
+/* ---- dados físicos ---- */
+.physk{font:800 12.5px "Alegreya Sans",sans-serif;letter-spacing:.1em;color:var(--accent);text-align:center}
+.physf{font:800 34px/1.15 "Alegreya",serif;text-align:center;margin:4px 0}
+.physin{display:flex;gap:8px;margin-top:12px}
+.swt{width:52px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none;cursor:pointer}
+.swt::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .15s}
+.swt[aria-pressed="true"]{background:var(--accent)}
+.swt[aria-pressed="true"]::after{left:24px}
+.dseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2)}
+.dseg button{min-height:48px;border:0;border-radius:11px;background:none;font:700 15px "Alegreya Sans",sans-serif;color:var(--muted)}
+.dseg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 2px 8px -4px #0006}
+/* ---- botón y cajón de habilidades ---- */
+.fabsk{bottom:calc(144px + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--accent);border:2px solid var(--accent);box-shadow:0 10px 24px -10px rgba(28,38,32,.5)}
+.fabsk svg{width:26px;height:26px}
+.fabsk[aria-expanded="true"]{background:var(--accent);color:var(--on,#fff)}
+.skscrim{position:fixed;inset:0;z-index:32;background:rgba(28,38,32,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+.skscrim.on{opacity:1;pointer-events:auto}
+.skd{position:fixed;left:0;right:0;bottom:0;z-index:33;max-height:82vh;background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 -12px 30px -12px rgba(28,38,32,.5);padding:10px 18px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;transform:translateY(105%);transition:transform .22s ease}
+.skd.on{transform:none}
+.skd .grab{flex:none}
+.skd-h{display:flex;align-items:center;gap:10px}
+.skd-h h2{margin:0;flex:1;font:800 23px "Alegreya",serif}
+.skd-h button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font:700 20px "Alegreya Sans",sans-serif}
+.skd-hint{font-size:13.5px;color:var(--muted);margin:2px 0 10px}
+.skd-list{overflow:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:4px}
+.skr{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 8px 0 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:left;font:500 15.5px "Alegreya Sans",sans-serif}
+.skr .dt{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.skr.p .dt{background:var(--accent);border-color:var(--accent)}
+.skr .nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.skr.p .nm{font-weight:700}
+.skr .en{font:400 12.5px "Alegreya Sans",sans-serif;color:var(--muted)}
+.skr .ab{font:800 10.5px "Alegreya Sans",sans-serif;letter-spacing:.08em;color:var(--muted);background:var(--surface-2);border-radius:6px;padding:3px 6px}
+.skr .vl{min-width:40px;height:26px;border-radius:8px;display:grid;place-items:center;font:800 16px "Alegreya",serif;background:var(--surface-2)}
+.skr.p .vl{background:var(--accent-soft);color:var(--accent)}
+.skr.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.skres{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:12px;flex:none;flex-wrap:wrap}
+.skres b{font:800 24px "Alegreya",serif}
+.skres .physin{margin:0;flex-basis:100%}
+.skres .physin input{background:var(--surface);color:var(--ink)}
+/* ---- horizontal (iPad) ---- */
+@media (orientation:landscape) and (min-width:900px){
+  body{padding-left:96px}
+  nav.tabs{top:0;bottom:0;right:auto;width:96px;display:flex;flex-direction:column;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 14px) 8px 12px;border-top:0;border-right:1px solid var(--line)}
+  nav.tabs a{font-size:12.5px;padding:10px 0;border-radius:14px}
+  nav.tabs a svg{width:26px;height:26px}
+  nav.tabs a[aria-current="page"]{background:var(--accent-soft)}
+  header{flex-wrap:nowrap}
+  .hmods{flex-basis:auto;order:0;margin-left:auto}
+  .hmods button{flex:none;width:56px}
+  main{max-width:1060px;padding-bottom:110px}
+  #v-combate.on{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);column-gap:16px;align-items:start}
+  #v-combate>*{grid-column:1}
+  #v-combate>.atkcard{grid-column:2;grid-row:1 / span 12}
+  .fab{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  .fabsk{bottom:calc(20px + env(safe-area-inset-bottom,0px));right:84px}
+  .toast{bottom:24px;left:120px}
+  .cbar{left:calc(50% + 48px)}
+  .sheet{max-width:720px;margin:0 auto}
+  .skd{top:0;left:auto;width:440px;max-height:none;border-radius:0;transform:translateX(105%);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px}
+  .skd .grab{display:none}
+  .skd-hint{margin-bottom:8px}
+  .skd-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:auto}
+  .skr{min-height:30px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+  .skr:first-child{border-top:0}
+  .skr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+  .skr .nm{flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+  .skr .vl{height:24px}
+  .skr.on,.skr.on:nth-child(even){background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (min-width:700px){main{padding-top:10px}.hp-num{font-size:66px}}
 </style>
@@ -505,7 +601,9 @@ button.hp-num{font-family:"Alegreya",serif;font-weight:800;font-size:56px;line-h
   <div class="who">
     <div class="nmrow"><h1 id="cname"></h1><button class="hhp" id="hhp" data-act="gohp" aria-label="Puntos de golpe"></button></div>
     <p id="csub"></p>
+    <button class="xpbar" id="xpbar" data-act="xp" aria-label="Experiencia"></button>
   </div>
+  <div class="hmods" id="hmods" role="list" aria-label="Modificadores de característica"></div>
   <a class="hbtn" href="#historial" id="hbtn" aria-label="Historial de la partida" title="Historial de la partida">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
   </a>
@@ -529,6 +627,9 @@ button.hp-num{font-family:"Alegreya",serif;font-weight:800;font-size:56px;line-h
   <p class="sync" id="sync"></p>
 </main>
 
+<button class="fab fabsk" id="fabsk" data-act="skd" aria-label="Habilidades" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.2 5.2l.8.8 1.6-1.8M4.2 11.2l.8.8 1.6-1.8M4.2 17.2l.8.8 1.6-1.8"/></svg>
+</button>
 <button class="fab" id="fab" aria-label="Abrir dados">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><path d="M12 2l-5 9h10z M7 11l-3.66 6M17 11l3.66 6M7 11l5 11 5-11"/></svg>
 </button>
@@ -546,6 +647,8 @@ button.hp-num{font-family:"Alegreya",serif;font-weight:800;font-size:56px;line-h
 <div class="upd" id="upd" hidden role="status"><span>Hay una versión nueva de la app</span><button class="btn pri sm" data-act="doupdate">Actualizar</button></div>
 <input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <div class="scrim" id="scrim"></div>
+<div class="skscrim" id="skscrim"></div>
+<aside class="skd" id="skd" aria-label="Habilidades" aria-hidden="true"></aside>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalle"><div class="grab"></div><div id="sheet-body"></div></div>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" hidden></button></div>
 
@@ -594,15 +697,32 @@ catch(err){
   document.body.innerHTML = `<main class="picker"><h1>No se pudo abrir</h1><p>No encontré el personaje «${e0(CID)}» o faltan datos sin conexión.</p><a class="pc" href="./"><div><b>Volver a la portada</b></div></a></main>`;
   await new Promise(()=>{});
 }
+/* Subidas de nivel guardadas en el progreso: se aplican al personaje antes de armar la hoja */
+function applyProgress(def, prog){
+  const d = structuredClone(def);
+  for(const p of [...(prog||[])].sort((a,b)=>a.level-b.level)){
+    d.level = p.level;
+    d.hp = {...(d.hp||{}), rolls:{...(d.hp?.rolls||{}), [p.level]:p.die}};
+    d.spells = {...(d.spells||{})};
+    if(p.book?.length) d.spells.book = [...(d.spells.book||[]), ...p.book];
+    if(p.cantrips?.length) d.spells.cantrips = [...(d.spells.cantrips||[]), ...p.cantrips];
+    if(p.expertise?.length) d.proficiencies = {...(d.proficiencies||{}), expertise:[...(d.proficiencies?.expertise||[]), ...p.expertise]};
+  }
+  return d;
+}
+const BASE_DEF = DEF;
+const PROGRESS_AT_BOOT = (()=>{ try{ return JSON.parse(localStorage.getItem(DEF.storage?.localStorageKey || `dnd-${DEF.id}`)||"{}").progress || []; }catch(e){ return []; } })();
+DEF = applyProgress(BASE_DEF, PROGRESS_AT_BOOT);
 const SH = buildSheet(DEF, SRD, ES, SHARED);
 const { CH, ABIL, SKILLS, SPELLS, FX, ATTACKS, DMG, FEATURES, LEARN } = SH;
 const CONDITIONS = ["Agarrado","Asustado","Aturdido","Cegado","Derribado","Envenenado","Hechizado","Incapacitado","Invisible","Restringido","Agotamiento"];
 
 function attackCard(a){
   const open = UI.open["atk-"+a.key];
-  const btn = ([act,key,label], main) => act==="cast"
+  const PHYS_LBL = {"Atacar":"Ver tirada","Daño":"Ver daño","Solo daño":"Ver daño","Daño a dos manos":"Ver daño a dos manos"};
+  const btn = ([act,key,label0], main) => { const label = S.dice==="phys" ? (PHYS_LBL[label0]||label0) : label0; return act==="cast"
     ? `<button class="btn pri sm ${main?"spr-go":""}" data-act="cast" data-id="${key}">${label}</button>`
-    : `<button class="btn ${act==="atk"?"pri":"ghost"} sm ${main?"spr-go":""}" data-act="${act}" data-key="${key}">${label}</button>`;
+    : `<button class="btn ${act==="atk"?"pri":"ghost"} sm ${main?"spr-go":""}" data-act="${act}" data-key="${key}">${label}</button>`; };
   const meta = [`<span class="rs ${a.res==="Auto"?"":""}">${a.res}</span>`, a.time, a.range].join(" · ");
   const tags = a.tags.map(([t,k])=>`<span class="tg ${k}">${t}</span>`).join("");
   return `<div class="spr ${open?"open":""}">
@@ -644,7 +764,8 @@ const DEFAULT = {
   death:{s:0,f:0}, insp:false, mode:"normal",
   prepared:[...CH.prepared],
   effects:{mageArmor:false, shield:false}, conc:null, conditions:[],
-  coins:{pc:0,pp:0,pe:0,po:0,pt:0,...CH.coins}, items:structuredClone(DEFAULT_ITEMS), notes:"", log:[], history:[], updatedAt:0
+  coins:{pc:0,pp:0,pe:0,po:0,pt:0,...CH.coins}, items:structuredClone(DEFAULT_ITEMS), notes:"", log:[], history:[], updatedAt:0,
+  xp:0, xpMode:"xp", progress:[], dice:"app", diceLog:true, diceFab:true
 };
 let S = load();
 const UI = {hq:"", hf:"todo", hn:150, open:{}, amount:"", learnLvl:"c", q:"", hideKnown:false, mcoin:"po", newCat:"Botín y otros"};
@@ -703,6 +824,7 @@ function setStatus(){
     if(r && (r.updatedAt||0) > (S.updatedAt||0)){
       S = migrate(Object.assign(structuredClone(DEFAULT), r));
       try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+      if(JSON.stringify(S.progress||[]) !== JSON.stringify(PROGRESS_AT_BOOT)) { location.reload(); return; }
       renderAll(); renderInv();
     } else if(!r || (S.updatedAt||0) > (r.updatedAt||0)){
       await idbPut(JSON.parse(JSON.stringify(S)));
@@ -782,8 +904,26 @@ function slotsLeft(){ return CH.slots - S.slotsUsed; }
 const slotIdx = () => Array.from({length:CH.slots},(_,i)=>i);
 
 /* ---------------- rolling ---------------- */
+const fm = mod => mod ? (mod>0 ? ` + ${mod}` : ` − ${Math.abs(mod)}`) : "";
+/* Modo de dados físicos: en vez de tirar, dice qué tirar y deja anotar el resultado */
+function physInput(label){
+  return S.diceLog ? `<div class="physin"><input id="physv" inputmode="numeric" placeholder="¿Qué sacaste? (total)" aria-label="Resultado de ${esc(label)}"><button class="btn pri" data-act="physlog" data-l="${esc(label)}">Anotar</button></div>` : "";
+}
+function physPrompt(label, formula, note, actions){
+  openSheet(`<div class="res"><div class="lbl">${esc(label)}</div>
+    <div class="physk">TIRA CON TUS DADOS</div><div class="physf">${formula}</div>
+    ${note?`<div class="note">${esc(note)}</div>`:""}</div>${physInput(label)}${actions||""}`);
+}
+function d20Formula(mod, mode){
+  return mode==="ventaja" ? `2d20 (el mayor)${fm(mod)}` : mode==="desventaja" ? `2d20 (el menor)${fm(mod)}` : `1d20${fm(mod)}`;
+}
 function rollD20(label, mod, extra={}){
   const mode = extra.mode || S.mode;
+  if(S.dice==="phys" && !extra.quiet){
+    const actions = extra.dmg ? `<div class="sheet-actions"><button class="btn ghost" data-act="dmgroll" data-crit="0" data-key="${extra.key}">Ver daño</button></div>` : "";
+    physPrompt(label, d20Formula(mod, mode), extra.dmg ? "Compáralo con la AC del objetivo. Con un 20 natural es crítico." : "", actions);
+    return null;
+  }
   const a = d(20), b = mode!=="normal" ? d(20) : null;
   let kept = a, other = null;
   if(mode==="ventaja"){ kept=Math.max(a,b); other=Math.min(a,b); }
@@ -799,10 +939,11 @@ function rollD20(label, mod, extra={}){
   if(extra.dmg){
     actions = `<div class="sheet-actions"><button class="btn pri" data-act="dmgroll" data-crit="${crit?1:0}" data-key="${extra.key}">Tirar daño${crit?" (crítico)":""}</button></div>`;
   }
-  showResult(label, total, brk, note, crit?"crit":fum?"fum":"", actions);
-  return {kept,total};
+  if(!extra.quiet) showResult(label, total, brk, note, crit?"crit":fum?"fum":"", actions);
+  return {kept,total,brk,note,crit,fum};
 }
 function rollDamage(label, dm, crit){
+  if(S.dice==="phys"){ physPrompt(label+" (daño)", `${dm.n}d${dm.d}${fm(dm.m)}`, `${dm.t?"Daño de "+dm.t+". ":""}Si fue crítico, tira el doble de dados.`); return; }
   const n = crit ? dm.n*2 : dm.n;
   const rolls = Array.from({length:n},()=>d(dm.d));
   const total = rolls.reduce((x,y)=>x+y,0) + dm.m;
@@ -811,6 +952,7 @@ function rollDamage(label, dm, crit){
   showResult(label, total, brk, dm.t ? "Daño de "+dm.t : "", "", "");
 }
 function rollMissiles(){
+  if(S.dice==="phys"){ physPrompt("Proyectil mágico (daño)", "3 × (1d4 + 1)", "Tres dardos de fuerza que siempre aciertan; repártelos como quieras."); return; }
   const r = [d(4),d(4),d(4)];
   const darts = r.map(x=>x+1);
   const total = darts.reduce((a,b)=>a+b,0);
@@ -861,6 +1003,7 @@ function toast(text, btn, fn){
 }
 $("#toast-b").addEventListener("click",()=>{ $("#toast").classList.remove("on"); if(toastFn) toastFn(); });
 $("#scrim").addEventListener("click",closeSheet);
+$("#skscrim").addEventListener("click",()=>closeSkd());
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
 
 /* ---------------- HP logic ---------------- */
@@ -930,7 +1073,7 @@ function updateCbar(){
   const slots = `<span class="ci"><b class="hk">Espacios</b> ${slotIdx().map(i=>`<i class="cpip ${i>=slotsLeft()?"used":""}"></i>`).join("")}</span>`;
   const mode = S.mode!=="normal" ? `<i class="hst ${S.mode==="ventaja"?"ok":"bad"}">${S.mode==="ventaja"?"Ventaja":"Desventaja"}</i>` : "";
   let parts;
-  if(v==="habilidades") parts=[hp, `<span class="ci cmods">${ABIL.map(a=>`<span class="cm"><b class="hk">${a.ab}</b><strong>${sign(a.m)}</strong></span>`).join("")}</span>`, mode];
+  if(v==="habilidades") parts=[hp, item("AC",ac()), mode];
   else if(v==="conjuros") parts=[hp, slots, item("DC",CH.dc), item("ATK",sign(CH.atk)), S.conc?`<i class="hst mid">Conc.: ${esc(S.conc)}</i>`:""];
   else if(v==="inventario") parts=[hp, item("AC",ac()), item("GP", fmtPo(purseValue()))];
   else parts=[hp, item("AC",ac()), CH.slots?slots:"", mode];
@@ -947,6 +1090,8 @@ function cbarCheck(){
   const sel=CBAR_VIEWS[curView()], el=sel && document.querySelector(sel);
   const y=window.scrollY||document.documentElement.scrollTop||0;
   const max=Math.max(0, document.documentElement.scrollHeight-window.innerHeight);
+  const hb=document.querySelector("header")?.getBoundingClientRect();
+  if(hb) c.style.top = Math.round(hb.bottom + 6) + "px";
   let on=false;
   if(el && y>8){
     const r=el.getBoundingClientRect();
@@ -1020,7 +1165,7 @@ function renderCombat(){
     ${CH.arcaneRecovery && S.slotsUsed>0 && !S.arcaneUsed ? `<button class="arc" data-act="short">Recuperación arcana disponible</button>` : ""}
   </div>`:""}
 
-  <div class="card">
+  <div class="card atkcard">
     <h2>Ataques <small>toca uno para ver los detalles</small></h2>
     <div class="sps">${ATTACKS.map(attackCard).join("")}</div>
   </div>
@@ -1197,6 +1342,14 @@ function renderChar(){
     <p class="muted" style="margin:12px 0 0;font-size:13px">${storageLine()}</p>
   </div>
   <div class="card">
+    <h2>Dados</h2>
+    <p class="muted" style="margin:0 0 10px">¿Cómo tiras en la mesa?</p>
+    <div class="dseg" role="group" aria-label="Modo de dados"><button data-act="dicemode" data-m="app" aria-pressed="${S.dice!=="phys"}">La app tira por mí</button><button data-act="dicemode" data-m="phys" aria-pressed="${S.dice==="phys"}">Uso dados físicos</button></div>
+    <p class="muted" style="margin:10px 0 0;font-size:14.5px">${S.dice==="phys"?"Los botones ya no tiran: te dicen qué dados tirar y con qué modificador.":"Al tocar un ataque, conjuro o habilidad, la app tira y lo guarda en el historial."}</p>
+    ${S.dice==="phys"?`<div class="opt" style="display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)"><div style="flex:1"><b>Anotar mi resultado</b><div class="muted" style="font-size:14px">Escribes lo que sacaste y queda en el historial.</div></div><button class="swt" data-act="dicelog" aria-pressed="${S.diceLog}" aria-label="Anotar mi resultado"></button></div>
+    <div class="opt" style="display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)"><div style="flex:1"><b>Dejar el botón de dados a la mano</b><div class="muted" style="font-size:14px">Sigue tirando en la app aunque estés en modo físico.</div></div><button class="swt" data-act="dicefab" aria-pressed="${S.diceFab}" aria-label="Dejar el botón de dados"></button></div>`:""}
+  </div>
+  <div class="card">
     <h2>Ajustes</h2>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" data-act="editmax">Cambiar HP máximos</button>
@@ -1212,7 +1365,115 @@ function renderChar(){
 }
 
 /* ---------------- render all / routing ---------------- */
-function renderHeader(){ $("#insp").setAttribute("aria-pressed", S.insp); }
+const XP_T = [0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
+const xpNext = () => XP_T[CH.level] ?? null;
+function renderHeader(){
+  $("#insp").setAttribute("aria-pressed", S.insp);
+  $("#hmods").innerHTML = ABIL.map(a=>`<button role="listitem" class="${a.k===CH.castAbility?"cast":""}" data-act="check" data-k="${a.k}" aria-label="Prueba de ${a.n}, ${sign(a.m)}"><b>${a.ab}</b>${sign(a.m)}</button>`).join("");
+  const nx = xpNext(), xb = $("#xpbar");
+  if(S.xpMode==="hito"){ xb.className="xpbar"; xb.innerHTML = `Nivel ${CH.level} · por hitos`; }
+  else if(nx===null){ xb.className="xpbar"; xb.innerHTML = `Nivel ${CH.level} · ${S.xp} XP`; }
+  else {
+    const prev = XP_T[CH.level-1]||0, pct = Math.max(0,Math.min(100,(S.xp-prev)/(nx-prev)*100));
+    xb.className = "xpbar" + (S.xp>=nx ? " up" : "");
+    xb.innerHTML = S.xp>=nx ? `¡Listo para nivel ${CH.level+1}! <i><span style="width:100%"></span></i> Subir` : `<i><span style="width:${pct}%"></span></i> ${S.xp} / ${nx} XP`;
+  }
+  $("#fab").hidden = S.dice==="phys" && !S.diceFab;
+}
+/* ---------------- habilidades: cajón ---------------- */
+const AB_EN_OF = Object.fromEntries(ABIL.map(a=>[a.short, a.ab]));
+function skdOpen(){ return $("#skd").classList.contains("on"); }
+function openSkd(){ renderSkd(); $("#skd").classList.add("on"); $("#skscrim").classList.add("on"); $("#skd").setAttribute("aria-hidden","false"); $("#fabsk").setAttribute("aria-expanded","true"); }
+function closeSkd(){ $("#skd").classList.remove("on"); $("#skscrim").classList.remove("on"); $("#skd").setAttribute("aria-hidden","true"); $("#fabsk").setAttribute("aria-expanded","false"); }
+function renderSkd(){
+  const r = UI.skRes;
+  let res = `<span>Toca una para ${S.dice==="phys"?"ver qué tirar":"tirar"}. Percepción pasiva ${CH.passive}.</span>`;
+  if(r && r.phys) res = `<span style="flex:1">${esc(r.n)}: tira <b>${d20Formula(r.v, S.mode)}</b></span>${physInput(r.n)}`;
+  else if(r) res = `<b>${r.total}</b><span style="flex:1">${esc(r.n)} · ${r.brk}${r.note?` · ${esc(r.note)}`:""}</span>`;
+  $("#skd").innerHTML = `<div class="grab"></div>
+    <div class="skd-h"><h2>Habilidades</h2><button data-act="skdclose" aria-label="Cerrar">×</button></div>
+    <div class="skd-hint">Morado = competente · también quedan en el historial</div>
+    <div class="skd-list">${SKILLS.map(([n,a,v,p,en],i)=>`<button class="skr ${p?"p":""} ${UI.skSel===i?"on":""}" data-act="skroll" data-i="${i}" aria-pressed="${UI.skSel===i}"><span class="dt"></span><span class="nm">${esc(n)}<span class="en">${esc(en)}</span></span><span class="ab">${AB_EN_OF[a]||a}</span><span class="vl">${sign(v)}</span></button>`).join("")}</div>
+    <div class="skres">${res}</div>`;
+}
+/* ---------------- experiencia ---------------- */
+function openXp(){
+  const g = UI.xpGain||0, party = UI.xpParty||1, share = Math.floor(g/party), nx = xpNext();
+  const prev = XP_T[CH.level-1]||0, total = S.xp+share;
+  const nowPct = nx ? Math.max(0,Math.min(100,(S.xp-prev)/(nx-prev)*100)) : 100;
+  const addPct = nx ? Math.max(0,Math.min(100,(total-prev)/(nx-prev)*100)-nowPct) : 0;
+  const mode = `<div class="dseg" role="group" aria-label="Cómo sube de nivel tu mesa" style="margin-bottom:12px"><button data-act="xpmode" data-m="xp" aria-pressed="${S.xpMode!=="hito"}">Por XP</button><button data-act="xpmode" data-m="hito" aria-pressed="${S.xpMode==="hito"}">Por hitos</button></div>`;
+  if(S.xpMode==="hito"){
+    openSheet(`<h3>Experiencia</h3>${mode}<p class="muted" style="margin-top:0">Tu mesa sube de nivel cuando la historia llega a un punto clave, sin contar XP. Cuando el DM lo diga, sube aquí.</p>
+      <div class="sheet-actions"><button class="btn pri" data-act="levelup">Subir a nivel ${CH.level+1}</button></div>`);
+    return;
+  }
+  openSheet(`<h3>Ganar experiencia</h3>${mode}
+    <div class="row spread"><span class="muted">Nivel ${CH.level}${nx?` → ${CH.level+1}`:""}</span><b style="font:800 20px Alegreya,serif">${total}${nx?` <span class="muted" style="font:500 15px 'Alegreya Sans'">/ ${nx} XP</span>`:" XP"}</b></div>
+    <div class="xpprog"><span style="width:${nowPct}%"></span><em style="left:${nowPct}%;width:${addPct}%"></em></div>
+    <div class="xpq">${[25,50,100,200].map(n=>`<button data-act="xpadd" data-n="${n}">+${n}</button>`).join("")}</div>
+    <div class="xprow"><input id="xpv" inputmode="numeric" placeholder="Otra cantidad" aria-label="Otra cantidad de XP"><button class="btn ghost sm" data-act="xpother">Sumar</button></div>
+    <div class="xprow"><div style="flex:1"><b>Dividir entre el grupo</b><div class="muted" style="font-size:14px">El DM da ${g} XP; a ti te tocan ${share}</div></div>
+      <button class="stp" data-act="xpparty" data-d="-1" aria-label="Menos jugadores">−</button><b style="font:800 22px Alegreya,serif;width:26px;text-align:center">${party}</b><button class="stp" data-act="xpparty" data-d="1" aria-label="Más jugadores">+</button></div>
+    <div class="xprow"><input id="xpr" placeholder="Motivo (opcional)" aria-label="Motivo" value="${esc(UI.xpReason||"")}"></div>
+    ${nx && total>=nx && share ? `<p style="color:var(--gold);font-weight:800;margin:10px 0 0">¡Alcanzas el nivel ${CH.level+1}! Al guardar se abre la subida de nivel.</p>`:""}
+    <div class="sheet-actions"><button class="btn ghost" data-act="xpreset">Borrar</button><button class="btn pri" data-act="xpsave" ${share?"":"disabled"}>Guardar ${share?`+${share} XP`:"XP"}</button></div>
+    ${nx && S.xp>=nx ? `<div class="sheet-actions"><button class="btn ghost" data-act="levelup">Subir a nivel ${CH.level+1}</button></div>`:""}`);
+}
+/* ---------------- subir de nivel ---------------- */
+const FEAT_ES = {"wizard_scholar":"Erudito","wizard_wizard-subclass":"Subclase de mago","wizard_ability-score-improvement":"Mejora de característica"};
+const SCHOLAR = ["arcana","history","investigation","medicine","nature","religion"];
+function levelPlan(){
+  const L = CH.level+1, cls = SH.idx.classes[DEF.class];
+  const hd = CH.hitDie, avg = hd/2+1;
+  const die = UI.lu?.hp==="roll" ? (UI.lu.die||avg) : avg;
+  const next = buildSheet(applyProgress(BASE_DEF, [...(S.progress||[]), {level:L, die}]), SRD, ES, SHARED);
+  const feats = (cls.features||[]).filter(f=>f.levels?.includes(L));
+  const D2 = next.D, D1 = SH.D;
+  const maxSlot = (D2.casting?.slots||[]).reduce((m,n,i)=>n?i+1:m,0);
+  const bookN = DEF.class==="wizard" ? 2 : 0;
+  const book = bookN ? (cls.spellList||[]).map(id=>SH.idx.spells[id]).filter(s=>s && s.level>0 && s.level<=maxSlot && !D1.spells.book.includes(s.id)).sort((a,b)=>a.name.localeCompare(b.name)) : [];
+  const newCantrips = Math.max(0,(D2.casting?.cantrips||0)-(D1.casting?.cantrips||0));
+  const cantripOpts = newCantrips ? (cls.spellList||[]).map(id=>SH.idx.spells[id]).filter(s=>s && s.level===0 && !D1.spells.cantrips.includes(s.id)) : [];
+  const scholar = feats.some(f=>f.id==="wizard_scholar") ? SCHOLAR.filter(id=>D1.skills[id]?.prof && !D1.skills[id]?.expertise) : [];
+  return {L, hd, avg, die, next, feats, book, bookN, newCantrips, cantripOpts, scholar};
+}
+function openLevelUp(){
+  UI.lu = UI.lu || {hp:"avg", book:[], cantrips:[], scholar:null};
+  const p = levelPlan(), lu = UI.lu, N = p.next.CH;
+  const spName = s => esc(s.es || ES.spells?.[s.id] || s.name);
+  const ready = (!p.bookN || lu.book.length===p.bookN) && (!p.newCantrips || lu.cantrips.length===p.newCantrips) && (!p.scholar.length || lu.scholar);
+  const row = (k, a, b) => `<div class="lurow"><span>${k}</span>${a!==b?`<span class="muted" style="flex:none">${a} →</span>`:""}<b>${b}</b></div>`;
+  const other = p.feats.filter(f=>f.id!=="wizard_scholar");
+  openSheet(`<h3>${esc(CH.name)} sube a nivel ${p.L}</h3>
+    ${row("HP máximo", CH.hpMax, N.hpMax)}
+    <div class="luo"><button data-act="luhp" data-m="avg" aria-pressed="${lu.hp!=="roll"}">Promedio · +${p.avg+CH.conMod}</button><button data-act="luhp" data-m="roll" aria-pressed="${lu.hp==="roll"}">${lu.hp==="roll"?`Tiraste ${lu.die} ${fm(CH.conMod)} = +${lu.die+CH.conMod}`:`Tirar 1d${p.hd}${fm(CH.conMod)}`}</button></div>
+    ${row("Dados de golpe", `${CH.hitDice}d${CH.hitDie}`, `${N.hitDice}d${N.hitDie}`)}
+    ${CH.slots||N.slots ? row("Espacios de nivel 1", CH.slots, N.slots) : ""}
+    ${N.preparedMax ? row("Conjuros preparados", CH.preparedMax, N.preparedMax) : ""}
+    ${row("Bono de competencia", sign(CH.pb), sign(N.pb))}
+    ${p.scholar.length ? `<h3 style="margin-top:16px;font-size:19px">Erudito <small class="muted" style="font:500 14px 'Alegreya Sans'">Scholar</small></h3><p class="muted" style="margin:0">Elige una habilidad en la que ya eres competente: su bono de competencia se duplica.</p>
+      <div class="luo">${p.scholar.map(id=>{ const sk=SKILLS.find(x=>x[5]===id); return `<button data-act="luscholar" data-id="${id}" aria-pressed="${lu.scholar===id}">${esc(sk[0])} ${sign(sk[2])} → ${sign(sk[2]+CH.pb)}</button>`; }).join("")}</div>`:""}
+    ${p.bookN ? `<h3 style="margin-top:16px;font-size:19px">Dos conjuros nuevos para tu libro <small class="muted" style="font:500 14px 'Alegreya Sans'">${lu.book.length} de ${p.bookN}</small></h3>
+      <div class="luo">${p.book.map(s=>`<button data-act="lubook" data-id="${s.id}" aria-pressed="${lu.book.includes(s.id)}" style="flex:0 1 auto;min-width:0">${spName(s)}</button>`).join("")}</div>`:""}
+    ${p.newCantrips ? `<h3 style="margin-top:16px;font-size:19px">Trucos nuevos <small class="muted" style="font:500 14px 'Alegreya Sans'">${lu.cantrips.length} de ${p.newCantrips}</small></h3>
+      <div class="luo">${p.cantripOpts.map(s=>`<button data-act="lucantrip" data-id="${s.id}" aria-pressed="${lu.cantrips.includes(s.id)}" style="flex:0 1 auto;min-width:0">${spName(s)}</button>`).join("")}</div>`:""}
+    ${other.length ? `<h3 style="margin-top:16px;font-size:19px">También ganas</h3>${other.map(f=>`<p class="trait"><b>${esc(FEAT_ES[f.id]||f.name)}.</b> ${esc((f.desc||"").split(/(?<=\.)\s/)[0])}</p>`).join("")}<p class="muted" style="font-size:14px">Las decisiones de estos rasgos anótalas en tus notas por ahora.</p>`:""}
+    <div class="sheet-actions"><button class="btn ghost" data-act="close">Después</button><button class="btn pri" data-act="luok" ${ready?"":"disabled"}>${ready?`Subir a nivel ${p.L}`:"Completa tus elecciones"}</button></div>`);
+}
+async function confirmLevelUp(){
+  const p = levelPlan(), lu = UI.lu;
+  const rec = {level:p.L, die:p.die, at:Date.now()};
+  if(lu.book.length) rec.book=[...lu.book];
+  if(lu.cantrips.length) rec.cantrips=[...lu.cantrips];
+  if(lu.scholar) rec.expertise=[lu.scholar];
+  const newMax = p.next.CH.hpMax, gain = newMax - S.hpMax;
+  S.progress = [...(S.progress||[]), rec];
+  S.hpMax = newMax; S.hp = Math.min(newMax, S.hp + Math.max(0,gain));
+  H("nivel", `Subiste a nivel ${p.L}`, `HP máximo ${newMax}${rec.book?` · libro: ${rec.book.map(id=>SH.idx.spells[id]?.name).join(", ")}`:""}${rec.expertise?` · pericia en ${SKILLS.find(x=>x[5]===rec.expertise[0])?.[0]}`:""}`);
+  save(); await flush();
+  location.reload();
+}
 function renderAll(){
   UI.amount = document.getElementById("amt")?.value || UI.amount;
   renderHeader(); renderCombat(); renderSkills(); renderSpells();
@@ -1576,6 +1837,42 @@ document.addEventListener("click", e=>{
       break;}
     case "init": rollD20("Iniciativa", CH.init); break;
     case "slot":{ const i=+el.dataset.i; const left=slotsLeft(); S.slotsUsed = i<left ? CH.slots-i : CH.slots-(i+1); S.slotsUsed=Math.max(0,Math.min(CH.slots,S.slotsUsed)); H("conjuro", `Espacios de conjuro ajustados`, `Quedan ${slotsLeft()} de ${CH.slots}`); save(); renderAll(); break;}
+    case "skd": skdOpen() ? closeSkd() : openSkd(); break;
+    case "skdclose": closeSkd(); break;
+    case "skroll":{
+      const i=+el.dataset.i, [n,,v]=SKILLS[i]; UI.skSel=i;
+      if(S.dice==="phys") UI.skRes={n, v, phys:true};
+      else { const r=rollD20(n, v, {quiet:true}); UI.skRes={n, v, ...r}; }
+      renderSkd(); break;}
+    case "physlog":{
+      const inp=el.closest(".physin")?.querySelector("input"), v=parseInt(inp?.value,10);
+      if(!Number.isFinite(v)){ toast("Escribe el total que sacaste"); inp?.focus(); break; }
+      addLog(el.dataset.l, v, "Dados físicos"); toast(`Anotado: ${el.dataset.l} ${v}`);
+      if(skdOpen()){ UI.skRes=null; renderSkd(); } else closeSheet();
+      break;}
+    case "dicemode": S.dice=el.dataset.m; H("ajuste", S.dice==="phys"?"Modo de dados físicos":"La app tira los dados"); save(); renderAll(); if(skdOpen()) renderSkd(); break;
+    case "dicelog": S.diceLog=!S.diceLog; save(); renderChar(); break;
+    case "dicefab": S.diceFab=!S.diceFab; save(); renderChar(); renderHeader(); break;
+    case "xp": if(S.xpMode!=="hito" && xpNext()!==null && S.xp>=xpNext()) openLevelUp(); else openXp(); break;
+    case "xpmode": S.xpMode=el.dataset.m; save(); renderHeader(); openXp(); break;
+    case "xpadd": UI.xpReason=$("#xpr")?.value||UI.xpReason; UI.xpGain=(UI.xpGain||0)+(+el.dataset.n); openXp(); break;
+    case "xpother":{ const v=parseInt($("#xpv")?.value,10); UI.xpReason=$("#xpr")?.value||UI.xpReason; if(Number.isFinite(v)&&v>0){ UI.xpGain=(UI.xpGain||0)+v; openXp(); } break;}
+    case "xpparty": UI.xpReason=$("#xpr")?.value||UI.xpReason; UI.xpParty=Math.max(1,Math.min(8,(UI.xpParty||1)+(+el.dataset.d))); openXp(); break;
+    case "xpreset": UI.xpGain=0; UI.xpReason=""; openXp(); break;
+    case "xpsave":{
+      const share=Math.floor((UI.xpGain||0)/(UI.xpParty||1)); if(!share) break;
+      const reason=($("#xpr")?.value||"").trim(), nx=xpNext(), before=S.xp;
+      S.xp+=share; H("xp", `+${share} XP${reason?` · ${reason}`:""}`, `Ahora ${S.xp}${nx?` / ${nx}`:""} XP${(UI.xpParty||1)>1?` · ${UI.xpGain} entre ${UI.xpParty}`:""}`);
+      UI.xpGain=0; UI.xpReason=""; save(); renderHeader();
+      if(nx && before<nx && S.xp>=nx){ UI.lu=null; openLevelUp(); } else { closeSheet(); toast(`+${share} XP`); }
+      break;}
+    case "levelup": UI.lu=null; openLevelUp(); break;
+    case "luhp": UI.lu.hp=el.dataset.m; if(UI.lu.hp==="roll") UI.lu.die=d(CH.hitDie); openLevelUp(); break;
+    case "luscholar": UI.lu.scholar=el.dataset.id; openLevelUp(); break;
+    case "lubook":{ const id=el.dataset.id, b=UI.lu.book; UI.lu.book = b.includes(id) ? b.filter(x=>x!==id) : b.length<2 ? [...b,id] : b; openLevelUp(); break;}
+    case "lucantrip":{ const id=el.dataset.id, b=UI.lu.cantrips, n=levelPlan().newCantrips; UI.lu.cantrips = b.includes(id) ? b.filter(x=>x!==id) : b.length<n ? [...b,id] : b; openLevelUp(); break;}
+    case "luok": confirmLevelUp(); break;
+    case "close": closeSheet(); break;
     case "atk":{
       const k = el.dataset.key;
       const a = ATTACKS.find(x=>x.key===k);
@@ -1587,6 +1884,7 @@ document.addEventListener("click", e=>{
     case "lhide": UI.hideKnown=!UI.hideKnown; renderLearnList(); el.setAttribute("aria-pressed", UI.hideKnown); break;
     case "dmgroll":{
       const crit = el.dataset.crit==="1", k = el.dataset.key;
+      if(k==="unarmed" && S.dice==="phys"){ const u=ATTACKS.find(x=>x.key==="unarmed"); physPrompt("Golpe sin armas (daño)", String(u.flat), "Daño contundente fijo, no se tira."); break; }
       if(k==="unarmed"){ const u=ATTACKS.find(x=>x.key==="unarmed"), br=`1 + Fuerza ${sign(ABIL[0].m)}`; addLog("Golpe sin armas (daño)", u.flat, br+" · contundente"); showResult("Golpe sin armas", u.flat, br, "Daño contundente", "", ""); break; }
       if(DMG[k]) rollDamage(DMG[k].l, DMG[k], crit);
       break;}
