@@ -115,7 +115,64 @@
   "sleep": "Dormir",
   "thunderwave": "Onda atronadora",
   "true-strike": "Golpe certero",
-  "unseen-servant": "Sirviente invisible"
+  "unseen-servant": "Sirviente invisible",
+  "acid-arrow": "Flecha ácida",
+  "aid": "Ayuda",
+  "alter-self": "Alterar el propio aspecto",
+  "animal-messenger": "Mensajero animal",
+  "arcane-lock": "Cerradura arcana",
+  "arcanists-magic-aura": "Aura mágica del arcanista",
+  "augury": "Augurio",
+  "barkskin": "Piel robliza",
+  "blindnessdeafness": "Ceguera/sordera",
+  "blur": "Desenfoque",
+  "calm-emotions": "Calmar emociones",
+  "continual-flame": "Llama continua",
+  "darkness": "Oscuridad",
+  "darkvision": "Visión en la oscuridad",
+  "detect-thoughts": "Detectar pensamientos",
+  "dragons-breath": "Aliento de dragón",
+  "enhance-ability": "Potenciar característica",
+  "enlargereduce": "Agrandar/reducir",
+  "enthrall": "Cautivar",
+  "find-steed": "Encontrar montura",
+  "find-traps": "Encontrar trampas",
+  "flame-blade": "Hoja de fuego",
+  "flaming-sphere": "Esfera llameante",
+  "gentle-repose": "Descanso apacible",
+  "gust-of-wind": "Ráfaga de viento",
+  "heat-metal": "Calentar metal",
+  "hold-person": "Inmovilizar persona",
+  "invisibility": "Invisibilidad",
+  "knock": "Apertura",
+  "lesser-restoration": "Restablecimiento menor",
+  "levitate": "Levitar",
+  "locate-animals-or-plants": "Localizar animales o plantas",
+  "locate-object": "Localizar objeto",
+  "magic-mouth": "Boca mágica",
+  "magic-weapon": "Arma mágica",
+  "mind-spike": "Púa mental",
+  "mirror-image": "Imagen múltiple",
+  "misty-step": "Paso brumoso",
+  "moonbeam": "Rayo de luna",
+  "pass-without-trace": "Pasar sin rastro",
+  "phantasmal-force": "Fuerza fantasmal",
+  "prayer-of-healing": "Plegaria de curación",
+  "protection-from-poison": "Protección contra veneno",
+  "ray-of-enfeeblement": "Rayo debilitador",
+  "rope-trick": "Truco de la cuerda",
+  "scorching-ray": "Rayo abrasador",
+  "see-invisibility": "Ver invisibilidad",
+  "shatter": "Romper",
+  "shining-smite": "Golpe resplandeciente",
+  "silence": "Silencio",
+  "spider-climb": "Trepar cual arácnido",
+  "spike-growth": "Crecimiento de púas",
+  "spiritual-weapon": "Arma espiritual",
+  "suggestion": "Sugestión",
+  "warding-bond": "Vínculo protector",
+  "web": "Telaraña",
+  "zone-of-truth": "Zona de verdad"
  },
  "spellText": {
   "fire-bolt": {
@@ -396,5 +453,443 @@
   "human": "Versátiles: una habilidad y una dote extra.",
   "orc": "Aguante incansable y arranques de energía.",
   "tiefling": "Legado infernal con magia innata."
+ },
+ "featureText": {
+  "Ability Score Improvement": [
+   "Mejora de característica",
+   "Sube una característica en 2 o dos en 1 (máximo 20), o elige una dote."
+  ],
+  "Action Surge": [
+   "Oleada de acción",
+   "Una vez por descanso, ganas una acción extra en tu turno (no para lanzar un conjuro)."
+  ],
+  "Arcane Recovery": [
+   "Recuperación arcana",
+   "Una vez al día, tras un descanso corto, recuperas espacios gastados que sumen hasta la mitad de tu nivel de mago."
+  ],
+  "Bardic Inspiration": [
+   "Inspiración bárdica",
+   "Con una acción adicional das a un aliado un dado que puede sumar a una prueba, ataque o salvación."
+  ],
+  "Channel Divinity": [
+   "Canalizar divinidad",
+   "Usas energía divina para efectos especiales, como Expulsar muertos vivientes; se recupera al descansar."
+  ],
+  "Cunning Action": [
+   "Acción astuta",
+   "Con tu acción adicional puedes Correr, Retirarte o Esconderte."
+  ],
+  "Cunning Strike": [
+   "Golpe astuto",
+   "Cambias dados de Ataque furtivo por efectos: envenenar, derribar o retirarte."
+  ],
+  "Danger Sense": [
+   "Sentido del peligro",
+   "Ventaja en salvaciones de Destreza si no estás cegado, ensordecido ni incapacitado."
+  ],
+  "Deft Explorer": [
+   "Explorador hábil",
+   "Ganas pericia en una habilidad y aprendes dos idiomas."
+  ],
+  "Divine Order": [
+   "Orden divina",
+   "Eliges Protector (armadura pesada y armas marciales) o Taumaturgo (un truco extra y bono en Arcanos o Religión)."
+  ],
+  "Druidic": [
+   "Druídico",
+   "Conoces el idioma secreto de los druidas y siempre tienes preparado Hablar con los animales."
+  ],
+  "Eldritch Invocations": [
+   "Invocaciones sobrenaturales",
+   "Fragmentos de saber prohibido que te dan habilidades mágicas permanentes."
+  ],
+  "Expertise": [
+   "Pericia",
+   "Duplicas tu bono de competencia en dos habilidades en las que ya eres competente."
+  ],
+  "Extra Attack": [
+   "Ataque extra",
+   "Atacas dos veces cuando realizas la acción de Atacar."
+  ],
+  "Faithful Steed": [
+   "Corcel fiel",
+   "Siempre tienes preparado Encontrar corcel y puedes lanzarlo una vez sin gastar espacio."
+  ],
+  "Fast Movement": [
+   "Movimiento rápido",
+   "Tu velocidad aumenta 10 pies si no llevas armadura pesada."
+  ],
+  "Favored Enemy": [
+   "Enemigo predilecto",
+   "Siempre tienes preparado Marca del cazador y lo lanzas algunas veces sin gastar espacio."
+  ],
+  "Fighting Style": [
+   "Estilo de combate",
+   "Eliges una dote de estilo de combate, como Defensa o Tiro con arco."
+  ],
+  "Font of Inspiration": [
+   "Fuente de inspiración",
+   "Recuperas tu Inspiración bárdica también con un descanso corto."
+  ],
+  "Font of Magic": [
+   "Fuente de magia",
+   "Tienes puntos de hechicería para convertir en espacios de conjuro o metamagia."
+  ],
+  "Innate Sorcery": [
+   "Hechicería innata",
+   "Con una acción adicional desatas tu magia: +1 a tu DC de conjuros y ventaja en sus ataques durante 1 minuto."
+  ],
+  "Jack of All Trades": [
+   "Polivalente",
+   "Sumas la mitad de tu bono de competencia a las pruebas de habilidad en las que no eres competente."
+  ],
+  "Lay On Hands": [
+   "Imposición de manos",
+   "Tienes una reserva de curación que gastas tocando a una criatura."
+  ],
+  "Magic Cunning": [
+   "Astucia mágica",
+   "Una vez al día recuperas la mitad de tus espacios de Magia de pacto."
+  ],
+  "Martial Arts": [
+   "Artes marciales",
+   "Usas Destreza para tus golpes sin armas y armas de monje, con un dado de daño propio y un golpe adicional."
+  ],
+  "Memorize Spell": [
+   "Memorizar conjuro",
+   "Tras un descanso corto puedes cambiar un conjuro preparado por otro de tu libro."
+  ],
+  "Metamagic": [
+   "Metamagia",
+   "Modificas tus conjuros con puntos de hechicería: más alcance, sin componentes, duplicados…"
+  ],
+  "Monk's Focus": [
+   "Concentración del monje",
+   "Tienes puntos de concentración para Ráfaga de golpes, Defensa paciente y Paso del viento."
+  ],
+  "Pact Magic": [
+   "Magia de pacto",
+   "Lanzas conjuros con espacios de pacto que se recuperan con un descanso corto."
+  ],
+  "Paladin's Smite": [
+   "Castigo del paladín",
+   "Siempre tienes preparado Castigo divino y lo lanzas una vez sin gastar espacio."
+  ],
+  "Primal Knowledge": [
+   "Conocimiento primigenio",
+   "Ganas una habilidad más y puedes usar Fuerza en algunas pruebas mientras estás en furia."
+  ],
+  "Primal Order": [
+   "Orden primigenia",
+   "Eliges Mago (un truco extra y bono en Arcanos o Naturaleza) o Guardián (armadura media y armas marciales)."
+  ],
+  "Rage": [
+   "Furia",
+   "Con una acción adicional entras en furia: resistencia a daño contundente, cortante y perforante, y más daño con Fuerza."
+  ],
+  "Reckless Attack": [
+   "Ataque temerario",
+   "Atacas con ventaja usando Fuerza, pero los ataques contra ti también tienen ventaja hasta tu siguiente turno."
+  ],
+  "Ritual Adept": [
+   "Adepto ritual",
+   "Lanzas como ritual cualquier conjuro con etiqueta Ritual de tu libro, aunque no esté preparado."
+  ],
+  "Scholar": [
+   "Erudito",
+   "Ganas pericia en una habilidad entre Arcanos, Historia, Investigación, Medicina, Naturaleza o Religión en la que ya seas competente."
+  ],
+  "Sear Undead": [
+   "Abrasar muertos vivientes",
+   "Al expulsar muertos vivientes también les haces daño radiante."
+  ],
+  "Second Wind": [
+   "Tomar aliento",
+   "Con una acción adicional recuperas 1d10 + tu nivel de guerrero en HP."
+  ],
+  "Slow Fall": [
+   "Caída lenta",
+   "Con tu reacción reduces el daño de una caída."
+  ],
+  "Sneak Attack": [
+   "Ataque furtivo",
+   "Una vez por turno haces daño extra si tienes ventaja o un aliado está junto al objetivo."
+  ],
+  "Sorcerous Restoration": [
+   "Restauración hechicera",
+   "Recuperas algunos puntos de hechicería al terminar un descanso corto."
+  ],
+  "Spellcasting": [
+   "Lanzamiento de conjuros",
+   "Lanzas conjuros de tu clase usando tus espacios y tu característica de conjuros."
+  ],
+  "Steady Aim": [
+   "Puntería firme",
+   "Con una acción adicional te das ventaja en tu siguiente ataque si no te mueves ese turno."
+  ],
+  "Stunning Strike": [
+   "Golpe aturdidor",
+   "Gastas concentración al impactar para intentar aturdir al objetivo."
+  ],
+  "Tactical Mind": [
+   "Mente táctica",
+   "Puedes gastar un uso de Tomar aliento para sumar 1d10 a una prueba de característica fallida."
+  ],
+  "Tactical Shift": [
+   "Cambio táctico",
+   "Al usar Tomar aliento puedes moverte la mitad de tu velocidad sin provocar ataques de oportunidad."
+  ],
+  "Thieves' Cant": [
+   "Jerga de ladrones",
+   "Conoces el lenguaje secreto de los pícaros y un idioma más."
+  ],
+  "Unarmoed Movement": [
+   "Movimiento sin armadura",
+   "Tu velocidad aumenta si no llevas armadura ni escudo."
+  ],
+  "Unarmored Defense": [
+   "Defensa sin armadura",
+   "Sin armadura tu AC suma una segunda característica (Constitución o Sabiduría, según la clase)."
+  ],
+  "Uncanny Dodge": [
+   "Esquiva asombrosa",
+   "Con tu reacción reduces a la mitad el daño de un ataque que veas."
+  ],
+  "Uncanny Metabolism": [
+   "Metabolismo asombroso",
+   "Al tirar iniciativa recuperas tus puntos de concentración y algo de HP, una vez al día."
+  ],
+  "Weapon Mastery": [
+   "Maestría con armas",
+   "Usas las propiedades de maestría de algunas armas, como derribar o empujar."
+  ],
+  "Wild Companion": [
+   "Compañero salvaje",
+   "Gastas un espacio o Forma salvaje para invocar un familiar feérico."
+  ],
+  "Wild Resurgence": [
+   "Resurgimiento salvaje",
+   "Conviertes espacios de conjuro en usos de Forma salvaje y al revés."
+  ],
+  "Wild Shape": [
+   "Forma salvaje",
+   "Te transformas en una bestia que conozcas, un número de veces por descanso."
+  ],
+  "Barbarian Subclass": [
+   "Subclase de bárbaro",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Bard Subclass": [
+   "Subclase de bardo",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Cleric Subclass": [
+   "Subclase de clérigo",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Druid Subclass": [
+   "Subclase de druida",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Fighter Subclass": [
+   "Subclase de guerrero",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Monk Subclass": [
+   "Subclase de monje",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Paladin Subclass": [
+   "Subclase de paladín",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Ranger Subclass": [
+   "Subclase de explorador",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Rogue Subclass": [
+   "Subclase de pícaro",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Sorcerer Subclass": [
+   "Subclase de hechicero",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Warlock Subclass": [
+   "Subclase de brujo",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Wizard Subclass": [
+   "Subclase de mago",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Cleric Subclasses": [
+   "Subclase de clérigo",
+   "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ]
+ },
+ "traitText": {
+  "Adrenaline Rush": [
+   "Arranque de adrenalina",
+   "Con una acción adicional haces la acción de Correr y ganas HP temporales."
+  ],
+  "Brave": [
+   "Valiente",
+   "Ventaja en salvaciones para evitar o terminar la condición Asustado."
+  ],
+  "Breath Weapon": [
+   "Arma de aliento",
+   "Exhalas energía dracónica en un cono o una línea; los afectados hacen una salvación de Destreza."
+  ],
+  "Damage Resistance": [
+   "Resistencia al daño",
+   "Resistencia al tipo de daño de tu ascendencia."
+  ],
+  "Darkvision": [
+   "Visión en la oscuridad",
+   "Ves en la oscuridad hasta cierta distancia como si fuera penumbra."
+  ],
+  "Draconic Ancestry": [
+   "Ascendencia dracónica",
+   "Tu linaje de dragón define el tipo de daño de tu aliento y tu resistencia."
+  ],
+  "Draconic Flight": [
+   "Vuelo dracónico",
+   "Desde nivel 5 puedes desplegar alas espectrales y volar un rato."
+  ],
+  "Dwarven Resilience": [
+   "Resistencia enana",
+   "Resistencia al daño de veneno y ventaja en salvaciones contra estar envenenado."
+  ],
+  "Dwarven Toughness": [
+   "Dureza enana",
+   "Tu HP máximo aumenta en 1 por cada nivel."
+  ],
+  "Elven Lineage": [
+   "Linaje élfico",
+   "Tu linaje (drow, alto elfo o elfo de los bosques) te da un truco y conjuros a niveles 3 y 5."
+  ],
+  "Fey Ancestry": [
+   "Ascendencia feérica",
+   "Ventaja en salvaciones para evitar o terminar la condición Hechizado."
+  ],
+  "Fiendish Legacy": [
+   "Legado infernal",
+   "Tu legado te da resistencia a un tipo de daño, un truco y conjuros a niveles 3 y 5."
+  ],
+  "Giant Ancestry": [
+   "Ascendencia de gigante",
+   "Un don de los gigantes que usas algunas veces al día."
+  ],
+  "Gnomish Cunning": [
+   "Astucia gnoma",
+   "Ventaja en salvaciones de Inteligencia, Sabiduría y Carisma."
+  ],
+  "Gnomish Lineage": [
+   "Linaje gnomo",
+   "Tu linaje te da trucos y magia menor de ilusión o de inventor."
+  ],
+  "Halfling Nimbleness": [
+   "Agilidad mediana",
+   "Puedes moverte a través del espacio de criaturas más grandes que tú."
+  ],
+  "Keen Senses": [
+   "Sentidos agudos",
+   "Competencia en Perspicacia, Percepción o Supervivencia."
+  ],
+  "Large Form": [
+   "Forma grande",
+   "Desde nivel 5 puedes volverte Grande por un tiempo."
+  ],
+  "Luck": [
+   "Suerte",
+   "Cuando sacas un 1 en un d20 de una prueba, ataque o salvación, puedes volver a tirarlo."
+  ],
+  "Naturally Stealthy": [
+   "Sigiloso por naturaleza",
+   "Puedes esconderte detrás de criaturas más grandes que tú."
+  ],
+  "Otherworldly Presence": [
+   "Presencia de otro mundo",
+   "Conoces el truco Taumaturgia."
+  ],
+  "Powerful Build": [
+   "Complexión poderosa",
+   "Cuentas como una talla más para cargar y para salir de agarres."
+  ],
+  "Relentless Endurance": [
+   "Aguante incansable",
+   "Una vez por descanso largo, si caes a 0 HP quedas en 1."
+  ],
+  "Resourceful": [
+   "Ingenioso",
+   "Ganas inspiración heroica al terminar un descanso largo."
+  ],
+  "Size": [
+   "Tamaño",
+   "Tu tamaño en el juego."
+  ],
+  "Skillful": [
+   "Hábil",
+   "Competencia en una habilidad de tu elección."
+  ],
+  "Speed": [
+   "Velocidad",
+   "Cuántos pies te mueves en tu turno."
+  ],
+  "Stonecunning": [
+   "Afinidad con la piedra",
+   "Con una acción adicional ganas sentido de temblores sobre la piedra por un rato."
+  ],
+  "Trance": [
+   "Trance",
+   "No necesitas dormir: completas un descanso largo en 4 horas de trance."
+  ],
+  "Versatile": [
+   "Versátil",
+   "Ganas una dote de origen de tu elección."
+  ]
+ },
+ "featText": {
+  "Alert": [
+   "Alerta",
+   "Sumas tu bono de competencia a la iniciativa y puedes cambiar tu turno con un aliado."
+  ],
+  "Magic Initiate": [
+   "Iniciado en la magia",
+   "Aprendes dos trucos y un conjuro de nivel 1 de una lista; el conjuro lo lanzas una vez al día gratis."
+  ],
+  "Savage Attacker": [
+   "Atacante salvaje",
+   "Una vez por turno tiras dos veces el daño de un arma y te quedas con el mejor."
+  ],
+  "Skilled": [
+   "Habilidoso",
+   "Ganas competencia en tres habilidades o herramientas."
+  ],
+  "Ability Score Improvement": [
+   "Mejora de característica",
+   "Sube una característica en 2 o dos en 1, hasta un máximo de 20."
+  ],
+  "Grappler": [
+   "Luchador",
+   "Mejoras al agarrar: más daño y ventaja contra lo que tienes agarrado."
+  ],
+  "Archery": [
+   "Tiro con arco",
+   "+2 a las tiradas de ataque con armas a distancia."
+  ],
+  "Defense": [
+   "Defensa",
+   "+1 a tu AC mientras llevas armadura."
+  ],
+  "Great Weapon Fighting": [
+   "Combate con armas grandes",
+   "Con armas a dos manos, los 1 y 2 en los dados de daño cuentan como 3."
+  ],
+  "Two-Weapon Fighting": [
+   "Combate con dos armas",
+   "Sumas tu modificador al daño del ataque con la segunda arma."
+  ]
  }
 }

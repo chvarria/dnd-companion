@@ -47,6 +47,8 @@ const CSS = `
 .gab .m{font-weight:800;text-align:center;color:var(--accent)}
 .gab .b{text-align:center;color:var(--moss);font-weight:700}
 .gab select,.gin{font:16px "Alegreya Sans",sans-serif;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;width:100%}
+.gport{width:76px;height:76px;border-radius:20px;display:grid;place-items:center;color:#fff;font:800 34px "Alegreya",serif;overflow:hidden;flex:none;background:var(--surface-2)}
+.gport img{width:100%;height:100%;object-fit:cover}
 .gab-h{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) 48px 52px 48px;gap:8px;font-size:12px;color:var(--muted);font-weight:700}
 .gab-h span:nth-child(n+3){text-align:center}
 .gsp{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px 4px;border-top:1px solid var(--line)}
@@ -77,6 +79,7 @@ export function startWizard({ srd, es, shared, onSave }) {
   const skillEs = id => T("skills", id, id);
   const abEs = a => T("abilities", a, a);
   const spellEs = s => s.es || T("spells", s.id, s.name);
+  const EMB = [["#8a2a20","#c25a12"],["#2d2479","#4237a3"],["#1f5a3f","#2f8a5f"],["#24518f","#4f8ad6"],["#5f6d64","#1c2620"]];
   let d = G.newDraft(), step = 0, q = "", seen = new Set(["class"]);
   try { const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); if (saved && saved.d) { d = { ...d, ...saved.d }; step = saved.step || 0; seen = new Set(saved.seen || ["class"]); } } catch (e) {}
   const persist = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ d, step, seen: [...seen] })); } catch (e) {} };
@@ -217,6 +220,12 @@ export function startWizard({ srd, es, shared, onSave }) {
     },
 
     details: () => `<div class="card">
+      <div class="glbl">Retrato <small>opcional</small></div>
+      <div class="row" style="gap:14px;align-items:center;flex-wrap:wrap">
+        <div class="gport" style="${d.portrait ? "" : `background:linear-gradient(145deg,${EMB[d.emblem ?? 0][0]},${EMB[d.emblem ?? 0][1]})`}">${d.portrait ? `<img src="${esc(d.portrait)}" alt="">` : esc((d.name || "?")[0])}</div>
+        <div><label class="btn ghost sm" style="cursor:pointer">Subir imagen o foto<input type="file" accept="image/*" id="gport" hidden></label>
+        <div class="row" style="gap:8px;margin-top:8px">${EMB.map(([x, y], i) => `<button data-g="emb" data-v="${i}" aria-label="Emblema ${i + 1}" aria-pressed="${!d.portrait && (d.emblem ?? 0) === i}" style="width:36px;height:36px;border-radius:10px;border:0;background:linear-gradient(145deg,${x},${y});${!d.portrait && (d.emblem ?? 0) === i ? "box-shadow:0 0 0 3px var(--ink)" : ""}"></button>`).join("")}</div></div>
+      </div>
       <div class="glbl">Nombre</div><div class="row" style="gap:8px"><input class="gin" id="gname" value="${esc(d.name)}" placeholder="¿Cómo se llama?" autocomplete="off"><button class="btn ghost sm" data-g="rname">Al azar</button></div>
       <div class="glbl">Alineamiento</div><div class="gchips">${(es.alignments || []).map(a => chip("align", a, d.alignment === a, esc(a))).join("")}</div>
       <div class="glbl">Idiomas <small>Común y dos más</small></div><input class="gin" id="glang" value="${esc(d.languages)}" placeholder="Común, Élfico, Enano">
@@ -306,12 +315,20 @@ export function startWizard({ srd, es, shared, onSave }) {
       case "spell": d.spells = d.spells.includes(v) ? d.spells.filter(s => s !== v) : [...d.spells, v]; break;
       case "align": d.alignment = d.alignment === v ? "" : v; break;
       case "rname": d.name = G.randomDraft(idx).name; break;
+      case "emb": d.emblem = +v; d.portrait = null; break;
       default: return;
     }
     render();
   });
   document.addEventListener("change", e => {
     const el = e.target;
+    if (el.id === "gport" && el.files?.[0]) {
+      createImageBitmap(el.files[0]).then(img => {
+        const c = document.createElement("canvas"), sz = 256, m = Math.min(img.width, img.height); c.width = c.height = sz;
+        c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, sz, sz);
+        d.portrait = c.toDataURL("image/jpeg", 0.8); render();
+      }).catch(() => {});
+    }
     if (el.dataset.g === "std") { setScore(el.dataset.a, el.value ? +el.value : null); d.suggested = false; render(); }
     if (el.dataset.g === "man") { const n = parseInt(el.value, 10); d.scores[el.dataset.a] = Number.isFinite(n) ? n : null; render(); }
   });

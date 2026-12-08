@@ -179,7 +179,7 @@ export function buildCharacter(d, idx, es = {}, id) {
   const tools = [bg.tool, ...(cls.tools ? [cls.tools] : [])].filter(t => t && !/^choose/i.test(t));
   const char = {
     id: id || "u-" + (d.name || "pj").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.random().toString(36).slice(2, 6),
-    schema: 1, name: d.name.trim(), portrait: null, level: 1, class: d.class,
+    schema: 1, name: d.name.trim(), portrait: d.portrait || null, emblem: d.portrait ? null : (d.emblem ?? 0), level: 1, class: d.class,
     species: { id: d.species, ...(d.lineage ? { lineage: d.lineage } : {}), choices: { ...(d.keenSenses ? { "keen-senses": d.keenSenses } : {}), ...(d.skillful ? { skillful: d.skillful } : {}) } },
     background: { id: d.background }, alignment: d.alignment || "",
     abilities: { base: { ...d.scores }, bonus: backgroundBonus(d), method: d.method },
