@@ -141,10 +141,15 @@ export function buildSheet(def, srd, es, shared = {}) {
   });
 
   // ---- rasgos
-  const FEATURES = T.features || [
-    ...D.features.map(f => [f.name, firstSentence(f.desc)]),
-    ...((idx.species[def.species?.id]?.traits) || []).filter(t => !/size|speed/i.test(t.name)).map(t => [t.name, firstSentence(t.desc)]),
-    ...(def.feats || []).map(id => idx.feats[id]).filter(Boolean).map(f => [esName("feats", f.id, f.es || f.name), firstSentence(f.benefits?.[0] || f.desc)])
+  const trF = f => { const t = es?.featureText?.[f.name]; return t ? [t[0], t[1]] : [f.name, firstSentence(f.desc)]; };
+  const trT = t => { const x = es?.traitText?.[t.name]; return x ? [x[0], x[1]] : [t.name, firstSentence(t.desc)]; };
+  const trFeat = f => { const x = es?.featText?.[f.name]; return x ? [x[0], x[1]] : [esName("feats", f.id, f.es || f.name), firstSentence(f.benefits?.[0] || f.desc)]; };
+  // Rasgos de clase que llegan al subir de nivel (los de nivel 1 ya están en los textos propios del personaje)
+  const later = D.features.filter(f => (f.levels?.[0] ?? 1) >= 2).map(trF);
+  const FEATURES = T.features ? [...T.features, ...later] : [
+    ...D.features.map(trF),
+    ...((idx.species[def.species?.id]?.traits) || []).filter(t => !/^(size|speed)$/i.test(t.name)).map(trT),
+    ...(def.feats || []).map(id => idx.feats[id]).filter(Boolean).map(trFeat)
   ];
 
   // ---- conjuros que puede aprender (lista de clase hasta el nivel de espacio disponible)
@@ -160,13 +165,13 @@ export function buildSheet(def, srd, es, shared = {}) {
   const subtitle = (T.subtitle && T.subtitle.replace(/nivel \d+/, `nivel ${D.level}`)) || `${esName("classes", def.class, cls.name)} nivel ${D.level}, ${def.species?.lineage ? esName("lineages", def.species.lineage, def.species.lineage) : (esName("species", sp?.id, sp?.name) || "")}`.toLowerCase().replace(/^./, c => c.toUpperCase());
 
   const CH = {
-    id: def.id, name: def.name, portrait: def.portrait || null, subtitle, level: D.level, pb: D.pb,
+    id: def.id, name: def.name, portrait: def.portrait || null, emblem: def.emblem ?? null, subtitle, level: D.level, pb: D.pb,
     hpMax: D.hpMax, hitDie: D.hitDie, hitDice: D.level, ac: D.ac, acMageArmor: 13 + D.mods.dex, acSource: D.acSource,
     acSourceEs: es?.armor?.[def.equipment?.armor] || (def.equipment?.armor ? D.acSource : "Sin armadura"), shield: !!def.equipment?.shield,
     hasMageArmor: SPELLS.some(s => s.id === "mage-armor"), caster: !!D.casting && SPELLS.length > 0, custom: String(def.id).startsWith("u-"), init: D.initiative,
     speed: D.speed, passive: D.passive.perception, dc: D.casting?.dc ?? null, atk: D.casting?.attack ?? null,
     castAbility: castAb, castAbilityEs: castAb ? esName("abilities", castAb, AB_EN[castAb]) : null,
-    slots: D.casting?.slots?.[0] || 0, cantripsMax: D.casting?.cantrips || 0, preparedMax: D.casting?.prepared || 0,
+    slots: D.casting?.slots?.[0] || 0, slots2: D.casting?.slots?.[1] || 0, cantripsMax: D.casting?.cantrips || 0, preparedMax: D.casting?.prepared || 0,
     arcaneRecovery: def.class === "wizard", conMod: D.mods.con, dexMod: D.mods.dex,
     className: esName("classes", def.class, cls.name), classEn: cls.name,
     personality: def.personality || {}, story: T.story || [], proficiencies: def.proficiencies || {},

@@ -1,7 +1,7 @@
 // App única: cachea la app, el motor, los datos del SRD y los personajes.
-const CACHE="companion-v5";
+const CACHE="companion-v6";
 const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png",
-  "app/rules.js","app/sheet.js","app/generator.js","app/wizard.js","data/i18n/es.json","data/custom/shared.json",
+  "app/rules.js","app/sheet.js","app/generator.js","app/wizard.js","app/drive.js","app/config.js","data/i18n/es.json","data/custom/shared.json",
   ...["classes","spells","species","backgrounds","feats","weapons","armor","items"].map(k=>`data/srd-5.2/${k}.json`),
   "characters/index.json","characters/herneval.json","herneval/portrait.svg"];
 self.addEventListener("install",e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"}))))); self.skipWaiting(); });
