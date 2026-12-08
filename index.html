@@ -633,6 +633,7 @@ header{flex-wrap:wrap}
 .combar.off{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .combar.off .btn.ghost{color:var(--ink);border-color:var(--line)}
 .combar.off .btn.pri{background:var(--accent);color:var(--on,#fff)}
+.cspl{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .chip .tmr{font:700 12px "Alegreya Sans",sans-serif;opacity:.75;margin-left:6px}
 .condnote{margin:-4px 0 8px;padding:8px 12px;border-radius:12px;background:var(--blood-soft);color:var(--blood);font-weight:700;font-size:14.5px}
 .condfx{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--blood-soft);font-size:15px;line-height:1.4}
@@ -1309,6 +1310,9 @@ function renderCombat(){
     <h2>Ataques <small>toca uno para ver los detalles</small></h2>
     ${atkCm.dis.length||atkCm.adv.length||S.exh?`<p class="condnote">${[atkCm.dis.length?`Desventaja por ${atkCm.dis.join(", ")}`:"", atkCm.adv.length?`Ventaja por ${atkCm.adv.join(", ")}`:"", S.exh?`Agotamiento ${S.exh}: −${2*S.exh} a los d20`:""].filter(Boolean).join(" · ")}</p>`:""}
     <div class="sps">${ATTACKS.map(attackCard).join("")}</div>
+    ${S.combat && SPELLS.length ? (()=>{ const ct=SPELLS.filter(x=>x.lvl===0), pr=SPELLS.filter(x=>x.lvl>0 && S.prepared.includes(x.id)).sort((a,b)=>a.lvl-b.lvl);
+      return `<div class="cspl"><div class="card-h"><h2>Trucos</h2><span class="pp">a voluntad</span></div><div class="sps">${ct.map(spellCard).join("")}</div>
+      ${pr.length?`<div class="card-h" style="margin-top:14px"><h2>Conjuros preparados</h2><span class="pp">${slotsLeft()} de ${CH.slots} espacios${CH.slots2?` · nivel 2: ${slots2Left()}`:""}</span></div><div class="sps">${pr.map(spellCard).join("")}</div>`:""}</div>`; })() : ""}
   </div>
 
   <div class="card">
@@ -1447,7 +1451,7 @@ function renderSpells(){
     ${CH.arcaneRecovery?`<div class="row spread" style="margin-top:6px"><span class="muted">Recuperación arcana</span><span style="font-weight:700;color:${S.arcaneUsed?"var(--muted)":"var(--moss)"}">${S.arcaneUsed?"Usada hoy":"Disponible"}</span></div>`:""}</div>
   </div>
   <div class="card"><div class="card-h"><h2>Trucos</h2><span class="pp">a voluntad</span></div><div class="sps">${cantrips.map(spellCard).join("")}</div></div>
-  <div class="card"><div class="card-h"><h2>Nivel 1</h2><span class="pp"><strong>${prep.length}</strong> de ${CH.preparedMax} preparados</span></div>
+  <div class="card"><div class="card-h"><h2>Preparados</h2><span class="pp"><strong>${prep.length}</strong> de ${CH.preparedMax} preparados</span></div>
     ${prep.length?`<div class="sps">${prep.map(spellCard).join("")}</div>`:`<p class="empty" style="margin:4px 0 8px">No tienes conjuros preparados. Prepara hasta ${CH.preparedMax} de tu libro.</p>`}</div>
   ${book.length?`<div class="card"><div class="card-h"><h2>En tu libro</h2><span class="pp">no preparados</span></div><p class="sec-note">Prepáralos al terminar un descanso largo. Los rituales se pueden lanzar sin prepararlos.</p><div class="sps">${book.map(spellCard).join("")}</div></div>`:""}`;
 }
@@ -2361,7 +2365,7 @@ document.addEventListener("click", e=>{
     case "check":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Prueba de ${a.n}`, a.m, {kind:"check"}); break;}
     case "save":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Salvación de ${a.n}`, a.sv, {kind:"save", ab:a.k}); break;}
     case "skill":{ const [n,,v]=SKILLS[+el.dataset.i]; rollD20(n, v, {kind:"check"}); break;}
-    case "toggle":{ const id=el.dataset.id; UI.open[id]=!UI.open[id]; renderSpells(); break;}
+    case "toggle":{ const id=el.dataset.id; UI.open[id]=!UI.open[id]; renderSpells(); if(S.combat) renderCombat(); break;}
     case "prep":{
       const id=el.dataset.id;
       if(S.prepared.includes(id)) S.prepared=S.prepared.filter(x=>x!==id);
