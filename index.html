@@ -573,7 +573,8 @@ header{flex-wrap:wrap}
   main{max-width:1060px;padding-bottom:110px}
   #v-combate.on{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);column-gap:16px;align-items:start}
   #v-combate>*{grid-column:1}
-  #v-combate>.atkcard{grid-column:2;grid-row:1 / span 12}
+  #v-combate>.combar{grid-column:1 / -1}
+  #v-combate>.atkcard{grid-column:2;grid-row:2 / span 12}
   .fab{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
   .fabsk{bottom:calc(20px + env(safe-area-inset-bottom,0px));right:84px}
   .toast{bottom:24px;left:120px}
@@ -621,6 +622,43 @@ header{flex-wrap:wrap}
 }
 .lonly{display:none}
 
+
+/* ---- combate reorganizado ---- */
+.combar .econ{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.combar .eb{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 11px;border-radius:12px;border:1.5px solid #5f6d64;background:transparent;color:#f8faf5;font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.combar .eb i{width:13px;height:13px;border-radius:50%;background:#7fd39e;flex:none}
+.combar .eb.bon i{background:#e8b64c;transform:rotate(45deg);border-radius:3px}
+.combar .eb.rea i{background:#b9b3ec;border-radius:3px}
+.combar .eb.mv{border-style:dashed}
+.combar .eb.used{opacity:.45;text-decoration:line-through}
+.combar .eb:disabled{cursor:default}
+.combar .cb-lock{font:700 14px "Alegreya Sans",sans-serif;color:#f0b8ae}
+.combar.off .cb-ex{display:block;font:800 19px "Alegreya",serif}
+.combar.off .cb-sub{font-size:14px}
+.combar .btn.pri{background:var(--accent);color:var(--on,#fff);border-color:var(--accent)}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.estado .card-h{margin-bottom:4px}
+.est{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.estado .card-h + .est{border-top:0}
+.est-t{flex:1;min-width:0;font-size:16px;line-height:1.3;background:none;border:0;padding:0;color:inherit;font-family:inherit}
+.est-t b{font:800 16.5px "Alegreya",serif}
+.est-t span{color:var(--muted);font-size:14.5px}
+.est.cond .est-t b{color:var(--blood)}
+.est.exh .est-t b{color:#8a5a00}
+.est-x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font:700 18px "Alegreya Sans",sans-serif;flex:none}
+.exb{display:flex;gap:3px}.exb i{width:9px;height:18px;border-radius:3px;background:var(--line)}.exb i.on{background:var(--gold)}
+.aq .card-h{flex-wrap:wrap;gap:8px}
+.aq-sls{display:flex;gap:12px;align-items:center}
+.aq-sl{display:flex;gap:6px;align-items:center;font-size:14px}
+.aq-sec{margin-top:10px}
+.aq-sec.off .sps,.aq-sec.off .aq-op,.aq-sec.off .chips{opacity:.5}
+.aq-h{display:flex;align-items:center;gap:8px;margin:4px 0 6px;font:800 12px "Alegreya Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.aq-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.aq-h i{width:10px;height:10px;border-radius:50%;background:var(--moss);flex:none}
+.aq-sec.bon .aq-h i{background:var(--gold);transform:rotate(45deg);border-radius:2px}
+.aq-sec.rea .aq-h i{background:var(--accent);border-radius:2px}
+.aq-h.also i{background:var(--line)}
+.aq-op{margin:8px 0 0;font-size:14.5px;color:var(--muted)}
 /* ---- modo combate ---- */
 .combar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-radius:18px;background:var(--ink);color:var(--bg)}
 .combar .k{font:800 12px "Alegreya Sans",sans-serif;letter-spacing:.12em;color:#c9c3f5}
@@ -1253,9 +1291,14 @@ function renderCombat(){
   if(S.effects.shield) fx.push(["shield","Escudo +5"]);
   if(S.conc) fx.push(["conc","Concentración: "+S.conc]);
   const atkCm = condMode("atk");
+  const used = S.combat?.used || {}, locked = isLocked();
+  const eb = (k, cls, label) => { const u = !!used[k] || locked; return `<button class="eb ${cls} ${u?"used":""}" data-act="econ" data-k="${k}" aria-pressed="${u}" ${locked?"disabled":""}><i></i>${label}</button>`; };
   const cbarHtml = S.combat
-    ? `<div class="combar"><span class="k">EN COMBATE</span><b>Ronda ${S.combat.round}</b><span class="turn">Tu turno</span><span class="cb-sp">Acción · Acción adicional · Reacción · ${CH.speed} pies</span><span class="cb-b"><button class="btn sm" data-act="cturn">Terminar turno</button><button class="btn ghost sm" data-act="cend">Fin del combate</button></span></div>`
-    : `<div class="combar off"><span style="flex:1">¿Empieza la pelea?</span><button class="btn ghost sm" data-act="cstart" data-i="0">Empezar combate</button><button class="btn pri sm" data-act="cstart" data-i="1">Empezar y tirar iniciativa</button></div>`;
+    ? `<div class="combar"><b>Ronda ${S.combat.round}</b><span class="turn">Tu turno</span>
+      <div class="econ" role="group" aria-label="Lo que te queda este turno">${eb("acc","","Acción")}${eb("bon","bon","Adicional")}${eb("rea","rea","Reacción")}<button class="eb mv ${used.mv||locked?"used":""}" data-act="econ" data-k="mv" aria-pressed="${!!used.mv}" ${locked?"disabled":""}>${esc(moveText())}</button></div>
+      ${locked?`<span class="cb-lock">Pierdes el turno</span>`:""}
+      <span class="cb-b"><button class="btn sm ${locked?"pri":""}" data-act="cturn">Terminar turno</button><button class="btn ghost sm" data-act="cmore" aria-label="Más opciones del combate">···</button></span></div>`
+    : `<div class="combar off"><span style="flex:1"><b class="cb-ex">Explorando</b><span class="muted cb-sub">Iniciativa ${sign(CH.init)} · Percepción pasiva ${CH.passive}</span></span><button class="btn ghost sm" data-act="cstart" data-i="0">Empezar combate</button><button class="btn pri sm" data-act="cstart" data-i="1">Tirar iniciativa y empezar</button></div>`;
   const dying = S.hp===0;
   const hs = hpState();
   const undoOn = UI.undo && Date.now()-UI.undo.t < 12000;
@@ -1289,14 +1332,15 @@ function renderCombat(){
     ${undoOn?`<div class="undo"><span>${esc(UI.undo.text)}</span><button class="btn ghost sm" data-act="hpundo">Deshacer</button></div>`:""}
   </div>
 
-  <div class="stats">
+  <div class="stats ${S.combat?"three":""}">
     <button class="stat tap" data-act="acinfo">${S.effects.mageArmor||S.effects.shield?'<i class="tag"></i>':""}<span class="sk-ab">AC</span><b>${ac()}</b><span>${acNote}</span></button>
-    <button class="stat tap" data-act="init"><span class="sk-ab">INIT</span><b>${sign(CH.init)}</b><span>Toca para tirar</span></button>
-    <div class="stat"><span class="sk-ab">SPEED</span><b>${CH.speed}</b><span>pies · ${CH.speed/5} casillas</span></div>
-    <div class="stat"><span class="sk-ab">PASIVA</span><b>${CH.passive}</b><span>Percepción</span></div>
+    <button class="stat tap" data-act="init"><span class="sk-ab">INIT</span><b>${sign(CH.init)}</b><span>${S.combat?.initRoll!=null?`${S.combat.initRoll} esta pelea`:"Toca para tirar"}</span></button>
+    ${S.combat ? `<button class="stat tap" data-act="save" data-k="con"><span class="sk-ab">CON</span><b>${sign(ABIL.find(a=>a.k==="con").sv)}</b><span>${S.conc?"salvación · concentración":"salvación"}</span></button>`
+    : `<div class="stat"><span class="sk-ab">SPEED</span><b>${CH.speed}</b><span>pies · ${CH.speed/5} casillas</span></div>
+    <div class="stat"><span class="sk-ab">PASIVA</span><b>${CH.passive}</b><span>Percepción</span></div>`}
   </div>
 
-  ${CH.slots?`<div class="card slots">
+  ${CH.slots && !S.combat?`<div class="card slots">
     <div class="slr">
       <span class="slk">Espacios nivel 1</span>
       <div class="pips">${slotIdx().map(i=>`<button class="pip ${i>=slotsLeft()?"used":""}" data-act="slot" data-i="${i}" aria-label="Espacio ${i+1}"></button>`).join("")}</div>
@@ -1306,34 +1350,85 @@ function renderCombat(){
     ${CH.arcaneRecovery && S.slotsUsed>0 && !S.arcaneUsed ? `<button class="arc" data-act="short">Recuperación arcana disponible</button>` : ""}
   </div>`:""}
 
-  <div class="card atkcard">
+  ${estadoCard(fx)}
+  ${S.combat ? actionsCard() : `<div class="card atkcard">
     <h2>Ataques <small>toca uno para ver los detalles</small></h2>
     ${atkCm.dis.length||atkCm.adv.length||S.exh?`<p class="condnote">${[atkCm.dis.length?`Desventaja por ${atkCm.dis.join(", ")}`:"", atkCm.adv.length?`Ventaja por ${atkCm.adv.join(", ")}`:"", S.exh?`Agotamiento ${S.exh}: −${2*S.exh} a los d20`:""].filter(Boolean).join(" · ")}</p>`:""}
     <div class="sps">${ATTACKS.map(attackCard).join("")}</div>
-    ${S.combat && SPELLS.length ? (()=>{ const ct=SPELLS.filter(x=>x.lvl===0), pr=SPELLS.filter(x=>x.lvl>0 && S.prepared.includes(x.id)).sort((a,b)=>a.lvl-b.lvl);
-      return `<div class="cspl"><div class="card-h"><h2>Trucos</h2><span class="pp">a voluntad</span></div><div class="sps">${ct.map(spellCard).join("")}</div>
-      ${pr.length?`<div class="card-h" style="margin-top:14px"><h2>Conjuros preparados</h2><span class="pp">${slotsLeft()} de ${CH.slots} espacios${CH.slots2?` · nivel 2: ${slots2Left()}`:""}</span></div><div class="sps">${pr.map(spellCard).join("")}</div>`:""}</div>`; })() : ""}
-  </div>
+  </div>`}
 
-  <div class="card">
+  <div class="card" hidden>
     <h2>Efectos activos</h2>
     <div class="chips">${fx.length? fx.map(([k,l])=>`<span class="chip effect">${esc(l)}${timerText(k)?`<small class="tmr">${esc(timerText(k))}</small>`:""}<button data-act="endfx" data-k="${k}" aria-label="Terminar ${esc(l)}">×</button></span>`).join("") : '<span class="empty">Nada activo. Los conjuros que lances aparecerán aquí.</span>'}</div>
   </div>
 
-  <div class="card">
+  <div class="card" hidden>
     <h2>Condiciones</h2>
     <div class="chips">${CONDITIONS.map(c=>`<button class="chip" data-act="cond" data-c="${c}" aria-pressed="${S.conditions.includes(c)}">${c}</button>`).join("")}</div>
     ${S.conditions.filter(c=>COND_FX[c]).map(c=>`<div class="condfx"><b>${c}</b> ${esc(COND_FX[c].d)}${COND_FX[c].atk||COND_FX[c].check||COND_FX[c].save||COND_FX[c].init?` <small>La app lo aplica sola a tus tiradas.</small>`:""}</div>`).join("")}
     <div class="row" style="gap:6px;margin-top:12px;flex-wrap:wrap"><span style="margin-right:4px;font:800 12px 'Alegreya Sans',sans-serif;letter-spacing:.1em;color:var(--muted)">AGOTAMIENTO</span>${[0,1,2,3,4,5,6].map(i=>`<button class="chip" data-act="exh" data-i="${i}" aria-pressed="${(S.exh||0)===i}">${i}</button>`).join("")}<span class="muted" style="font-size:13.5px">−2 por nivel a los d20; con 6 mueres</span></div>
   </div>
 
-  <div class="card">
+  ${S.combat?"":`<div class="card">
     <h2>Descansos</h2>
     <div class="row" style="gap:8px">
       <button class="btn ghost" style="flex:1" data-act="short">Descanso corto</button>
       <button class="btn ghost" style="flex:1" data-act="long">Descanso largo</button>
     </div>
     <p class="muted" style="margin:10px 0 0;font-size:14px">Dado de golpe: ${CH.hitDice-S.hitDiceUsed} de ${CH.hitDice} (d${CH.hitDie}). ${CH.arcaneRecovery?`Recuperación arcana ${S.arcaneUsed?"usada hoy":"disponible"}.`:""}</p>
+  </div>`}`;
+}
+
+/* ---------------- combate: estado y acciones por costo ---------------- */
+const LOCK_CONDS = ["Aturdido","Incapacitado"];
+function isLocked(){ return S.conditions.some(c=>LOCK_CONDS.includes(c)); }
+function moveText(){
+  if(S.conditions.includes("Agarrado") || S.conditions.includes("Restringido")) return "Velocidad 0";
+  if(S.conditions.includes("Derribado")) return `Levantarte: ${Math.floor(CH.speed/2)} pies`;
+  return `${CH.speed} pies`;
+}
+const COND_SHORT = {Agarrado:"velocidad 0", Asustado:"desventaja mientras veas la fuente", Aturdido:"no puedes actuar; fallas salvaciones de STR y DEX", Cegado:"desventaja en tus ataques", Derribado:"desventaja en tus ataques; levantarte cuesta la mitad del movimiento", Envenenado:"desventaja en ataques y pruebas", Hechizado:"no puedes atacar a quien te hechizó", Incapacitado:"sin acciones ni reacciones", Invisible:"ventaja en tus ataques", Restringido:"velocidad 0; desventaja en ataques y salvaciones de DEX"};
+function estadoCard(fx){
+  const rows = [
+    ...fx.map(([k,l])=>`<div class="est"><span class="est-t"><b>${esc(l)}</b></span>${timerText(k)?`<span class="tag">${esc(timerText(k))}</span>`:""}<button class="est-x" data-act="endfx" data-k="${k}" aria-label="Terminar ${esc(l)}">×</button></div>`),
+    ...S.conditions.map(c=>`<div class="est cond"><span class="est-t"><b>${esc(c)}</b> <span>${esc(COND_SHORT[c]||"")}</span></span><button class="est-x" data-act="cond" data-c="${c}" aria-label="Quitar ${esc(c)}">×</button></div>`),
+    ...(S.exh?[`<div class="est exh"><button class="est-t" data-act="condsheet" style="text-align:left"><b>Agotamiento ${S.exh}</b> <span>−${2*S.exh} a todas tus tiradas de d20</span></button><span class="exb" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<i class="${i<S.exh?"on":""}"></i>`).join("")}</span></div>`]:[])
+  ];
+  const empty = !fx.length && !S.conditions.length && !S.exh;
+  return `<div class="card estado"><div class="card-h"><h2>Estado</h2><button class="btn ghost sm" data-act="condsheet">+ Condición</button></div>
+    ${rows.join("")}
+    ${empty?`<p class="empty" style="margin:2px 0 0">Sin efectos ni condiciones. Toca «+ Condición» si el DM te aplica una.</p>`:!S.conditions.length&&!S.exh?`<p class="muted" style="margin:8px 0 0;font-size:14px">Sin condiciones.</p>`:""}
+    ${S.conc&&isLocked()?`<p class="condnote" style="margin:10px 0 0">Al quedar ${S.conditions.find(c=>LOCK_CONDS.includes(c)).toLowerCase()} pierdes la concentración en ${esc(S.conc)}.</p>`:""}</div>`;
+}
+function openCondSheet(){
+  openSheet(`<h3>Condiciones</h3><p class="muted" style="margin-top:-6px">Toca las que te aplique el DM; la app ajusta tus tiradas.</p>
+    <div class="chips">${CONDITIONS.map(c=>`<button class="chip" data-act="cond" data-c="${c}" data-sheet="1" aria-pressed="${S.conditions.includes(c)}">${c}</button>`).join("")}</div>
+    ${S.conditions.filter(c=>COND_FX[c]).map(c=>`<div class="condfx"><b>${c}</b> ${esc(COND_FX[c].d)}</div>`).join("")}
+    <div class="row" style="gap:6px;margin-top:16px;flex-wrap:wrap"><span style="margin-right:4px;font:800 12px 'Alegreya Sans',sans-serif;letter-spacing:.1em;color:var(--muted)">AGOTAMIENTO</span>${[0,1,2,3,4,5,6].map(i=>`<button class="chip" data-act="exh" data-i="${i}" data-sheet="1" aria-pressed="${(S.exh||0)===i}">${i}</button>`).join("")}</div>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">−2 por nivel a los d20; con 6 el personaje muere. Un descanso largo quita 1.</p>
+    <div class="sheet-actions"><button class="btn pri" data-act="close">Listo</button></div>`);
+}
+function spellCost(t){ return /adicional/i.test(t||"") ? "bon" : /reacci/i.test(t||"") ? "rea" : /^acci/i.test(t||"") ? "acc" : null; }
+const BASIC_ACTIONS = [["Correr","Te mueves otra vez tu velocidad este turno."],["Destrabarse","Te alejas sin provocar ataques de oportunidad."],["Esquivar","Los ataques contra ti tienen desventaja hasta tu turno."],["Ayudar","Un aliado tiene ventaja en su próxima prueba o ataque."],["Esconderse","Prueba de Sigilo para quedar oculto."],["Usar objeto","Una poción, una antorcha, abrir algo."]];
+function actionsCard(){
+  const used = S.combat.used || {}, locked = isLocked();
+  const keys = new Set(ATTACKS.map(a=>a.key));
+  const spells = SPELLS.filter(x=>(x.lvl===0 || S.prepared.includes(x.id) || x.always) && !keys.has(x.id));
+  const by = {acc:[], bon:[], rea:[]};
+  for(const sp of spells){ const c = spellCost(sp.time); if(c) by[c].push(sp); }
+  const atkCm = condMode("atk");
+  const note = locked ? `${S.conditions.find(c=>LOCK_CONDS.includes(c))}: no puedes hacer acciones ni reacciones. Toca «Terminar turno».`
+    : [atkCm.dis.length?`Desventaja por ${atkCm.dis.join(" y ")}`:"", atkCm.adv.length?`Ventaja por ${atkCm.adv.join(" y ")}`:"", S.exh?`−${2*S.exh} por agotamiento`:""].filter(Boolean).join(" · ");
+  const sec = (k, label, body) => { const off = locked || used[k]; return `<div class="aq-sec ${k} ${off?"off":""}"><div class="aq-h"><i></i>${label}${locked?" · no puedes":used[k]?" · ya la usaste":" · disponible"}</div>${body}</div>`; };
+  const pips = (n, left, act, lab) => n ? `<span class="aq-sl"><span class="muted">${lab}</span>${Array.from({length:n},(_,i)=>`<button class="pip ${i>=left?"used":""}" data-act="${act}" data-i="${i}" aria-label="${lab} ${i+1}"></button>`).join("")}</span>` : "";
+  const melee = ATTACKS.find(a=>a.ref==="weapon" && /5 pies/.test(a.range||"")) || ATTACKS.find(a=>a.key==="unarmed");
+  return `<div class="card atkcard aq">
+    <div class="card-h"><h2>Qué puedes hacer</h2><span class="aq-sls">${pips(CH.slots, slotsLeft(), "slot", "Nv 1")}${pips(CH.slots2, slots2Left(), "slot2", "Nv 2")}</span></div>
+    ${note?`<p class="condnote">${esc(note)}</p>`:""}
+    ${sec("acc","Acción", `<div class="sps">${ATTACKS.map(attackCard).join("")}${by.acc.map(spellCard).join("")}</div>`)}
+    ${by.bon.length ? sec("bon","Acción adicional", `<div class="sps">${by.bon.map(spellCard).join("")}</div>`) : ""}
+    ${sec("rea","Reacción", `<div class="sps">${by.rea.map(spellCard).join("")}</div>${melee?`<p class="aq-op"><b>Ataque de oportunidad:</b> si un enemigo sale de tu alcance, usa ${esc(melee.n)}.</p>`:""}`)}
+    <div class="aq-sec ${locked?"off":""}"><div class="aq-h also"><i></i>También</div><div class="chips">${BASIC_ACTIONS.map(([n])=>`<button class="chip" data-act="basic" data-n="${n}" ${locked?"disabled":""}>${n}</button>`).join("")}</div></div>
   </div>`;
 }
 
@@ -2222,22 +2317,26 @@ document.addEventListener("click", e=>{
       S.combat={round:1, at:Date.now()};
       for(const k of Object.keys(S.timers||{})){ const t=S.timers[k]; if(t.endAt && t.endAt-Date.now()<3600000 && k!=="mageArmor"){ const r=Math.ceil((t.endAt-Date.now())/6000); S.timers[k]={name:t.name, endRound:1+r, total:r}; } }
       H("combate","Empezó el combate"); save(); renderAll();
-      if(el.dataset.i==="1") rollD20("Iniciativa", CH.init, {kind:"init"});
+      if(el.dataset.i==="1"){ const r=rollD20("Iniciativa", CH.init, {kind:"init"}); if(r && !r.fail){ S.combat.initRoll=r.total; save(); renderCombat(); } }
       break;}
+    case "econ":{ const k=el.dataset.k; S.combat.used = S.combat.used||{}; S.combat.used[k] = !S.combat.used[k]; save(); renderCombat(); break;}
+    case "cmore": openSheet(`<h3>Combate · ronda ${S.combat.round}</h3><p class="muted" style="margin-top:-6px">¿Ya terminó la pelea?</p><div class="sheet-actions"><button class="btn ghost" data-act="close">Seguir</button><button class="btn pri" data-act="cend">Fin del combate</button></div>`); break;
+    case "condsheet": openCondSheet(); break;
+    case "basic":{ const b=BASIC_ACTIONS.find(x=>x[0]===el.dataset.n); if(S.combat){ S.combat.used=S.combat.used||{}; S.combat.used.acc=true; } H("combate", b[0], b[1]); save(); renderCombat(); toast(`${b[0]}: ${b[1]}`); break;}
     case "cturn":{
-      S.combat.round++;
+      S.combat.round++; S.combat.used = {};
       if(S.effects.shield){ endEffect("shield", true); H("conjuro","Escudo terminó","Al inicio de tu turno"); toast("Escudo terminó"); }
       expireTimers(); H("combate", `Ronda ${S.combat.round}`); save(); renderAll(); break;}
     case "cend":{
       const r=S.combat.round; S.combat=null;
       for(const k of Object.keys(S.timers||{})){ const t=S.timers[k]; if(t.endRound!=null){ const left=Math.max(0,t.endRound-r); S.timers[k]={name:t.name, endAt:Date.now()+left*6000}; } }
-      H("combate", `Terminó el combate`, `${r} rondas`); save(); renderAll(); break;}
+      H("combate", `Terminó el combate`, `${r} rondas`); save(); renderAll(); closeSheet(); break;}
     case "conclose": endEffect("conc"); save(); renderAll(); closeSheet(); toast("Perdiste la concentración"); break;
     case "concroll":{ const dc=UI.concDc, con=ABIL.find(a=>a.k==="con");
       const r=rollD20(`Concentración (DC ${dc})`, con.sv, {kind:"save", ab:"con", note:(k,t)=> t>=dc? "Mantienes la concentración" : "Pierdes la concentración"});
       if(r && !r.fail && r.total<dc){ endEffect("conc", true); H("conjuro","Perdiste la concentración",`${r.total} contra DC ${dc}`); save(); renderAll(); }
       break;}
-    case "exh": S.exh=+el.dataset.i; H("combate", `Agotamiento: ${S.exh}`); save(); renderAll(); if(S.exh>=6) toast("Con agotamiento 6 el personaje muere"); break;
+    case "exh": S.exh=+el.dataset.i; H("combate", `Agotamiento: ${S.exh}`); save(); renderAll(); if(el.dataset.sheet) openCondSheet(); if(S.exh>=6) toast("Con agotamiento 6 el personaje muere"); break;
     case "lusub": UI.lu.sub=el.dataset.id; openLevelUp(); break;
     case "luasim": UI.lu.asiMode=el.dataset.m; UI.lu.asi1=null; UI.lu.asi2=null; openLevelUp(); break;
     case "luasi":{ const k=el.dataset.k, lu=UI.lu;
@@ -2309,7 +2408,7 @@ document.addEventListener("click", e=>{
     case "atk":{
       const k = el.dataset.key;
       const a = ATTACKS.find(x=>x.key===k);
-      if(a) rollD20(a.n, a.bonus, {dmg:true, key:k, kind:"atk"});
+      if(a){ if(S.combat){ S.combat.used=S.combat.used||{}; S.combat.used.acc=true; save(); } rollD20(a.n, a.bonus, {dmg:true, key:k, kind:"atk"}); if(S.combat) renderCombat(); }
       break;}
     case "dmgdirect":{ const m=DMG[el.dataset.key]; rollDamage(m.l, m, false); break;}
     case "toggleatk":{ const id="atk-"+el.dataset.id; UI.open[id]=!UI.open[id]; renderCombat(); break;}
@@ -2321,10 +2420,14 @@ document.addEventListener("click", e=>{
       if(k==="unarmed"){ const u=ATTACKS.find(x=>x.key==="unarmed"), br=`1 + Fuerza ${sign(ABIL[0].m)}`; addLog("Golpe sin armas (daño)", u.flat, br+" · contundente"); showResult("Golpe sin armas", u.flat, br, "Daño contundente", "", ""); break; }
       if(DMG[k]) rollDamage(DMG[k].l, DMG[k], crit);
       break;}
-    case "cast":{ const s=SPELLS.find(x=>x.id===el.dataset.id); castSpell(s,false); break;}
+    case "cast":{ const s=SPELLS.find(x=>x.id===el.dataset.id); const before=JSON.stringify([S.slotsUsed,S.slots2Used,S.conc,S.effects]); castSpell(s,false);
+      if(S.combat && spellCost(s.time) && (s.lvl===0 || before!==JSON.stringify([S.slotsUsed,S.slots2Used,S.conc,S.effects]))){ S.combat.used=S.combat.used||{}; S.combat.used[spellCost(s.time)]=true; save(); renderCombat(); }
+      break;}
     case "ritual":{ const s=SPELLS.find(x=>x.id===el.dataset.id); castSpell(s,true); break;}
     case "endfx":{ endEffect(el.dataset.k); save(); renderAll(); break;}
-    case "cond":{ const c=el.dataset.c; const had=S.conditions.includes(c); S.conditions = had ? S.conditions.filter(x=>x!==c) : [...S.conditions,c]; H("combate", had?`Ya no estás ${c.toLowerCase()}`:`Condición: ${c}`); save(); renderAll(); break;}
+    case "cond":{ const c=el.dataset.c; const had=S.conditions.includes(c); S.conditions = had ? S.conditions.filter(x=>x!==c) : [...S.conditions,c]; H("combate", had?`Ya no estás ${c.toLowerCase()}`:`Condición: ${c}`);
+      if(!had && LOCK_CONDS.includes(c) && S.conc){ const cn=S.conc; endEffect("conc", true); H("conjuro", `Perdiste la concentración en ${cn}`, `Por quedar ${c.toLowerCase()}`); toast(`Perdiste la concentración en ${cn}`); }
+      save(); renderAll(); if(el.dataset.sheet) openCondSheet(); break;}
     case "ds": { const i=+el.dataset.i; S.death.s = S.death.s>i ? i : i+1; H("combate", `Éxitos contra muerte: ${S.death.s}`); save(); renderAll(); break;}
     case "df": { const i=+el.dataset.i; S.death.f = S.death.f>i ? i : i+1; H("combate", `Fallos contra muerte: ${S.death.f}`); save(); renderAll(); break;}
     case "deathroll":{
