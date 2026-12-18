@@ -360,6 +360,9 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .he time{font:600 14px "Alegreya Sans",sans-serif;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}
 .he i{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--muted)}
 .he div{font-size:16px;line-height:1.35;min-width:0}
+.he.ed{grid-template-columns:52px 12px 1fr 40px}
+.hdel{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--blood);font:700 20px "Alegreya Sans",sans-serif;cursor:pointer;align-self:center}
+.hsess.ed{display:flex;align-items:center;justify-content:center;gap:10px}
 .he small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
 .he.k-combate i{background:var(--blood)}.he.k-tirada i{background:var(--accent)}.he.k-conjuro i{background:#8a5cf0}
 .he.k-descanso i{background:var(--moss)}.he.k-dinero i{background:var(--gold)}.he.k-objeto i{background:var(--ember)}
@@ -1175,6 +1178,15 @@ async function pullPrefs(){
   if(applyPrefs(readPrefs())){ save(); renderAll(); if(skdOpen()) renderSkd(); }
 }
 function writeLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{}); }
+const EVDK = `dnd-cloud-evdel-${CLOUD_ID}`;
+const evDels = () => { try{ return JSON.parse(localStorage.getItem(EVDK)||"[]"); }catch(e){ return []; } };
+function queueEventDelete(uid){ localStorage.setItem(EVDK, JSON.stringify([...new Set([...evDels(), uid])])); }
+function unqueueEventDelete(uid){ localStorage.setItem(EVDK, JSON.stringify(evDels().filter(u=>u!==uid))); }
+async function pushEventDeletes(){
+  const d = evDels(); if(!d.length) return;
+  await Cloud.deleteEvents(CLOUD_ID, d);
+  const left = evDels().filter(u=>!d.includes(u)); localStorage.setItem(EVDK, JSON.stringify(left));
+}
 async function pushEvents(){
   const ptr = +localStorage.getItem(EVK)||0, fresh = (S.history||[]).filter(e=>e.t>=ptr);
   if(!fresh.length) return;
@@ -1184,7 +1196,7 @@ async function pushEvents(){
 async function pullEvents(){
   const ptr = +localStorage.getItem(EVPK)||0, remote = await Cloud.getEvents(CLOUD_ID, ptr);
   if(!remote.length) return 0;
-  const have = new Set((S.history||[]).map(Cloud.eventUid)), add = remote.filter(e=>!have.has(e.i));
+  const dels = new Set(evDels()), have = new Set((S.history||[]).map(Cloud.eventUid)), add = remote.filter(e=>!have.has(e.i) && !dels.has(e.i));
   if(add.length){ S.history = [...(S.history||[]), ...add].sort((a,b)=>a.t-b.t).slice(-3000); writeLocal(); }
   localStorage.setItem(EVPK, String(Math.max(...remote.map(e=>e.t))));
   return add.length;
@@ -1198,6 +1210,7 @@ async function cloudPush(){
   if(!Cloud.user()) { UC.state = "off"; return setStatus(); }
   if(!navigator.onLine){ UC.state = "offline"; return setStatus(); }
   try{
+    await pushEventDeletes();
     await pushEvents();
     await pushJournal();
     await Cloud.put(CLOUD_ID, cloudState(), await defForCloud(cloudDef()));
@@ -2271,13 +2284,15 @@ function renderHistory(){
   for(const e of shown){
     const dk=dayKey(e.t);
     if(dk!==day){ if(open) html+=`</div>`; html+=`<div class="card"><p class="hday">${esc(dayLabel(e.t))}</p>`; day=dk; open=true; }
-    if(e.k==="sesion"){ html+=`<div class="hsess">${esc(e.x)}</div>`; continue; }
-    html+=`<div class="he k-${esc(e.k)}"><time>${hhmm(e.t)}</time><i></i><div>${esc(e.x)}${e.d?`<small>${esc(e.d)}</small>`:""}</div></div>`;
+    const del = UI.hedit ? `<button class="hdel" data-act="hdel" data-uid="${esc(Cloud.eventUid(e))}" aria-label="Borrar este registro">×</button>` : "";
+    if(e.k==="sesion"){ html+=`<div class="hsess ${UI.hedit?"ed":""}">${esc(e.x)}${del}</div>`; continue; }
+    html+=`<div class="he k-${esc(e.k)} ${UI.hedit?"ed":""}"><time>${hhmm(e.t)}</time><i></i><div>${esc(e.x)}${e.d?`<small>${esc(e.d)}</small>`:""}</div>${del}</div>`;
   }
   if(open) html+=`</div>`;
   const sessions = sessionNum(), live = inSession();
   box.innerHTML = `
-  <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Historial de la partida</h2><span class="pp"><strong>${all.length}</strong> ${all.length===1?"acción":"acciones"}</span></div>
+  <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Historial de la partida</h2><span class="row" style="gap:8px"><span class="pp"><strong>${all.length}</strong> ${all.length===1?"acción":"acciones"}</span>${all.length?`<button class="btn ${UI.hedit?"pri":"ghost"} sm" data-act="hedit" aria-pressed="${!!UI.hedit}">${UI.hedit?"Listo":"Editar"}</button>`:""}</span></div>
+  ${UI.hedit?`<p class="muted" style="margin:-4px 2px 12px;font-size:14.5px">Toca × para borrar un registro. Se borra también de la nube; puedes deshacerlo justo después.</p>`:""}
   <div class="hlive ${live?"on":""}"><span><b>${live?`Sesión ${sessions} en curso`:"Fuera de sesión"}</b>${live?"Todo lo que hagas queda registrado.":"Lo que hagas no se registra. Inicia una sesión cuando empiece la partida."}</span>
     ${live?`<button class="btn ghost sm" data-act="sessopen">Terminar sesión ${sessions}</button>`:`<button class="btn pri sm" data-act="hsess">Iniciar sesión ${sessions+1}</button>`}</div>
   <div class="hfil" role="group" aria-label="Filtrar historial">${HCATS.map(([k,l])=>`<button data-act="hf" data-k="${k}" aria-pressed="${UI.hf===k}">${l}</button>`).join("")}</div>
@@ -2883,6 +2898,10 @@ document.addEventListener("click", e=>{
     case "gq":{ UI.hq=el.dataset.q; const i=$("#hq"); if(i){ i.value=UI.hq; renderHelpList(); i.scrollIntoView({block:"start", behavior:"smooth"}); } break;}
     case "hf": UI.hf=el.dataset.k; UI.hn=150; renderHistory(); break;
     case "hmore": UI.hn+=150; renderHistory(); break;
+    case "hedit": UI.hedit=!UI.hedit; renderHistory(); break;
+    case "hdel":{ const uid=el.dataset.uid, i=(S.history||[]).findIndex(e=>Cloud.eventUid(e)===uid); if(i<0) break;
+      const [gone]=S.history.splice(i,1); save(); renderHistory(); queueEventDelete(uid);
+      toast("Registro borrado","Deshacer",()=>{ S.history.splice(i,0,gone); S.history.sort((a,b)=>a.t-b.t); unqueueEventDelete(uid); localStorage.setItem(EVK, String(Math.min(+localStorage.getItem(EVK)||0, gone.t))); save(); renderHistory(); }); break;}
     case "hsess": startSession(); break;
     case "hclear":
       openSheet(`<h3>Borrar historial</h3><p class="muted" style="margin-top:0">Se borran todas las acciones registradas. Tu personaje no cambia.</p><button class="btn dmg" style="width:100%" data-act="dohclear">Borrar historial</button>`);
