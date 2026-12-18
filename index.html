@@ -253,7 +253,9 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
   transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
 .sheet.center.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
 .sheet.center .grab{display:none}
-.mamt{display:flex;gap:10px;align-items:stretch;margin:8px 0 14px}
+.mamt{display:flex;gap:10px;align-items:stretch;margin:12px 0}
+.cats .cab{font-size:.82em;opacity:.65;letter-spacing:.04em;margin-left:2px}
+.mbal{color:var(--muted);margin:-4px 0 10px}.mbal b{color:var(--ink);font:800 20px "Alegreya",serif}
 .mamt .field{flex:1;margin:0}
 .mamt button{min-width:64px;font:800 20px "Alegreya",serif}
 .sheet.on{transform:none}
@@ -1509,7 +1511,7 @@ function openSheet(html, opts={}){
   $("#sheet").classList.toggle("center", !!opts.center);
   $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
 }
-function closeSheet(){ $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
+function closeSheet(){ flushMoneyTaps(); $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
 function showResult(label,total,brk,note,cls,actions){
   openSheet(`<div class="res"><div class="lbl">${esc(label)}</div>
     <div class="total pop ${cls}">${total}</div><div class="brk">${brk}</div>
@@ -2535,21 +2537,42 @@ function renderInv(){
       ${COINS.map(([k,l,n])=>`<label class="coin"><input type="number" inputmode="numeric" min="0" data-coin="${k}" value="${S.coins[k]}" aria-label="Piezas de ${n}"><span>${l}</span><small>${n}</small></label>`).join("")}
     </div>
     <div class="row" style="gap:8px;margin-top:12px">
-      <button class="btn heal" style="flex:1" data-act="money" data-m="gain">Recibir</button>
-      <button class="btn dmg" style="flex:1" data-act="money" data-m="spend">Gastar</button>
+      <button class="btn pri" style="flex:1" data-act="money">Modificar</button>
     </div>
     <p class="muted" style="font-size:14px;margin:12px 0 0">1 gp = 10 sp = 100 cp · 1 ep = 5 sp · 1 pp = 10 gp</p>
   </div>
   ${groups.map(([c,l])=>`<div class="card"><div class="card-h"><h2>${c}</h2><span class="pp"><strong>${l.length}</strong> ${l.length===1?"objeto":"objetos"}</span></div>${l.map(itemRow).join("")}</div>`).join("")}
   <button class="btn pri" style="width:100%" data-act="iadd">Añadir objeto</button>`;
 }
-function moneySheet(mode){
-  openSheet(`<h3>${mode==="gain"?"Recibir dinero":"Gastar dinero"}</h3>
-    <div class="mamt"><button class="btn ghost" data-act="mstep" data-v="-1" aria-label="Restar 1">−1</button>
-    <input class="field" id="mamt" type="number" inputmode="numeric" min="1" placeholder="Cantidad" style="font-size:22px;font-weight:700;text-align:center">
-    <button class="btn ghost" data-act="mstep" data-v="1" aria-label="Sumar 1">+1</button></div>
-    <div class="cats">${COINS.map(([k,l,n])=>`<button data-act="mcoin" data-c="${k}" data-m="${mode}" aria-pressed="${UI.mcoin===k}">${n}</button>`).join("")}</div>
-    <button class="btn ${mode==="gain"?"heal":"dmg"}" style="width:100%" data-act="${mode==="gain"?"mgain":"mspend"}">${mode==="gain"?"Recibir":"Gastar"}</button>`, {center:true});
+function moneySheet(){
+  const k=UI.mcoin, name=(COINS.find(c=>c[0]===k)||[])[2]||k;
+  const html=`<h3>Modificar dinero</h3>
+    <div class="mbal">Tienes <b>${S.coins[k]}</b> ${esc(name)} · total ${fmtPo(purseValue())} gp</div>
+    <div class="cats">${COINS.map(([c,l,n])=>`<button data-act="mcoin" data-c="${c}" aria-pressed="${k===c}">${n} <span class="cab">${l}</span></button>`).join("")}</div>
+    <div class="mamt"><button class="btn dmg" data-act="mstep" data-v="-1" aria-label="Gastar 1">−1</button>
+    <input class="field" id="mamt" type="number" inputmode="numeric" min="1" placeholder="Otra cantidad" style="font-size:22px;font-weight:700;text-align:center">
+    <button class="btn heal" data-act="mstep" data-v="1" aria-label="Recibir 1">+1</button></div>
+    <div class="row" style="display:flex;gap:10px"><button class="btn dmg" style="flex:1" data-act="mspend">Gastar</button><button class="btn heal" style="flex:1" data-act="mgain">Recibir</button></div>`;
+  if($("#sheet").classList.contains("on") && $("#mamt")){ const v=$("#mamt").value; $("#sheet-body").innerHTML=html; $("#mamt").value=v; }
+  else openSheet(html, {center:true});
+}
+/* Gasta v monedas del tipo k; si no alcanzan, paga con lo demás y devuelve el cambio */
+function spendCoins(k, v){
+  if(S.coins[k]>=v){ S.coins[k]-=v; return "ok"; }
+  const rate={pc:1,pp:10,pe:50,po:100,pt:1000};
+  const totalPc=Object.keys(rate).reduce((t,c)=>t+S.coins[c]*rate[c],0), cost=v*rate[k];
+  if(totalPc<cost) return false;
+  let rest=totalPc-cost;
+  const pt=Math.min(S.coins.pt, Math.floor(rest/1000)); rest-=pt*1000;
+  const po=Math.floor(rest/100); rest-=po*100; const pp=Math.floor(rest/10); rest-=pp*10;
+  S.coins={pc:rest,pp,pe:0,po,pt};
+  return "change";
+}
+/* Los toques de ±1 se juntan en un solo registro al cerrar el modal */
+function flushMoneyTaps(){
+  const m=UI.mnet; UI.mnet=null; if(!m) return;
+  for(const [k,n] of Object.entries(m)) if(n) H("dinero", `${n>0?"Recibiste":"Gastaste"} ${Math.abs(n)} ${CABBR[k]}`, `Total: ${fmtPo(purseValue())} gp`);
+  save();
 }
 
 /* ---------------- render: aprender ---------------- */
@@ -2901,23 +2924,18 @@ document.addEventListener("click", e=>{
       S.items.push({id:"u"+Date.now(), n, en:"", q, stack:q>1, cat:UI.newCat, d:$("#itd").value.trim()});
       H("objeto", `Obtuviste ${q>1?q+" × ":""}${n}`, UI.newCat);
       save(); renderInv(); closeSheet(); toast(`Añadiste ${n}`); break;}
-    case "money": moneySheet(el.dataset.m); break;
-    case "mstep":{ const i=$("#mamt"); i.value=Math.max(0,(parseInt(i.value,10)||0)+(+el.dataset.v))||""; break;}
-    case "mcoin": UI.mcoin=el.dataset.c; document.querySelectorAll('[data-act="mcoin"]').forEach(b=>b.setAttribute("aria-pressed", b.dataset.c===UI.mcoin)); break;
+    case "money": UI.mnet=null; moneySheet(); break;
+    case "mcoin": UI.mcoin=el.dataset.c; moneySheet(); break;
+    case "mstep":{ const k=UI.mcoin, d=+el.dataset.v;
+      if(d>0) S.coins[k]+=1; else { const r=spendCoins(k,1); if(!r){ toast("No tienes suficiente dinero"); break; } if(r==="change") toast("Pagaste con otra moneda y recibiste el cambio"); }
+      UI.mnet=UI.mnet||{}; UI.mnet[k]=(UI.mnet[k]||0)+d; save(); renderInv(); moneySheet(); break;}
     case "mgain":{ const v=parseInt($("#mamt").value,10); if(!(v>0)){ toast("Escribe una cantidad"); break; }
       S.coins[UI.mcoin]+=v; H("dinero", `Recibiste ${v} ${CABBR[UI.mcoin]}`, `Total: ${fmtPo(purseValue())} gp`); save(); renderInv(); closeSheet(); toast(`Recibes ${v} ${CABBR[UI.mcoin]}`); break;}
     case "mspend":{ const v=parseInt($("#mamt").value,10); if(!(v>0)){ toast("Escribe una cantidad"); break; }
-      const k=UI.mcoin;
-      if(S.coins[k]>=v){ S.coins[k]-=v; H("dinero", `Gastaste ${v} ${CABBR[k]}`, `Total: ${fmtPo(purseValue())} gp`); save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${CABBR[k]}`); break; }
-      const rate={pc:1,pp:10,pe:50,po:100,pt:1000};
-      const totalPc=Object.keys(rate).reduce((t,c)=>t+S.coins[c]*rate[c],0), cost=v*rate[k];
-      if(totalPc<cost){ toast("No tienes suficiente dinero"); break; }
-      let rest=totalPc-cost;
-      const pt=Math.min(S.coins.pt, Math.floor(rest/1000)); rest-=pt*1000;
-      const po=Math.floor(rest/100); rest-=po*100; const pp=Math.floor(rest/10); rest-=pp*10;
-      S.coins={pc:rest,pp,pe:0,po,pt};
-      H("dinero", `Gastaste ${v} ${CABBR[k]} (con cambio)`, `Total: ${fmtPo(purseValue())} gp`);
-      save(); renderInv(); closeSheet(); toast(`Gastas ${v} ${CABBR[k]} y recibes el cambio`); break;}
+      const k=UI.mcoin, r=spendCoins(k,v);
+      if(!r){ toast("No tienes suficiente dinero"); break; }
+      H("dinero", `Gastaste ${v} ${CABBR[k]}${r==="change"?" (con cambio)":""}`, `Total: ${fmtPo(purseValue())} gp`);
+      save(); renderInv(); closeSheet(); toast(r==="change"?`Gastas ${v} ${CABBR[k]} y recibes el cambio`:`Gastas ${v} ${CABBR[k]}`); break;}
     case "die": rollFree(diceN, +el.dataset.d, diceMod); break;
     case "dn": diceN=Math.max(1,Math.min(10,diceN+(+el.dataset.v))); openDice(); break;
     case "dm": diceMod=Math.max(-10,Math.min(20,diceMod+(+el.dataset.v))); openDice(); break;
