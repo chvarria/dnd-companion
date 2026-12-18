@@ -806,12 +806,27 @@ const EMB0 = [["#8a2a20","#c25a12"],["#2d2479","#4237a3"],["#1f5a3f","#2f8a5f"],
 const sigHTML = c => c.portrait ? `<img src="${e0(c.portrait)}" alt="Retrato de ${e0(c.name)}">` : c.emblem!=null && EMB0[c.emblem] ? `<span class="emb" style="background:linear-gradient(145deg,${EMB0[c.emblem][0]},${EMB0[c.emblem][1]})">${e0((c.name||"?")[0])}</span>` : e0((c.name||"?")[0]);
 /* Portada: sin ?c= se muestra el selector de personajes */
 let ES0 = null;
+const CLOUD_IDS_K = "dnd-cloud-ids";
+function renderLoginGate(info={}){
+  document.title = "D&D Companion";
+  document.body.innerHTML = `<main class="picker"><h1>D&amp;D Companion</h1><p>Entra con tu cuenta para ver tus personajes.</p><section class="acct" id="acct"></section></main>`;
+  renderAcct(info); regSW();
+}
 async function renderPicker(){
   document.title = "D&D Companion";
+  if(Cloud.configured() && !Cloud.user()) return renderLoginGate();
   ES0 = await getJSON("data/i18n/es.json").catch(()=>null);
   let ids = []; try{ ids = await getJSON("characters/index.json"); }catch(e){}
-  const chars = [...(await Promise.all(ids.map(id=>getJSON(`characters/${id}.json`).catch(()=>null)))).filter(Boolean),
-    ...Object.values(listDefs()).sort((a,b)=>String(b.created).localeCompare(String(a.created)))];
+  let mine = new Set(JSON.parse(localStorage.getItem(CLOUD_IDS_K)||"[]"));
+  if(Cloud.user() && navigator.onLine){
+    try{ const rows = await Promise.race([Cloud.list(), new Promise((_,rej)=>setTimeout(()=>rej(new Error("tarde")),4000))]);
+      mine = new Set(rows.map(r=>r.id)); localStorage.setItem(CLOUD_IDS_K, JSON.stringify([...mine]));
+      for(const r of rows) if(r.definition && !listDefs()[r.id]) saveDef(r.definition); }catch(e){}
+  }
+  /* los personajes del repo solo aparecen si son tuyos: en tu nube o con partida en este dispositivo */
+  const repo = (await Promise.all(ids.map(id=>getJSON(`characters/${id}.json`).catch(()=>null)))).filter(Boolean)
+    .filter(c => !Cloud.configured() || mine.has(c.id) || readState(c));
+  const chars = [...repo, ...Object.values(listDefs()).sort((a,b)=>String(b.created).localeCompare(String(a.created)))];
   const subOf = c => c.texts?.subtitle || [ES0?.classes?.[c.class]||c.class, "nivel "+(c.level||1)+",", (ES0?.lineages?.[c.species?.lineage]||ES0?.species?.[c.species?.id]||"").toLowerCase()].join(" ");
   document.body.innerHTML = `<main class="picker">
     <h1>D&amp;D Companion</h1>
@@ -821,7 +836,7 @@ async function renderPicker(){
     ${Cloud.configured()?`<section class="acct" id="acct"></section>`:""}
   </main>`;
   regSW();
-  if(Cloud.configured()){ renderAcct(); if(Cloud.user() && navigator.onLine) syncAll(chars).then(n=>{ if(n.added) renderPicker(); renderAcct(n); }).catch(e=>renderAcct({error:e.message})); }
+  if(Cloud.configured()){ renderAcct(); if(Cloud.user() && navigator.onLine) syncAll(chars).then(n=>{ localStorage.setItem(CLOUD_IDS_K, JSON.stringify([...new Set([...JSON.parse(localStorage.getItem(CLOUD_IDS_K)||"[]"), ...chars.map(c=>c.id)])])); if(n.added) renderPicker(); renderAcct(n); }).catch(e=>renderAcct({error:e.message})); }
 }
 const stateKey = def => def.storage?.localStorageKey || `dnd-${def.id}`;
 const readState = def => { try{ return JSON.parse(localStorage.getItem(stateKey(def))||"null"); }catch(e){ return null; } };
@@ -851,14 +866,15 @@ function renderAcct(info={}){
   const el = document.getElementById("acct"); if(!el) return;
   const u = Cloud.user(), last = +localStorage.getItem("dnd-cloud-last")||0;
   if(!u){
-    el.innerHTML = `<h2>Cuenta</h2><p>Entra para guardar tus personajes en la nube y abrirlos en cualquier dispositivo.</p>
-      <form id="loginf" class="loginf"><label>Correo<input id="lmail" type="email" autocomplete="username" required></label>
+    el.innerHTML = `<h2>Cuenta</h2><p>Tus personajes se guardan en la nube y los abres en cualquier dispositivo. Después funciona sin conexión.</p>
+      <form id="loginf" class="loginf"><label>Correo<input id="lmail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required value="${e0(info.email||"")}"></label>
       <label>Contraseña<input id="lpass" type="password" autocomplete="current-password" required></label>
       <button class="btn pri" type="submit">Entrar</button><p class="lerr" id="lerr" role="alert">${e0(info.error||"")}</p></form>`;
     el.querySelector("#loginf").onsubmit = async ev => {
       ev.preventDefault(); const b = ev.target.querySelector("button"); b.disabled = true; b.textContent = "Entrando…";
-      try{ await Cloud.signIn(el.querySelector("#lmail").value.trim(), el.querySelector("#lpass").value); renderPicker(); }
-      catch(e){ renderAcct({error: navigator.onLine ? e.message : "Sin conexión: inténtalo con internet"}); }
+      const mail = el.querySelector("#lmail").value.trim();
+      try{ await Cloud.signIn(mail, el.querySelector("#lpass").value); renderPicker(); }
+      catch(e){ renderAcct({email: mail, error: navigator.onLine ? e.message : "Sin conexión: inténtalo con internet"}); el.querySelector("#lpass")?.focus(); }
     };
     return;
   }
@@ -886,6 +902,7 @@ if(new URLSearchParams(location.search).has("new")){
   regSW(); await new Promise(()=>{});
 }
 if(!CID){ await renderPicker(); await new Promise(()=>{}); /* la portada no carga la hoja */ }
+if(Cloud.configured() && !Cloud.user()){ location.replace("./"); await new Promise(()=>{}); }
 let SRD, ES, DEF, SHARED;
 try{ [SRD, ES, DEF, SHARED] = await Promise.all([loadSRD(), getJSON("data/i18n/es.json"), getChar(CID), getJSON("data/custom/shared.json").catch(()=>({}))]); }
 catch(err){
@@ -2518,7 +2535,8 @@ document.addEventListener("click", e=>{
     case "snapask":{ const v=(UI.snaps||[]).find(x=>String(x.id)===el.dataset.id); openSheet(`<h3>¿Restaurar esta versión?</h3><p class="muted" style="margin-top:0">${esc(v.reason)} · ${new Date(v.created_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}. Antes se guarda una copia de cómo está ahora, por si quieres volver. El historial no cambia.</p><div class="sheet-actions"><button class="btn ghost" data-act="snaps">Volver</button><button class="btn pri" data-act="snapok" data-id="${v.id}">Restaurar</button></div>`); break;}
     case "snapok": restoreSnap(el.dataset.id); break;
     case "cloudnow": cloudSync().then(()=>toast(UC.state==="ok"?"Sincronizado":"No se pudo sincronizar")); break;
-    case "cloudout": Cloud.signOut().then(()=>{ UC.state="off"; setStatus(); renderChar(); toast("Sesión cerrada; todo sigue en este dispositivo"); }); break;
+    case "cloudout": openSheet(`<h3>¿Cerrar sesión?</h3><p class="muted" style="margin-top:0">Tus personajes quedan guardados en la nube. Para volver a verlos tendrás que entrar con tu correo y contraseña, y para eso necesitas internet.</p><div class="sheet-actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" data-act="cloudoutok">Cerrar sesión</button></div>`); break;
+    case "cloudoutok": flush().then(()=>cloudPush()).finally(()=>Cloud.signOut().then(()=>location.replace("./"))); break;
     case "delcharok":{ if(Cloud.user()){ Cloud.remove(CLOUD_ID).catch(()=>{}); Cloud.clearEvents(CLOUD_ID).catch(()=>{}); Cloud.clearSnapshots(CLOUD_ID).catch(()=>{}); } deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
     case "acinfo":{
       const parts = S.effects.mageArmor ? ["Armadura de mago 13",`Destreza ${sign(CH.dexMod)}`] : [CH.acSourceEs, ...(CH.shield?["Escudo +2"]:[])];
