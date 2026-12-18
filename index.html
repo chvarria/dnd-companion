@@ -249,6 +249,13 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
 .scrim{position:fixed;inset:0;background:rgba(10,14,12,.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow:auto;max-width:640px;margin:0 auto}
+.sheet.center{left:50%;right:auto;bottom:auto;top:50%;width:min(520px,90vw);max-height:84vh;margin:0;border-radius:24px;padding:22px 24px;
+  transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
+.sheet.center.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+.sheet.center .grab{display:none}
+.mamt{display:flex;gap:10px;align-items:stretch;margin:8px 0 14px}
+.mamt .field{flex:1;margin:0}
+.mamt button{min-width:64px;font:800 20px "Alegreya",serif}
 .sheet.on{transform:none}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 .res{text-align:center;padding:4px 0 8px}
@@ -360,6 +367,9 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .he time{font:600 14px "Alegreya Sans",sans-serif;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}
 .he i{width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--muted)}
 .he div{font-size:16px;line-height:1.35;min-width:0}
+.he.ed{grid-template-columns:52px 12px 1fr 40px}
+.hdel{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--blood);font:700 20px "Alegreya Sans",sans-serif;cursor:pointer;align-self:center}
+.hsess.ed{display:flex;align-items:center;justify-content:center;gap:10px}
 .he small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
 .he.k-combate i{background:var(--blood)}.he.k-tirada i{background:var(--accent)}.he.k-conjuro i{background:#8a5cf0}
 .he.k-descanso i{background:var(--moss)}.he.k-dinero i{background:var(--gold)}.he.k-objeto i{background:var(--ember)}
@@ -558,6 +568,24 @@ header{flex-wrap:wrap}
 .skr.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .skres{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:12px;flex:none;flex-wrap:wrap}
 .skres b{font:800 24px "Alegreya",serif}
+.skres{display:block;padding:14px 16px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.skh{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.skn{font:800 22px "Alegreya",serif}.skn span{font:500 14px "Alegreya Sans",sans-serif;color:var(--muted)}
+.skc{display:flex;gap:6px;margin-top:6px}
+.chip2{font:800 12.5px "Alegreya Sans",sans-serif;letter-spacing:.04em;padding:4px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.chip2.p{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.skmode{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--surface)}
+.skmode button{border:0;background:none;padding:8px 12px;border-radius:9px;font:700 14px "Alegreya Sans",sans-serif;color:var(--muted);cursor:pointer}
+.skmode button[aria-pressed=true]{background:var(--accent);color:var(--on,#fff)}
+.skbody{display:flex;align-items:center;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.skt{font:800 52px/1 "Alegreya",serif;min-width:70px;text-align:center}
+.skt.crit{color:var(--moss)}.skt.fum{color:var(--blood)}
+.skd2{flex:1;min-width:0;font-size:16px;color:var(--muted)}
+.skno{color:var(--ink);font-weight:700;margin-top:2px}
+.skf{flex:1;display:flex;flex-direction:column;gap:2px}.skf small{font:800 11.5px "Alegreya Sans",sans-serif;letter-spacing:.12em;color:var(--accent)}
+.skf b{font:800 34px "Alegreya",serif}.skf span{color:var(--muted);font-size:14.5px}
+.skres .physin{flex-basis:auto;flex:1;min-width:260px}
+.skr-empty{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.skr-empty b{font:800 18px "Alegreya",serif}.skr-empty span{color:var(--muted);font-size:15px}
 .skres .physin{margin:0;flex-basis:100%}
 .skres .physin input{background:var(--surface);color:var(--ink)}
 /* ---- horizontal (iPad) ---- */
@@ -579,17 +607,23 @@ header{flex-wrap:wrap}
   .fabsk{bottom:calc(20px + env(safe-area-inset-bottom,0px));right:84px}
   .toast{bottom:24px;left:120px}
   .cbar{left:calc(50% + 48px)}
-  .sheet{max-width:720px;margin:0 auto}
-  .skd{top:0;left:auto;width:440px;max-height:none;border-radius:0;transform:translateX(105%);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px}
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(560px,86vw);max-height:84vh;margin:0;border-radius:24px;padding:22px 24px 22px;
+    transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  .sheet .grab,.sheet>.grab{display:none}
+  .scrim{background:rgba(6,9,8,.62)}
+  .skd{top:0;left:auto;width:min(720px,66vw);max-height:none;border-radius:0;transform:translateX(105%);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px}
   .skd .grab{display:none}
   .skd-hint{margin-bottom:8px}
-  .skd-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:auto}
-  .skr{min-height:30px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
-  .skr:first-child{border-top:0}
-  .skr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
-  .skr .nm{flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
-  .skr .vl{height:28px;font-size:20px}
-  .skr.on,.skr.on:nth-child(even){background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+  .skd-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column;grid-template-rows:repeat(9,auto);gap:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:auto}
+  .skr{min-height:44px;min-width:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:18px}
+  .skr:first-child,.skr:nth-child(10){border-top:0}
+  .skr:nth-child(-n+9){border-right:1px solid var(--line)}
+  .skr:nth-child(even):nth-child(-n+9),.skr:nth-child(odd):nth-child(n+10){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+  .skr .en{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+  .skr .nm{flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .skr .vl{height:32px;min-width:54px;font-size:23px}
+  .skr.on,.skr.on:nth-child(n){background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
   /* resto de pantallas en horizontal */
   .view.on>*{min-width:0}
   #v-conjuros.on,#v-habilidades.on,#v-aprender.on,#v-inventario.on{display:grid;column-gap:16px;align-items:start}
@@ -1173,6 +1207,15 @@ async function pullPrefs(){
   if(applyPrefs(readPrefs())){ save(); renderAll(); if(skdOpen()) renderSkd(); }
 }
 function writeLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{}); }
+const EVDK = `dnd-cloud-evdel-${CLOUD_ID}`;
+const evDels = () => { try{ return JSON.parse(localStorage.getItem(EVDK)||"[]"); }catch(e){ return []; } };
+function queueEventDelete(uid){ localStorage.setItem(EVDK, JSON.stringify([...new Set([...evDels(), uid])])); }
+function unqueueEventDelete(uid){ localStorage.setItem(EVDK, JSON.stringify(evDels().filter(u=>u!==uid))); }
+async function pushEventDeletes(){
+  const d = evDels(); if(!d.length) return;
+  await Cloud.deleteEvents(CLOUD_ID, d);
+  const left = evDels().filter(u=>!d.includes(u)); localStorage.setItem(EVDK, JSON.stringify(left));
+}
 async function pushEvents(){
   const ptr = +localStorage.getItem(EVK)||0, fresh = (S.history||[]).filter(e=>e.t>=ptr);
   if(!fresh.length) return;
@@ -1182,7 +1225,7 @@ async function pushEvents(){
 async function pullEvents(){
   const ptr = +localStorage.getItem(EVPK)||0, remote = await Cloud.getEvents(CLOUD_ID, ptr);
   if(!remote.length) return 0;
-  const have = new Set((S.history||[]).map(Cloud.eventUid)), add = remote.filter(e=>!have.has(e.i));
+  const dels = new Set(evDels()), have = new Set((S.history||[]).map(Cloud.eventUid)), add = remote.filter(e=>!have.has(e.i) && !dels.has(e.i));
   if(add.length){ S.history = [...(S.history||[]), ...add].sort((a,b)=>a.t-b.t).slice(-3000); writeLocal(); }
   localStorage.setItem(EVPK, String(Math.max(...remote.map(e=>e.t))));
   return add.length;
@@ -1196,6 +1239,7 @@ async function cloudPush(){
   if(!Cloud.user()) { UC.state = "off"; return setStatus(); }
   if(!navigator.onLine){ UC.state = "offline"; return setStatus(); }
   try{
+    await pushEventDeletes();
     await pushEvents();
     await pushJournal();
     await Cloud.put(CLOUD_ID, cloudState(), await defForCloud(cloudDef()));
@@ -1365,7 +1409,7 @@ function physInput(label){
 function physPrompt(label, formula, note, actions){
   openSheet(`<div class="res"><div class="lbl">${esc(label)}</div>
     <div class="physk">TIRA CON TUS DADOS</div><div class="physf">${formula}</div>
-    ${note?`<div class="note">${esc(note)}</div>`:""}</div>${physInput(label)}${actions||""}`);
+    ${note?`<div class="note">${esc(note)}</div>`:""}</div>${actions||`<button class="btn ghost" style="width:100%;margin-top:12px" data-act="close">Listo</button>`}`, {center:true});
 }
 function d20Formula(mod, mode){
   return mode==="ventaja" ? `2d20 (el mayor)${fm(mod)}` : mode==="desventaja" ? `2d20 (el menor)${fm(mod)}` : `1d20${fm(mod)}`;
@@ -1460,8 +1504,9 @@ function H(k, text, detail){
 const pg = () => `HP ${S.hp}/${S.hpMax}${S.temp?` +${S.temp} temp.`:""}`;
 
 /* ---------------- sheet / toast ---------------- */
-function openSheet(html){
+function openSheet(html, opts={}){
   $("#sheet-body").innerHTML = html;
+  $("#sheet").classList.toggle("center", !!opts.center);
   $("#sheet").classList.add("on"); $("#scrim").classList.add("on");
 }
 function closeSheet(){ $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
@@ -1956,11 +2001,21 @@ const AB_EN_OF = Object.fromEntries(ABIL.map(a=>[a.short, a.ab]));
 function skdOpen(){ return $("#skd").classList.contains("on"); }
 function openSkd(){ renderSkd(); $("#skd").classList.add("on"); $("#skscrim").classList.add("on"); $("#skd").setAttribute("aria-hidden","false"); $("#fabsk").setAttribute("aria-expanded","true"); }
 function closeSkd(){ $("#skd").classList.remove("on"); $("#skscrim").classList.remove("on"); $("#skd").setAttribute("aria-hidden","true"); $("#fabsk").setAttribute("aria-expanded","false"); }
+function skParts(i){
+  const [n,a,v,p,en] = SKILLS[i], ab = ABIL.find(x=>x.short===a), prof = v - ab.m;
+  return {n, en, ab, v, prof, tier: prof>CH.pb ? "Pericia" : prof>0 ? "Competente" : ""};
+}
 function renderSkd(){
-  const r = UI.skRes;
-  let res = `<span>Toca una para ${S.dice==="phys"?"ver qué tirar":"tirar"}. Percepción pasiva ${CH.passive}.</span>`;
-  if(r && r.phys) res = `<span style="flex:1">${esc(r.n)}: tira <b>${d20Formula(r.v, S.mode)}</b></span>${physInput(r.n)}`;
-  else if(r) res = `<b>${r.total}</b><span style="flex:1">${esc(r.n)} · ${r.brk}${r.note?` · ${esc(r.note)}`:""}</span>`;
+  const r = UI.skRes, i = UI.skSel;
+  const seg = `<div class="skmode" role="group" aria-label="Modo de tirada">${["normal","ventaja","desventaja"].map(m=>`<button data-act="mode" data-m="${m}" aria-pressed="${S.mode===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div>`;
+  let res = `<div class="skr-empty"><b>Toca una habilidad</b><span>${S.dice==="phys"?"Te digo qué tirar y anotas lo que sacaste.":"La app tira el d20 y suma tu modificador."} Percepción pasiva ${CH.passive}.</span></div>${seg}`;
+  if(r && i!=null){
+    const k = skParts(i);
+    const chips = `<span class="chip2">${k.ab.ab} ${sign(k.ab.m)}</span>${k.prof?`<span class="chip2 p">${k.tier} ${sign(k.prof)}</span>`:""}`;
+    const head = `<div class="skh"><div><div class="skn">${esc(k.n)} <span>${esc(k.en)}</span></div><div class="skc">${chips}</div></div>${seg}</div>`;
+    if(r.phys) res = `${head}<div class="skbody"><div class="skf"><small>TIRA CON TUS DADOS</small><b>${d20Formula(r.v, S.mode)}</b>${S.mode!=="normal"?`<span>${S.mode==="ventaja"?"Tira 2d20 y quédate el mayor":"Tira 2d20 y quédate el menor"}</span>`:""}</div>${physInput(r.n)}</div>`;
+    else res = `${head}<div class="skbody"><div class="skt ${r.crit?"crit":r.fum?"fum":""}">${r.total}</div><div class="skd2"><div>${r.brk}</div>${r.note?`<div class="skno">${esc(r.note)}</div>`:""}</div><button class="btn ghost" data-act="skroll" data-i="${i}">Tirar otra vez</button></div>`;
+  }
   $("#skd").innerHTML = `<div class="grab"></div>
     <div class="skd-h"><h2>Habilidades</h2><button data-act="skdclose" aria-label="Cerrar">×</button></div>
     <div class="skd-hint">Morado = competente · también quedan en el historial</div>
@@ -2269,13 +2324,15 @@ function renderHistory(){
   for(const e of shown){
     const dk=dayKey(e.t);
     if(dk!==day){ if(open) html+=`</div>`; html+=`<div class="card"><p class="hday">${esc(dayLabel(e.t))}</p>`; day=dk; open=true; }
-    if(e.k==="sesion"){ html+=`<div class="hsess">${esc(e.x)}</div>`; continue; }
-    html+=`<div class="he k-${esc(e.k)}"><time>${hhmm(e.t)}</time><i></i><div>${esc(e.x)}${e.d?`<small>${esc(e.d)}</small>`:""}</div></div>`;
+    const del = UI.hedit ? `<button class="hdel" data-act="hdel" data-uid="${esc(Cloud.eventUid(e))}" aria-label="Borrar este registro">×</button>` : "";
+    if(e.k==="sesion"){ html+=`<div class="hsess ${UI.hedit?"ed":""}">${esc(e.x)}${del}</div>`; continue; }
+    html+=`<div class="he k-${esc(e.k)} ${UI.hedit?"ed":""}"><time>${hhmm(e.t)}</time><i></i><div>${esc(e.x)}${e.d?`<small>${esc(e.d)}</small>`:""}</div>${del}</div>`;
   }
   if(open) html+=`</div>`;
   const sessions = sessionNum(), live = inSession();
   box.innerHTML = `
-  <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Historial de la partida</h2><span class="pp"><strong>${all.length}</strong> ${all.length===1?"acción":"acciones"}</span></div>
+  <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Historial de la partida</h2><span class="row" style="gap:8px"><span class="pp"><strong>${all.length}</strong> ${all.length===1?"acción":"acciones"}</span>${all.length?`<button class="btn ${UI.hedit?"pri":"ghost"} sm" data-act="hedit" aria-pressed="${!!UI.hedit}">${UI.hedit?"Listo":"Editar"}</button>`:""}</span></div>
+  ${UI.hedit?`<p class="muted" style="margin:-4px 2px 12px;font-size:14.5px">Toca × para borrar un registro. Se borra también de la nube; puedes deshacerlo justo después.</p>`:""}
   <div class="hlive ${live?"on":""}"><span><b>${live?`Sesión ${sessions} en curso`:"Fuera de sesión"}</b>${live?"Todo lo que hagas queda registrado.":"Lo que hagas no se registra. Inicia una sesión cuando empiece la partida."}</span>
     ${live?`<button class="btn ghost sm" data-act="sessopen">Terminar sesión ${sessions}</button>`:`<button class="btn pri sm" data-act="hsess">Iniciar sesión ${sessions+1}</button>`}</div>
   <div class="hfil" role="group" aria-label="Filtrar historial">${HCATS.map(([k,l])=>`<button data-act="hf" data-k="${k}" aria-pressed="${UI.hf===k}">${l}</button>`).join("")}</div>
@@ -2488,9 +2545,11 @@ function renderInv(){
 }
 function moneySheet(mode){
   openSheet(`<h3>${mode==="gain"?"Recibir dinero":"Gastar dinero"}</h3>
+    <div class="mamt"><button class="btn ghost" data-act="mstep" data-v="-1" aria-label="Restar 1">−1</button>
     <input class="field" id="mamt" type="number" inputmode="numeric" min="1" placeholder="Cantidad" style="font-size:22px;font-weight:700;text-align:center">
+    <button class="btn ghost" data-act="mstep" data-v="1" aria-label="Sumar 1">+1</button></div>
     <div class="cats">${COINS.map(([k,l,n])=>`<button data-act="mcoin" data-c="${k}" data-m="${mode}" aria-pressed="${UI.mcoin===k}">${n}</button>`).join("")}</div>
-    <button class="btn ${mode==="gain"?"heal":"dmg"}" style="width:100%" data-act="${mode==="gain"?"mgain":"mspend"}">${mode==="gain"?"Recibir":"Gastar"}</button>`);
+    <button class="btn ${mode==="gain"?"heal":"dmg"}" style="width:100%" data-act="${mode==="gain"?"mgain":"mspend"}">${mode==="gain"?"Recibir":"Gastar"}</button>`, {center:true});
 }
 
 /* ---------------- render: aprender ---------------- */
@@ -2809,7 +2868,7 @@ document.addEventListener("click", e=>{
       S.conditions = S.conditions.filter(c=>c==="Agotamiento");
       H("descanso", "Descanso largo", "Recuperaste todos los HP, espacios y el dado de golpe");
       save(); renderAll(); closeSheet(); toast("Descanso largo completado"); break;}
-    case "mode": S.mode=el.dataset.m; save(); renderSkills(); updateCbar(); break;
+    case "mode": S.mode=el.dataset.m; save(); renderSkills(); updateCbar(); if(skdOpen()) renderSkd(); break;
     case "check":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Prueba de ${a.n}`, a.m, {kind:"check"}); break;}
     case "save":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Salvación de ${a.n}`, a.sv, {kind:"save", ab:a.k}); break;}
     case "skill":{ const [n,,v]=SKILLS[+el.dataset.i]; rollD20(n, v, {kind:"check"}); break;}
@@ -2843,6 +2902,7 @@ document.addEventListener("click", e=>{
       H("objeto", `Obtuviste ${q>1?q+" × ":""}${n}`, UI.newCat);
       save(); renderInv(); closeSheet(); toast(`Añadiste ${n}`); break;}
     case "money": moneySheet(el.dataset.m); break;
+    case "mstep":{ const i=$("#mamt"); i.value=Math.max(0,(parseInt(i.value,10)||0)+(+el.dataset.v))||""; break;}
     case "mcoin": UI.mcoin=el.dataset.c; document.querySelectorAll('[data-act="mcoin"]').forEach(b=>b.setAttribute("aria-pressed", b.dataset.c===UI.mcoin)); break;
     case "mgain":{ const v=parseInt($("#mamt").value,10); if(!(v>0)){ toast("Escribe una cantidad"); break; }
       S.coins[UI.mcoin]+=v; H("dinero", `Recibiste ${v} ${CABBR[UI.mcoin]}`, `Total: ${fmtPo(purseValue())} gp`); save(); renderInv(); closeSheet(); toast(`Recibes ${v} ${CABBR[UI.mcoin]}`); break;}
@@ -2881,6 +2941,10 @@ document.addEventListener("click", e=>{
     case "gq":{ UI.hq=el.dataset.q; const i=$("#hq"); if(i){ i.value=UI.hq; renderHelpList(); i.scrollIntoView({block:"start", behavior:"smooth"}); } break;}
     case "hf": UI.hf=el.dataset.k; UI.hn=150; renderHistory(); break;
     case "hmore": UI.hn+=150; renderHistory(); break;
+    case "hedit": UI.hedit=!UI.hedit; renderHistory(); break;
+    case "hdel":{ const uid=el.dataset.uid, i=(S.history||[]).findIndex(e=>Cloud.eventUid(e)===uid); if(i<0) break;
+      const [gone]=S.history.splice(i,1); save(); renderHistory(); queueEventDelete(uid);
+      toast("Registro borrado","Deshacer",()=>{ S.history.splice(i,0,gone); S.history.sort((a,b)=>a.t-b.t); unqueueEventDelete(uid); localStorage.setItem(EVK, String(Math.min(+localStorage.getItem(EVK)||0, gone.t))); save(); renderHistory(); }); break;}
     case "hsess": startSession(); break;
     case "hclear":
       openSheet(`<h3>Borrar historial</h3><p class="muted" style="margin-top:0">Se borran todas las acciones registradas. Tu personaje no cambia.</p><button class="btn dmg" style="width:100%" data-act="dohclear">Borrar historial</button>`);

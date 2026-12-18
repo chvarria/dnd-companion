@@ -159,3 +159,9 @@ export async function downloadPortrait(ref) {
   const b = await r.blob();
   return await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
 }
+/** Borra entradas sueltas del historial por su id */
+export function deleteEvents(characterId, uids) {
+  if (!uids.length) return Promise.resolve();
+  const list = uids.map(u => `"${String(u).replace(/"/g, "")}"`).join(",");
+  return rest(`events?character_id=eq.${q(characterId)}&uid=in.(${q(list)})`, { method: "DELETE" });
+}
