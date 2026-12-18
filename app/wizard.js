@@ -73,7 +73,7 @@ const CSS = `
 @media (max-width:520px){.gen-h h1{font-size:22px}.gen .seg button{font-size:13px}.gab,.gab-h{grid-template-columns:minmax(0,1fr) 92px 34px 40px 36px;gap:6px}.gopts{grid-template-columns:1fr}}
 `;
 
-export function startWizard({ srd, es, shared, onSave }) {
+export function startWizard({ srd, es, shared, onSave, onDraft }) {
   const idx = buildIndex(srd, shared || {});
   const T = (kind, id, fb) => es?.[kind]?.[id] || fb || id;
   const skillEs = id => T("skills", id, id);
@@ -82,7 +82,7 @@ export function startWizard({ srd, es, shared, onSave }) {
   const EMB = [["#8a2a20","#c25a12"],["#2d2479","#4237a3"],["#1f5a3f","#2f8a5f"],["#24518f","#4f8ad6"],["#5f6d64","#1c2620"]];
   let d = G.newDraft(), step = 0, q = "", seen = new Set(["class"]);
   try { const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); if (saved && saved.d) { d = { ...d, ...saved.d }; step = saved.step || 0; seen = new Set(saved.seen || ["class"]); } } catch (e) {}
-  const persist = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ d, step, seen: [...seen] })); } catch (e) {} };
+  const persist = () => { const v = { d, step, seen: [...seen], at: Date.now() }; try { localStorage.setItem(DRAFT_KEY, JSON.stringify(v)); } catch (e) {} onDraft?.(v); };
 
   document.title = "Nuevo personaje";
   const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);

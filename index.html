@@ -623,6 +623,21 @@ header{flex-wrap:wrap}
 .lonly{display:none}
 
 
+/* ---- cuenta y nube ---- */
+.acct{margin-top:22px;padding:16px 18px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.acct h2{margin:0 0 6px;font:800 20px "Alegreya",serif}
+.acct p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.loginf{display:flex;flex-direction:column;gap:10px}
+.loginf label{display:flex;flex-direction:column;gap:4px;font:700 13px "Alegreya Sans",sans-serif;letter-spacing:.04em;color:var(--muted)}
+.loginf input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font:500 17px "Alegreya Sans",sans-serif;color:var(--ink)}
+.lerr{color:var(--blood)!important;font-weight:700;margin:0!important;font-size:14.5px}
+.lerr:empty{display:none}
+/* ---- sesión en curso ---- */
+.hlive{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:var(--surface-2);border:1px dashed var(--line)}
+.hlive.on{background:var(--moss-soft);border:1px solid color-mix(in srgb,var(--moss) 40%,transparent)}
+.hlive span{flex:1;font-size:14.5px;color:var(--muted)}
+.hlive b{display:block;font:800 17px "Alegreya",serif;color:var(--ink)}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer}
 /* ---- combate reorganizado ---- */
 .combar .econ{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .combar .eb{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 11px;border-radius:12px;border:1.5px solid #5f6d64;background:transparent;color:#f8faf5;font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
@@ -774,6 +789,7 @@ header{flex-wrap:wrap}
 /* ---------------- data ---------------- */
 import { buildSheet } from "./app/sheet.js";
 import * as Drive from "./app/drive.js";
+import * as Cloud from "./app/cloud.js";
 const CID = new URLSearchParams(location.search).get("c");
 const getJSON = p => fetch(p).then(r=>{ if(!r.ok) throw new Error(p); return r.json(); });
 const SRD_FILES = ["classes","spells","species","backgrounds","feats","weapons","armor","items"];
@@ -802,12 +818,71 @@ async function renderPicker(){
     <p>Elige un personaje. Todo funciona sin conexión.</p>
     ${chars.map(c=>`<a class="pc" href="?c=${encodeURIComponent(c.id)}"><div class="sigil${c.portrait?" portrait":""}">${sigHTML(c)}</div><div><b>${e0(c.name)}</b><span>${e0(subOf(c))}</span></div></a>`).join("")}
     <a class="pc new" href="?new"><div class="sigil">+</div><div><b>Crear personaje</b><span>Paso a paso o al azar, con las reglas 2024</span></div></a>
+    ${Cloud.configured()?`<section class="acct" id="acct"></section>`:""}
   </main>`;
   regSW();
+  if(Cloud.configured()){ renderAcct(); if(Cloud.user() && navigator.onLine) syncAll(chars).then(n=>{ if(n.added) renderPicker(); renderAcct(n); }).catch(e=>renderAcct({error:e.message})); }
+}
+const stateKey = def => def.storage?.localStorageKey || `dnd-${def.id}`;
+const readState = def => { try{ return JSON.parse(localStorage.getItem(stateKey(def))||"null"); }catch(e){ return null; } };
+/** Portada: sube lo local que sea más nuevo, baja lo remoto más nuevo y trae personajes creados en otro dispositivo */
+async function syncAll(chars){
+  const rows = await Cloud.list(), byId = Object.fromEntries(rows.map(r=>[r.id,r]));
+  let up=0, down=0, added=0;
+  for(const r of rows){
+    if(r.definition && !chars.some(c=>c.id===r.id)){ saveDef(r.definition); added++; }
+  }
+  const all = [...chars, ...rows.filter(r=>r.definition && !chars.some(c=>c.id===r.id)).map(r=>r.definition)];
+  for(const def of all){
+    const local = readState(def), row = byId[def.id], custom = !!listDefs()[def.id];
+    const lt = local?.updatedAt||0, rt = Cloud.remoteTime(row);
+    if(local?.history?.length){
+      const ptrK = `dnd-cloud-ev-${def.id}`, ptr = +localStorage.getItem(ptrK)||0, fresh = local.history.filter(e=>e.t>=ptr);
+      if(fresh.length){ await Cloud.pushEvents(def.id, fresh); localStorage.setItem(ptrK, String(Math.max(...fresh.map(e=>e.t)))); }
+    }
+    if(row && rt > lt + 1000 && row.state){ try{ localStorage.setItem(stateKey(def), JSON.stringify({...row.state, history: local?.history || []})); }catch(e){} if(row.definition && custom) saveDef(row.definition); down++; }
+    else if(local && lt && (!row || lt > rt + 1000)){ await Cloud.put(def.id, {...local, history: []}, custom ? listDefs()[def.id] : null); localStorage.setItem(`dnd-cloud-push-${def.id}`, String(lt)); up++; }
+    else if(!row && custom){ await Cloud.put(def.id, local || {updatedAt: Date.now()}, listDefs()[def.id]); up++; }
+  }
+  localStorage.setItem("dnd-cloud-last", String(Date.now()));
+  return {up, down, added};
+}
+function renderAcct(info={}){
+  const el = document.getElementById("acct"); if(!el) return;
+  const u = Cloud.user(), last = +localStorage.getItem("dnd-cloud-last")||0;
+  if(!u){
+    el.innerHTML = `<h2>Cuenta</h2><p>Entra para guardar tus personajes en la nube y abrirlos en cualquier dispositivo.</p>
+      <form id="loginf" class="loginf"><label>Correo<input id="lmail" type="email" autocomplete="username" required></label>
+      <label>Contraseña<input id="lpass" type="password" autocomplete="current-password" required></label>
+      <button class="btn pri" type="submit">Entrar</button><p class="lerr" id="lerr" role="alert">${e0(info.error||"")}</p></form>`;
+    el.querySelector("#loginf").onsubmit = async ev => {
+      ev.preventDefault(); const b = ev.target.querySelector("button"); b.disabled = true; b.textContent = "Entrando…";
+      try{ await Cloud.signIn(el.querySelector("#lmail").value.trim(), el.querySelector("#lpass").value); renderPicker(); }
+      catch(e){ renderAcct({error: navigator.onLine ? e.message : "Sin conexión: inténtalo con internet"}); }
+    };
+    return;
+  }
+  const msg = info.error ? `No se pudo sincronizar: ${e0(info.error)}` : info.up!=null ? `Sincronizado: ${info.up} subido(s), ${info.down} bajado(s)${info.added?`, ${info.added} nuevo(s)`:""}.` : !navigator.onLine ? "Sin conexión: se sincroniza al volver el internet." : last ? `Última sincronización: ${new Date(last).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}.` : "Sincronizando…";
+  el.innerHTML = `<h2>Cuenta</h2><p>Conectado como <b>${e0(u.email)}</b>. ${msg}</p><button class="btn ghost sm" id="lout">Cerrar sesión</button>`;
+  el.querySelector("#lout").onclick = async () => { await Cloud.signOut(); renderPicker(); };
 }
 if(new URLSearchParams(location.search).has("new")){
   const [srd, es, shared, W] = await Promise.all([loadSRD(), getJSON("data/i18n/es.json"), getJSON("data/custom/shared.json").catch(()=>({})), import("./app/wizard.js")]);
-  W.startWizard({ srd, es, shared, onSave: def => { saveDef(def); location.href = `?c=${encodeURIComponent(def.id)}`; } });
+  const DK = "dnd-companion-draft";
+  if(Cloud.user() && navigator.onLine){
+    try{ const r = await Promise.race([Cloud.getSetting("wizard-draft"), new Promise(res=>setTimeout(res,2500))]);
+      const local = JSON.parse(localStorage.getItem(DK)||"null");
+      if(r?.value?.d && (!local || (local.at||0) < r.at - 1000)) localStorage.setItem(DK, JSON.stringify(r.value)); }catch(e){}
+  }
+  let draftTimer = null;
+  const onDraft = v => { if(!Cloud.user()) return; clearTimeout(draftTimer); draftTimer = setTimeout(()=>{ if(navigator.onLine) Cloud.setSetting("wizard-draft", v, v.at).catch(()=>{}); }, 2000); };
+  W.startWizard({ srd, es, shared, onDraft, onSave: async def => {
+    clearTimeout(draftTimer); saveDef(def);
+    if(Cloud.user() && navigator.onLine){
+      await Promise.race([Promise.all([Cloud.put(def.id, {updatedAt: Date.now()}, def), Cloud.deleteSetting("wizard-draft")]).catch(()=>{}), new Promise(res=>setTimeout(res,3000))]);
+    }
+    location.href = `?c=${encodeURIComponent(def.id)}`;
+  } });
   regSW(); await new Promise(()=>{});
 }
 if(!CID){ await renderPicker(); await new Promise(()=>{}); /* la portada no carga la hoja */ }
@@ -950,6 +1025,7 @@ async function idbPut(v){
 }
 function save(){
   S.updatedAt = Date.now();
+  if(typeof cloudQueue==="function") cloudQueue();
   if(typeof updateCbar==="function") queueMicrotask(updateCbar);
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   clearTimeout(saveTimer);
@@ -964,9 +1040,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 window.addEventListener("pagehide", flush);
 function setStatus(){
   const el=document.getElementById("sync");
-  if(el) el.textContent = idbOk ? "Guardado en este dispositivo, funciona sin conexión" : "Guardado en el almacenamiento básico del navegador";
+  if(el) el.textContent = (idbOk ? "Guardado en este dispositivo, funciona sin conexión" : "Guardado en el almacenamiento básico del navegador") + (typeof cloudLine==="function" && cloudLine() ? ` · ${cloudLine()}` : "");
 }
-(async function initStorage(){
+const STORAGE_READY = (async function initStorage(){
   try{
     const r = await idbGet();
     if(r && (r.updatedAt||0) > (S.updatedAt||0)){
@@ -989,6 +1065,122 @@ function setStatus(){
   if(!document.activeElement || !["notes","jq"].includes(document.activeElement.id)) renderChar();
   renderBackupBanner();
 })();
+/* ---------------- nube (Supabase) ---------------- */
+const CLOUD_ID = DEF.id;
+const cloudDef = () => CH.custom ? (listDefs()[CLOUD_ID] || BASE_DEF) : null;
+var UC = {state: Cloud.user() ? "idle" : "off", at: 0, err: "", timer: null};
+function cloudQueue(){
+  if(!Cloud.configured() || !Cloud.user() || !UC) return;
+  UC.state = navigator.onLine ? "pending" : "offline";
+  clearTimeout(UC.timer); UC.timer = setTimeout(cloudPush, 3000);
+}
+const EVK = `dnd-cloud-ev-${CLOUD_ID}`, EVPK = `dnd-cloud-evp-${CLOUD_ID}`, PUSHK = `dnd-cloud-push-${CLOUD_ID}`, SNK = `dnd-cloud-snap-${CLOUD_ID}`;
+/** El estado viaja sin historial: el historial va entrada por entrada en la tabla events */
+const cloudState = () => ({...JSON.parse(JSON.stringify(S)), history: []});
+function writeLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{}); }
+async function pushEvents(){
+  const ptr = +localStorage.getItem(EVK)||0, fresh = (S.history||[]).filter(e=>e.t>=ptr);
+  if(!fresh.length) return;
+  await Cloud.pushEvents(CLOUD_ID, fresh);
+  localStorage.setItem(EVK, String(Math.max(...fresh.map(e=>e.t))));
+}
+async function pullEvents(){
+  const ptr = +localStorage.getItem(EVPK)||0, remote = await Cloud.getEvents(CLOUD_ID, ptr);
+  if(!remote.length) return 0;
+  const have = new Set((S.history||[]).map(Cloud.eventUid)), add = remote.filter(e=>!have.has(e.i));
+  if(add.length){ S.history = [...(S.history||[]), ...add].sort((a,b)=>a.t-b.t).slice(-3000); writeLocal(); }
+  localStorage.setItem(EVPK, String(Math.max(...remote.map(e=>e.t))));
+  return add.length;
+}
+function cloudSnap(reason){
+  if(!Cloud.user() || !navigator.onLine) return Promise.resolve();
+  return Cloud.snapshot(CLOUD_ID, cloudState(), cloudDef(), reason).then(()=>Cloud.pruneSnapshots(CLOUD_ID)).catch(()=>{});
+}
+async function cloudPush(){
+  clearTimeout(UC.timer);
+  if(!Cloud.user()) { UC.state = "off"; return setStatus(); }
+  if(!navigator.onLine){ UC.state = "offline"; return setStatus(); }
+  try{
+    await pushEvents();
+    await Cloud.put(CLOUD_ID, cloudState(), cloudDef());
+    localStorage.setItem(PUSHK, String(S.updatedAt||0));
+    UC.state = "ok"; UC.at = Date.now(); UC.err = "";
+    if(localStorage.getItem(SNK) !== today()){ localStorage.setItem(SNK, today()); cloudSnap("Copia diaria"); }
+  }
+  catch(e){ UC.state = Cloud.user() ? "error" : "off"; UC.err = e.message; }
+  setStatus(); if(document.getElementById("cloudcard")) renderChar();
+}
+/** Al abrir: si la nube tiene algo más nuevo se adopta; si lo local es más nuevo, se sube */
+async function cloudSync(){
+  if(!Cloud.configured() || !Cloud.user() || !navigator.onLine) { setStatus(); return; }
+  try{
+    const added = await pullEvents();
+    const row = await Cloud.get(CLOUD_ID), rt = Cloud.remoteTime(row);
+    if(row?.state && rt > (S.updatedAt||0) + 1000){
+      const defChanged = CH.custom && row.definition && JSON.stringify(row.definition) !== JSON.stringify(listDefs()[CLOUD_ID]);
+      if((S.updatedAt||0) > (+localStorage.getItem(PUSHK)||0) + 1000) await cloudSnap("Antes de traer la versión de la nube");
+      if(defChanged) saveDef(row.definition);
+      const hist = S.history;
+      S = migrate(Object.assign(structuredClone(DEFAULT), row.state));
+      S.history = hist;
+      localStorage.setItem(PUSHK, String(S.updatedAt||0));
+      try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+      await idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{});
+      if(defChanged || JSON.stringify(S.progress||[]) !== JSON.stringify(PROGRESS_AT_BOOT)){ location.reload(); return; }
+      UC.state = "ok"; UC.at = Date.now(); renderAll(); renderInv(); toast("Se trajo la versión más reciente de la nube");
+    } else if(!row || (S.updatedAt||0) > rt + 1000){ await cloudPush(); return; }
+    else { UC.state = "ok"; UC.at = Date.now(); await pushEvents(); if(added && location.hash==="#historial") renderHistory(); }
+  }catch(e){ UC.state = Cloud.user() ? "error" : "off"; UC.err = e.message; }
+  setStatus(); if(document.getElementById("cloudcard")) renderChar();
+}
+STORAGE_READY.then(cloudSync);
+window.addEventListener("online", ()=>{ if(Cloud.user() && ["offline","pending","error"].includes(UC.state)) cloudPush(); });
+function cloudLine(){
+  if(!Cloud.configured() || !UC) return "";
+  if(!Cloud.user()) return "Sin cuenta: solo en este dispositivo.";
+  return {pending:"Subiendo a la nube…", offline:"Sin conexión: se sube a la nube al volver el internet.", error:`No se pudo subir a la nube (${UC.err}).`,
+    ok:`En la nube · ${UC.at?new Date(UC.at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}):""}`, idle:"Conectando con la nube…"}[UC.state] || "";
+}
+function cloudCard(){
+  if(!Cloud.configured()) return "";
+  const u = Cloud.user();
+  return `<div class="card" id="cloudcard"><div class="card-h"><h2>Cuenta y nube</h2>${u?`<span class="pp">${UC.state==="ok"?"Sincronizado":UC.state==="error"?"Con error":UC.state==="offline"?"Sin conexión":"Pendiente"}</span>`:""}</div>
+    ${u ? `<p style="margin:0 0 12px;font-size:15px">Conectado como <b>${esc(u.email)}</b>. ${esc(cloudLine())}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="cloudnow">Sincronizar ahora</button><button class="btn ghost sm" data-act="snaps">Versiones guardadas</button><button class="btn ghost sm" data-act="cloudout">Cerrar sesión</button></div>`
+    : `<p style="margin:0 0 12px;font-size:15px">Entra con tu cuenta para guardar a ${esc(CH.name)} en la nube y abrirlo en cualquier dispositivo. Sigue funcionando sin conexión.</p>
+      <button class="btn pri sm" data-act="cloudlogin">Entrar</button>`}</div>`;
+}
+const snapLevel = st => Math.max(BASE_DEF.level||1, ...(st?.progress||[]).map(p=>p.level));
+async function openSnaps(){
+  openSheet(`<h3>Versiones guardadas</h3><p class="muted">Cargando…</p>`);
+  try{ UI.snaps = await Cloud.listSnapshots(CLOUD_ID) || []; }
+  catch(e){ openSheet(`<h3>Versiones guardadas</h3><p class="muted">No se pudieron cargar: ${esc(e.message)}</p>`); return; }
+  openSheet(`<h3>Versiones guardadas</h3><p class="muted" style="margin-top:-6px">Una al día, una al terminar cada sesión y una antes de cada cambio grande. Se guardan las últimas 30.</p>
+    ${UI.snaps.length ? UI.snaps.map(v=>`<div class="opt"><div>${esc(v.reason)}<small>${new Date(v.created_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})} · nivel ${snapLevel(v.state)} · HP ${v.state?.hp ?? "?"}/${v.state?.hpMax ?? "?"} · ${v.state?.xp ?? 0} XP</small></div><button class="btn ghost sm" data-act="snapask" data-id="${v.id}">Restaurar</button></div>`).join("")
+      : `<p class="muted">Aún no hay versiones. Se crea la primera al sincronizar hoy.</p>`}`);
+}
+async function restoreSnap(id){
+  const v = (UI.snaps||[]).find(x=>String(x.id)===String(id)); if(!v) return;
+  await cloudSnap("Antes de restaurar una versión");
+  const hist = S.history, lb = S.lastBackup;
+  S = migrate(Object.assign(structuredClone(DEFAULT), v.state, {lastBackup: lb})); S.history = hist;
+  H("sistema", "Restauraste una versión guardada", `${v.reason} · ${new Date(v.created_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}`);
+  save(); await flush(); closeSheet();
+  if(JSON.stringify(S.progress||[]) !== JSON.stringify(PROGRESS_AT_BOOT)){ await cloudPush(); location.reload(); return; }
+  renderAll(); renderInv(); toast("Versión restaurada");
+}
+function openLogin(err=""){
+  openSheet(`<h3>Entrar</h3><p class="muted" style="margin-top:-6px">Tu cuenta de Supabase. La sesión se queda guardada en este dispositivo.</p>
+    <form id="loginf" class="loginf"><label>Correo<input id="lmail" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="lpass" type="password" autocomplete="current-password" required></label>
+    ${err?`<p class="lerr" role="alert">${esc(err)}</p>`:""}
+    <div class="sheet-actions"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn pri" type="submit">Entrar</button></div></form>`);
+  $("#loginf").onsubmit = async ev => {
+    ev.preventDefault(); const b = ev.target.querySelector("[type=submit]"); b.disabled = true; b.textContent = "Entrando…";
+    try{ await Cloud.signIn($("#lmail").value.trim(), $("#lpass").value); closeSheet(); toast("Sesión iniciada"); UC.state = "idle"; renderChar(); await cloudSync(); }
+    catch(e){ openLogin(navigator.onLine ? e.message : "Sin conexión: inténtalo con internet"); }
+  };
+}
 
 /* ---------------- backups ---------------- */
 function today(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; }
@@ -1032,6 +1224,7 @@ async function restoreFrom(file){
     if(d && d.definition && d.definition.id===CH.id) saveDef(d.definition);
     S=migrate(Object.assign(structuredClone(DEFAULT), st, {lastBackup:lb}));
     H("sistema","Restauraste un respaldo");
+    try{ localStorage.setItem(EVK, "0"); }catch(e){}
     save(); flush(); renderAll(); renderInv();
     toast("Respaldo restaurado", "Deshacer", ()=>{ S=JSON.parse(prev); save(); flush(); renderAll(); renderInv(); });
   }catch(e){ toast("Ese archivo no es un respaldo del companion"); }
@@ -1136,9 +1329,21 @@ function addLog(label,total,detail){
   save();
 }
 /* ---------------- history ---------------- */
+/* Solo se registra lo que pasa durante una sesión; marcas, niveles y avisos del sistema siempre */
+const H_ALWAYS = new Set(["sesion","resumen","nivel","sistema"]);
+function inSession(){
+  const h = S.history||[];
+  for(let i=h.length-1;i>=0;i--){ if(h[i].k==="sesion") return true; if(h[i].k==="resumen") return false; }
+  return false;
+}
+function sessionNum(){ return (S.history||[]).filter(e=>e.k==="sesion").length; }
 function H(k, text, detail){
   if(!Array.isArray(S.history)) S.history=[];
-  S.history.push({t:Date.now(), k, x:String(text), d:detail?String(detail):""});
+  if(!H_ALWAYS.has(k) && !inSession()){
+    if(!UI.offWarned){ UI.offWarned = true; setTimeout(()=>toast("Fuera de sesión: no se guarda en el historial", `Iniciar sesión ${sessionNum()+1}`, ()=>startSession()), 1600); }
+    return;
+  }
+  S.history.push({t:Date.now(), i:Date.now().toString(36)+Math.random().toString(36).slice(2,7), k, x:String(text), d:detail?String(detail):""});
   if(S.history.length>3000) S.history=S.history.slice(-3000);
   if(document.getElementById("v-historial")?.classList.contains("on")) queueMicrotask(renderHistory);
 }
@@ -1298,7 +1503,7 @@ function renderCombat(){
       <div class="econ" role="group" aria-label="Lo que te queda este turno">${eb("acc","","Acción")}${eb("bon","bon","Adicional")}${eb("rea","rea","Reacción")}<button class="eb mv ${used.mv||locked?"used":""}" data-act="econ" data-k="mv" aria-pressed="${!!used.mv}" ${locked?"disabled":""}>${esc(moveText())}</button></div>
       ${locked?`<span class="cb-lock">Pierdes el turno</span>`:""}
       <span class="cb-b"><button class="btn sm ${locked?"pri":""}" data-act="cturn">Terminar turno</button><button class="btn ghost sm" data-act="cmore" aria-label="Más opciones del combate">···</button></span></div>`
-    : `<div class="combar off"><span style="flex:1"><b class="cb-ex">Explorando</b><span class="muted cb-sub">Iniciativa ${sign(CH.init)} · Percepción pasiva ${CH.passive}</span></span><button class="btn ghost sm" data-act="cstart" data-i="0">Empezar combate</button><button class="btn pri sm" data-act="cstart" data-i="1">Tirar iniciativa y empezar</button></div>`;
+    : `<div class="combar off"><span style="flex:1"><b class="cb-ex">Explorando</b><span class="muted cb-sub">${inSession()?`Sesión ${sessionNum()} en curso`:`Fuera de sesión · <button class="lnk" data-act="hsess">Iniciar sesión ${sessionNum()+1}</button>`} · Iniciativa ${sign(CH.init)} · Percepción pasiva ${CH.passive}</span></span><button class="btn ghost sm" data-act="cstart" data-i="0">Empezar combate</button><button class="btn pri sm" data-act="cstart" data-i="1">Tirar iniciativa y empezar</button></div>`;
   const dying = S.hp===0;
   const hs = hpState();
   const undoOn = UI.undo && Date.now()-UI.undo.t < 12000;
@@ -1578,6 +1783,7 @@ function renderChar(){
   </div>`:""}
   ${journalCard()}
   ${levelsCard()}
+  ${cloudCard()}
   <div class="card">
     <h2>Respaldo</h2>
     <div class="drivebox"><div class="row spread"><b style="font:800 18px Alegreya,serif">Google Drive</b><span class="pp" style="background:var(--accent);color:var(--on,#fff)">Predeterminado</span></div>
@@ -1921,6 +2127,9 @@ function dayLabel(t){
   return d.toLocaleDateString("es-MX",{weekday:"long", day:"numeric", month:"long"});
 }
 function hhmm(t){ return new Date(t).toLocaleTimeString("es-MX",{hour:"2-digit", minute:"2-digit", hour12:false}); }
+function startSession(){
+  const n = sessionNum()+1; H("sesion", `Sesión ${n}`); save(); renderHistory(); renderCombat(); toast(`Sesión ${n} iniciada: todo queda en el historial`);
+}
 function renderHistory(){
   const box = document.getElementById("v-historial"); if(!box) return;
   const all = (S.history||[]).slice().reverse();
@@ -1934,15 +2143,15 @@ function renderHistory(){
     html+=`<div class="he k-${esc(e.k)}"><time>${hhmm(e.t)}</time><i></i><div>${esc(e.x)}${e.d?`<small>${esc(e.d)}</small>`:""}</div></div>`;
   }
   if(open) html+=`</div>`;
-  const sessions = (S.history||[]).filter(e=>e.k==="sesion").length;
+  const sessions = sessionNum(), live = inSession();
   box.innerHTML = `
   <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Historial de la partida</h2><span class="pp"><strong>${all.length}</strong> ${all.length===1?"acción":"acciones"}</span></div>
+  <div class="hlive ${live?"on":""}"><span><b>${live?`Sesión ${sessions} en curso`:"Fuera de sesión"}</b>${live?"Todo lo que hagas queda registrado.":"Lo que hagas no se registra. Inicia una sesión cuando empiece la partida."}</span>
+    ${live?`<button class="btn ghost sm" data-act="sessopen">Terminar sesión ${sessions}</button>`:`<button class="btn pri sm" data-act="hsess">Iniciar sesión ${sessions+1}</button>`}</div>
   <div class="hfil" role="group" aria-label="Filtrar historial">${HCATS.map(([k,l])=>`<button data-act="hf" data-k="${k}" aria-pressed="${UI.hf===k}">${l}</button>`).join("")}</div>
   ${html || `<div class="card"><p class="empty" style="margin:0;font-size:16px">${all.length?"No hay acciones de este tipo todavía.":"Aún no hay acciones. Todo lo que hagas en la partida aparecerá aquí: daño, curación, tiradas, conjuros, descansos, dinero y objetos."}</p></div>`}
   ${list.length>shown.length?`<button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="hmore">Ver ${Math.min(150,list.length-shown.length)} más</button>`:""}
   <div class="row" style="gap:8px;flex-wrap:wrap">
-    ${sessions?`<button class="btn ghost" style="flex:1" data-act="sessopen">Terminar sesión ${sessions}</button>`:""}
-    <button class="btn pri" style="flex:1" data-act="hsess">Iniciar sesión ${sessions+1}</button>
     ${all.length?`<button class="btn ghost" data-act="hclear">Borrar historial</button>`:""}
   </div>`;
 }
@@ -1957,7 +2166,7 @@ const HELP = [
   ["Inventario","","Dinero con botones para recibir y gastar (da el cambio solo) y tus objetos por categoría. Usa − y + para raciones, antorchas o aceite."],
   ["Personaje","","Personalidad, rasgos, competencias, historia, notas de la partida, respaldos y ajustes."],
   ["Botón de dados","","El botón morado flotante abre los dados libres (d4 a d20), con cantidad, modificador y tus últimas tiradas."],
-  ["Historial","","El ícono de reloj arriba muestra todo lo que pasó en la partida, por día. Usa Iniciar sesión para separar cada noche de juego."],
+  ["Historial","","El ícono de reloj arriba muestra lo que pasó en la partida, por día. Inicia una sesión al empezar a jugar y termínala al final: solo lo que haces durante una sesión queda en el historial (las subidas de nivel y los avisos de la app siempre)."],
   ["Inspiración heroica","","La estrella de arriba. Tócala cuando el DM te la dé y otra vez cuando la gastes."],
  ]},
  {t:"Tiradas y dados", sub:"Cómo se tira y se calcula", items:[
@@ -2304,7 +2513,13 @@ document.addEventListener("click", e=>{
     case "delchar":{
       openSheet(`<h3>Borrar a ${esc(CH.name)}</h3><p class="muted" style="margin-top:0">Se borran su hoja y su progreso de este dispositivo. No se puede deshacer; si quieres conservarlo, guarda antes un respaldo.</p>
         <button class="btn dmg" style="width:100%" data-act="delcharok">Borrar para siempre</button>`); break;}
-    case "delcharok":{ deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
+    case "cloudlogin": openLogin(); break;
+    case "snaps": openSnaps(); break;
+    case "snapask":{ const v=(UI.snaps||[]).find(x=>String(x.id)===el.dataset.id); openSheet(`<h3>¿Restaurar esta versión?</h3><p class="muted" style="margin-top:0">${esc(v.reason)} · ${new Date(v.created_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}. Antes se guarda una copia de cómo está ahora, por si quieres volver. El historial no cambia.</p><div class="sheet-actions"><button class="btn ghost" data-act="snaps">Volver</button><button class="btn pri" data-act="snapok" data-id="${v.id}">Restaurar</button></div>`); break;}
+    case "snapok": restoreSnap(el.dataset.id); break;
+    case "cloudnow": cloudSync().then(()=>toast(UC.state==="ok"?"Sincronizado":"No se pudo sincronizar")); break;
+    case "cloudout": Cloud.signOut().then(()=>{ UC.state="off"; setStatus(); renderChar(); toast("Sesión cerrada; todo sigue en este dispositivo"); }); break;
+    case "delcharok":{ if(Cloud.user()){ Cloud.remove(CLOUD_ID).catch(()=>{}); Cloud.clearEvents(CLOUD_ID).catch(()=>{}); Cloud.clearSnapshots(CLOUD_ID).catch(()=>{}); } deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
     case "acinfo":{
       const parts = S.effects.mageArmor ? ["Armadura de mago 13",`Destreza ${sign(CH.dexMod)}`] : [CH.acSourceEs, ...(CH.shield?["Escudo +2"]:[])];
       if(S.effects.shield) parts.push("Escudo +5");
@@ -2348,7 +2563,7 @@ document.addEventListener("click", e=>{
     case "sessopen": openSession(); break;
     case "sesscopy":{ const t=sessionText(sessionData(), $("#sessname")?.value.trim()); navigator.clipboard?.writeText(t).then(()=>toast("Resumen copiado")).catch(()=>toast("No se pudo copiar")); break;}
     case "sessshare":{ const t=sessionText(sessionData(), $("#sessname")?.value.trim()); if(navigator.share) navigator.share({title:`${CH.name} · resumen`, text:t}).catch(()=>{}); else navigator.clipboard?.writeText(t).then(()=>toast("Resumen copiado")); break;}
-    case "sessend":{ const sd=sessionData(), name=$("#sessname")?.value.trim(); H("resumen", `Resumen: ${name||`Sesión ${sd.num}`}`, sessionText(sd, name).split("\n").slice(1).join(" · ")); save(); closeSheet(); toast("Sesión terminada"); renderHistory(); if(S.autoBackup && Drive.configured()) driveBackup(true); break;}
+    case "sessend":{ const sd=sessionData(), name=$("#sessname")?.value.trim(); H("resumen", `Resumen: ${name||`Sesión ${sd.num}`}`, sessionText(sd, name).split("\n").slice(1).join(" · ")); save(); closeSheet(); toast("Sesión terminada"); renderHistory(); cloudSnap(`Fin de ${name||`la sesión ${sd.num}`}`); if(S.autoBackup && Drive.configured()) driveBackup(true); break;}
     case "jt": UI.jt=el.dataset.k; UI.jq=""; renderChar(); break;
     case "jnew": openJournal(null); break;
     case "jedit": openJournal(el.dataset.id); break;
@@ -2536,11 +2751,12 @@ document.addEventListener("click", e=>{
     case "gq":{ UI.hq=el.dataset.q; const i=$("#hq"); if(i){ i.value=UI.hq; renderHelpList(); i.scrollIntoView({block:"start", behavior:"smooth"}); } break;}
     case "hf": UI.hf=el.dataset.k; UI.hn=150; renderHistory(); break;
     case "hmore": UI.hn+=150; renderHistory(); break;
-    case "hsess":{ const n=(S.history||[]).filter(e=>e.k==="sesion").length+1; H("sesion", `Sesión ${n}`); save(); renderHistory(); toast(`Sesión ${n} iniciada`); break;}
+    case "hsess": startSession(); break;
     case "hclear":
       openSheet(`<h3>Borrar historial</h3><p class="muted" style="margin-top:0">Se borran todas las acciones registradas. Tu personaje no cambia.</p><button class="btn dmg" style="width:100%" data-act="dohclear">Borrar historial</button>`);
       break;
-    case "dohclear":{ const prev=S.history; S.history=[]; save(); renderHistory(); closeSheet(); toast("Historial borrado","Deshacer",()=>{ S.history=prev; save(); renderHistory(); }); break;}
+    case "dohclear":{ const prev=S.history; S.history=[]; save(); renderHistory(); closeSheet(); if(Cloud.user()) Cloud.clearEvents(CLOUD_ID).catch(()=>{});
+      toast("Historial borrado","Deshacer",()=>{ S.history=prev; localStorage.setItem(EVK,"0"); save(); renderHistory(); }); break;}
     case "restore": document.getElementById("restoreFile").click(); break;
     case "export":{
       const data = JSON.stringify(Object.assign({}, S, {log:[]}));
