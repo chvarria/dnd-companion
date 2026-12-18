@@ -254,6 +254,7 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
 .sheet.center.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
 .sheet.center .grab{display:none}
 .mamt{display:flex;gap:10px;align-items:stretch;margin:12px 0}
+.cats .cab{font-size:.82em;opacity:.65;letter-spacing:.04em;margin-left:2px}
 .mbal{color:var(--muted);margin:-4px 0 10px}.mbal b{color:var(--ink);font:800 20px "Alegreya",serif}
 .mamt .field{flex:1;margin:0}
 .mamt button{min-width:64px;font:800 20px "Alegreya",serif}
@@ -2547,7 +2548,7 @@ function moneySheet(){
   const k=UI.mcoin, name=(COINS.find(c=>c[0]===k)||[])[2]||k;
   const html=`<h3>Modificar dinero</h3>
     <div class="mbal">Tienes <b>${S.coins[k]}</b> ${esc(name)} · total ${fmtPo(purseValue())} gp</div>
-    <div class="cats">${COINS.map(([c,l,n])=>`<button data-act="mcoin" data-c="${c}" aria-pressed="${k===c}">${n}</button>`).join("")}</div>
+    <div class="cats">${COINS.map(([c,l,n])=>`<button data-act="mcoin" data-c="${c}" aria-pressed="${k===c}">${n} <span class="cab">${l}</span></button>`).join("")}</div>
     <div class="mamt"><button class="btn dmg" data-act="mstep" data-v="-1" aria-label="Gastar 1">−1</button>
     <input class="field" id="mamt" type="number" inputmode="numeric" min="1" placeholder="Otra cantidad" style="font-size:22px;font-weight:700;text-align:center">
     <button class="btn heal" data-act="mstep" data-v="1" aria-label="Recibir 1">+1</button></div>
