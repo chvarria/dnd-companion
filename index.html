@@ -255,6 +255,8 @@ nav.tabs a[aria-current="page"] svg{transform:translateY(-1px)}
 .sheet.center .grab{display:none}
 .mamt{display:flex;gap:10px;align-items:stretch;margin:12px 0}
 .cats .cab{font-size:.82em;opacity:.65;letter-spacing:.04em;margin-left:2px}
+.skdesc{color:var(--muted);font-size:15px;line-height:1.35;margin:4px auto 6px;max-width:34ch;text-align:center}
+.skdesc.l{text-align:left;max-width:none;margin:10px 0 0;font-size:15.5px}
 .mbal{color:var(--muted);margin:-4px 0 10px}.mbal b{color:var(--ink);font:800 20px "Alegreya",serif}
 .mamt .field{flex:1;margin:0}
 .mamt button{min-width:64px;font:800 20px "Alegreya",serif}
@@ -1405,11 +1407,13 @@ const slotIdx = () => Array.from({length:CH.slots},(_,i)=>i);
 /* ---------------- rolling ---------------- */
 const fm = mod => mod ? (mod>0 ? ` + ${mod}` : ` − ${Math.abs(mod)}`) : "";
 /* Modo de dados físicos: en vez de tirar, dice qué tirar y deja anotar el resultado */
+const SK_DESC = {"Acrobatics": "Mantener el equilibrio, caer bien, hacer piruetas o zafarte de un agarre.", "Arcana": "Saber de magia, conjuros, objetos mágicos, planos y criaturas mágicas.", "Athletics": "Trepar, saltar, nadar, empujar o agarrar a alguien por la fuerza.", "Deception": "Mentir de forma convincente, disfrazar tus intenciones o hacer trampa.", "History": "Recordar hechos del pasado: reinos, guerras, leyendas y personajes.", "Performance": "Cantar, actuar, tocar música o entretener a un público.", "Intimidation": "Amenazar o presionar a alguien para que haga lo que quieres.", "Investigation": "Buscar pistas, deducir cómo pasó algo o encontrar mecanismos ocultos.", "Sleight of Hand": "Robar bolsillos, esconder objetos o hacer trucos con las manos.", "Medicine": "Estabilizar a un moribundo o identificar una enfermedad o herida.", "Nature": "Saber sobre plantas, animales, terreno, clima y ciclos naturales.", "Perception": "Notar algo con los sentidos: ruidos, emboscadas o detalles fuera de lugar.", "Insight": "Leer a alguien: saber si miente o qué pretende de verdad.", "Persuasion": "Convencer con buenas razones, tacto o encanto.", "Religion": "Saber de dioses, cultos, ritos, símbolos sagrados y no muertos.", "Stealth": "Moverte sin ser visto ni oído, o esconderte.", "Survival": "Rastrear, orientarte, cazar o evitar peligros naturales.", "Animal Handling": "Calmar, entrenar o controlar a un animal o una montura."};
+const skDescHtml = () => { const t=UI.desc; UI.desc=null; return t?`<div class="skdesc">${esc(t)}</div>`:""; };
 function physInput(label){
   return S.diceLog ? `<div class="physin"><input id="physv" inputmode="numeric" placeholder="¿Qué sacaste? (total)" aria-label="Resultado de ${esc(label)}"><button class="btn pri" data-act="physlog" data-l="${esc(label)}">Anotar</button></div>` : "";
 }
 function physPrompt(label, formula, note, actions){
-  openSheet(`<div class="res"><div class="lbl">${esc(label)}</div>
+  openSheet(`<div class="res"><div class="lbl">${esc(label)}</div>${skDescHtml()}
     <div class="physk">TIRA CON TUS DADOS</div><div class="physf">${formula}</div>
     ${note?`<div class="note">${esc(note)}</div>`:""}</div>${actions||`<button class="btn ghost" style="width:100%;margin-top:12px" data-act="close">Listo</button>`}`, {center:true});
 }
@@ -1513,7 +1517,7 @@ function openSheet(html, opts={}){
 }
 function closeSheet(){ flushMoneyTaps(); $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); }
 function showResult(label,total,brk,note,cls,actions){
-  openSheet(`<div class="res"><div class="lbl">${esc(label)}</div>
+  openSheet(`<div class="res"><div class="lbl">${esc(label)}</div>${skDescHtml()}
     <div class="total pop ${cls}">${total}</div><div class="brk">${brk}</div>
     ${note?`<div class="note ${cls}">${esc(note)}</div>`:""}</div>${actions||""}`);
 }
@@ -2014,7 +2018,7 @@ function renderSkd(){
   if(r && i!=null){
     const k = skParts(i);
     const chips = `<span class="chip2">${k.ab.ab} ${sign(k.ab.m)}</span>${k.prof?`<span class="chip2 p">${k.tier} ${sign(k.prof)}</span>`:""}`;
-    const head = `<div class="skh"><div><div class="skn">${esc(k.n)} <span>${esc(k.en)}</span></div><div class="skc">${chips}</div></div>${seg}</div>`;
+    const head = `<div class="skh"><div><div class="skn">${esc(k.n)} <span>${esc(k.en)}</span></div><div class="skc">${chips}</div></div>${seg}</div><div class="skdesc l">${esc(SK_DESC[k.en]||"")}</div>`;
     if(r.phys) res = `${head}<div class="skbody"><div class="skf"><small>TIRA CON TUS DADOS</small><b>${d20Formula(r.v, S.mode)}</b>${S.mode!=="normal"?`<span>${S.mode==="ventaja"?"Tira 2d20 y quédate el mayor":"Tira 2d20 y quédate el menor"}</span>`:""}</div>${physInput(r.n)}</div>`;
     else res = `${head}<div class="skbody"><div class="skt ${r.crit?"crit":r.fum?"fum":""}">${r.total}</div><div class="skd2"><div>${r.brk}</div>${r.note?`<div class="skno">${esc(r.note)}</div>`:""}</div><button class="btn ghost" data-act="skroll" data-i="${i}">Tirar otra vez</button></div>`;
   }
@@ -2894,7 +2898,7 @@ document.addEventListener("click", e=>{
     case "mode": S.mode=el.dataset.m; save(); renderSkills(); updateCbar(); if(skdOpen()) renderSkd(); break;
     case "check":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Prueba de ${a.n}`, a.m, {kind:"check"}); break;}
     case "save":{ const a=ABIL.find(x=>x.k===el.dataset.k); rollD20(`Salvación de ${a.n}`, a.sv, {kind:"save", ab:a.k}); break;}
-    case "skill":{ const [n,,v]=SKILLS[+el.dataset.i]; rollD20(n, v, {kind:"check"}); break;}
+    case "skill":{ const [n,,v,,en]=SKILLS[+el.dataset.i]; UI.desc=SK_DESC[en]; rollD20(n, v, {kind:"check"}); break;}
     case "toggle":{ const id=el.dataset.id; UI.open[id]=!UI.open[id]; renderSpells(); if(S.combat) renderCombat(); break;}
     case "prep":{
       const id=el.dataset.id;
