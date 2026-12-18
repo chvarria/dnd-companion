@@ -580,16 +580,18 @@ header{flex-wrap:wrap}
   .toast{bottom:24px;left:120px}
   .cbar{left:calc(50% + 48px)}
   .sheet{max-width:720px;margin:0 auto}
-  .skd{top:0;left:auto;width:440px;max-height:none;border-radius:0;transform:translateX(105%);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px}
+  .skd{top:0;left:auto;width:min(720px,66vw);max-height:none;border-radius:0;transform:translateX(105%);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px}
   .skd .grab{display:none}
   .skd-hint{margin-bottom:8px}
-  .skd-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:auto}
-  .skr{min-height:30px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
-  .skr:first-child{border-top:0}
-  .skr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
-  .skr .nm{flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
-  .skr .vl{height:28px;font-size:20px}
-  .skr.on,.skr.on:nth-child(even){background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+  .skd-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column;grid-template-rows:repeat(9,auto);gap:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:auto}
+  .skr{min-height:44px;min-width:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:18px}
+  .skr:first-child,.skr:nth-child(10){border-top:0}
+  .skr:nth-child(-n+9){border-right:1px solid var(--line)}
+  .skr:nth-child(even):nth-child(-n+9),.skr:nth-child(odd):nth-child(n+10){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+  .skr .en{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+  .skr .nm{flex-direction:row;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .skr .vl{height:32px;min-width:54px;font-size:23px}
+  .skr.on,.skr.on:nth-child(n){background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
   /* resto de pantallas en horizontal */
   .view.on>*{min-width:0}
   #v-conjuros.on,#v-habilidades.on,#v-aprender.on,#v-inventario.on{display:grid;column-gap:16px;align-items:start}
