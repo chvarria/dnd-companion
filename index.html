@@ -632,6 +632,12 @@ header{flex-wrap:wrap}
 .loginf input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font:500 17px "Alegreya Sans",sans-serif;color:var(--ink)}
 .lerr{color:var(--blood)!important;font-weight:700;margin:0!important;font-size:14.5px}
 .lerr:empty{display:none}
+/* ---- sesión en curso ---- */
+.hlive{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:var(--surface-2);border:1px dashed var(--line)}
+.hlive.on{background:var(--moss-soft);border:1px solid color-mix(in srgb,var(--moss) 40%,transparent)}
+.hlive span{flex:1;font-size:14.5px;color:var(--muted)}
+.hlive b{display:block;font:800 17px "Alegreya",serif;color:var(--ink)}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer}
 /* ---- combate reorganizado ---- */
 .combar .econ{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .combar .eb{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 11px;border-radius:12px;border:1.5px solid #5f6d64;background:transparent;color:#f8faf5;font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
@@ -1323,8 +1329,20 @@ function addLog(label,total,detail){
   save();
 }
 /* ---------------- history ---------------- */
+/* Solo se registra lo que pasa durante una sesión; marcas, niveles y avisos del sistema siempre */
+const H_ALWAYS = new Set(["sesion","resumen","nivel","sistema"]);
+function inSession(){
+  const h = S.history||[];
+  for(let i=h.length-1;i>=0;i--){ if(h[i].k==="sesion") return true; if(h[i].k==="resumen") return false; }
+  return false;
+}
+function sessionNum(){ return (S.history||[]).filter(e=>e.k==="sesion").length; }
 function H(k, text, detail){
   if(!Array.isArray(S.history)) S.history=[];
+  if(!H_ALWAYS.has(k) && !inSession()){
+    if(!UI.offWarned){ UI.offWarned = true; setTimeout(()=>toast("Fuera de sesión: no se guarda en el historial", `Iniciar sesión ${sessionNum()+1}`, ()=>startSession()), 1600); }
+    return;
+  }
   S.history.push({t:Date.now(), i:Date.now().toString(36)+Math.random().toString(36).slice(2,7), k, x:String(text), d:detail?String(detail):""});
   if(S.history.length>3000) S.history=S.history.slice(-3000);
   if(document.getElementById("v-historial")?.classList.contains("on")) queueMicrotask(renderHistory);
@@ -1485,7 +1503,7 @@ function renderCombat(){
       <div class="econ" role="group" aria-label="Lo que te queda este turno">${eb("acc","","Acción")}${eb("bon","bon","Adicional")}${eb("rea","rea","Reacción")}<button class="eb mv ${used.mv||locked?"used":""}" data-act="econ" data-k="mv" aria-pressed="${!!used.mv}" ${locked?"disabled":""}>${esc(moveText())}</button></div>
       ${locked?`<span class="cb-lock">Pierdes el turno</span>`:""}
       <span class="cb-b"><button class="btn sm ${locked?"pri":""}" data-act="cturn">Terminar turno</button><button class="btn ghost sm" data-act="cmore" aria-label="Más opciones del combate">···</button></span></div>`
-    : `<div class="combar off"><span style="flex:1"><b class="cb-ex">Explorando</b><span class="muted cb-sub">Iniciativa ${sign(CH.init)} · Percepción pasiva ${CH.passive}</span></span><button class="btn ghost sm" data-act="cstart" data-i="0">Empezar combate</button><button class="btn pri sm" data-act="cstart" data-i="1">Tirar iniciativa y empezar</button></div>`;
+    : `<div class="combar off"><span style="flex:1"><b class="cb-ex">Explorando</b><span class="muted cb-sub">${inSession()?`Sesión ${sessionNum()} en curso`:`Fuera de sesión · <button class="lnk" data-act="hsess">Iniciar sesión ${sessionNum()+1}</button>`} · Iniciativa ${sign(CH.init)} · Percepción pasiva ${CH.passive}</span></span><button class="btn ghost sm" data-act="cstart" data-i="0">Empezar combate</button><button class="btn pri sm" data-act="cstart" data-i="1">Tirar iniciativa y empezar</button></div>`;
   const dying = S.hp===0;
   const hs = hpState();
   const undoOn = UI.undo && Date.now()-UI.undo.t < 12000;
@@ -2109,6 +2127,9 @@ function dayLabel(t){
   return d.toLocaleDateString("es-MX",{weekday:"long", day:"numeric", month:"long"});
 }
 function hhmm(t){ return new Date(t).toLocaleTimeString("es-MX",{hour:"2-digit", minute:"2-digit", hour12:false}); }
+function startSession(){
+  const n = sessionNum()+1; H("sesion", `Sesión ${n}`); save(); renderHistory(); renderCombat(); toast(`Sesión ${n} iniciada: todo queda en el historial`);
+}
 function renderHistory(){
   const box = document.getElementById("v-historial"); if(!box) return;
   const all = (S.history||[]).slice().reverse();
@@ -2122,15 +2143,15 @@ function renderHistory(){
     html+=`<div class="he k-${esc(e.k)}"><time>${hhmm(e.t)}</time><i></i><div>${esc(e.x)}${e.d?`<small>${esc(e.d)}</small>`:""}</div></div>`;
   }
   if(open) html+=`</div>`;
-  const sessions = (S.history||[]).filter(e=>e.k==="sesion").length;
+  const sessions = sessionNum(), live = inSession();
   box.innerHTML = `
   <div class="card-h" style="margin:2px 2px 12px"><h2 style="margin:0;font:700 24px 'Alegreya',serif">Historial de la partida</h2><span class="pp"><strong>${all.length}</strong> ${all.length===1?"acción":"acciones"}</span></div>
+  <div class="hlive ${live?"on":""}"><span><b>${live?`Sesión ${sessions} en curso`:"Fuera de sesión"}</b>${live?"Todo lo que hagas queda registrado.":"Lo que hagas no se registra. Inicia una sesión cuando empiece la partida."}</span>
+    ${live?`<button class="btn ghost sm" data-act="sessopen">Terminar sesión ${sessions}</button>`:`<button class="btn pri sm" data-act="hsess">Iniciar sesión ${sessions+1}</button>`}</div>
   <div class="hfil" role="group" aria-label="Filtrar historial">${HCATS.map(([k,l])=>`<button data-act="hf" data-k="${k}" aria-pressed="${UI.hf===k}">${l}</button>`).join("")}</div>
   ${html || `<div class="card"><p class="empty" style="margin:0;font-size:16px">${all.length?"No hay acciones de este tipo todavía.":"Aún no hay acciones. Todo lo que hagas en la partida aparecerá aquí: daño, curación, tiradas, conjuros, descansos, dinero y objetos."}</p></div>`}
   ${list.length>shown.length?`<button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="hmore">Ver ${Math.min(150,list.length-shown.length)} más</button>`:""}
   <div class="row" style="gap:8px;flex-wrap:wrap">
-    ${sessions?`<button class="btn ghost" style="flex:1" data-act="sessopen">Terminar sesión ${sessions}</button>`:""}
-    <button class="btn pri" style="flex:1" data-act="hsess">Iniciar sesión ${sessions+1}</button>
     ${all.length?`<button class="btn ghost" data-act="hclear">Borrar historial</button>`:""}
   </div>`;
 }
@@ -2145,7 +2166,7 @@ const HELP = [
   ["Inventario","","Dinero con botones para recibir y gastar (da el cambio solo) y tus objetos por categoría. Usa − y + para raciones, antorchas o aceite."],
   ["Personaje","","Personalidad, rasgos, competencias, historia, notas de la partida, respaldos y ajustes."],
   ["Botón de dados","","El botón morado flotante abre los dados libres (d4 a d20), con cantidad, modificador y tus últimas tiradas."],
-  ["Historial","","El ícono de reloj arriba muestra todo lo que pasó en la partida, por día. Usa Iniciar sesión para separar cada noche de juego."],
+  ["Historial","","El ícono de reloj arriba muestra lo que pasó en la partida, por día. Inicia una sesión al empezar a jugar y termínala al final: solo lo que haces durante una sesión queda en el historial (las subidas de nivel y los avisos de la app siempre)."],
   ["Inspiración heroica","","La estrella de arriba. Tócala cuando el DM te la dé y otra vez cuando la gastes."],
  ]},
  {t:"Tiradas y dados", sub:"Cómo se tira y se calcula", items:[
@@ -2730,7 +2751,7 @@ document.addEventListener("click", e=>{
     case "gq":{ UI.hq=el.dataset.q; const i=$("#hq"); if(i){ i.value=UI.hq; renderHelpList(); i.scrollIntoView({block:"start", behavior:"smooth"}); } break;}
     case "hf": UI.hf=el.dataset.k; UI.hn=150; renderHistory(); break;
     case "hmore": UI.hn+=150; renderHistory(); break;
-    case "hsess":{ const n=(S.history||[]).filter(e=>e.k==="sesion").length+1; H("sesion", `Sesión ${n}`); save(); renderHistory(); toast(`Sesión ${n} iniciada`); break;}
+    case "hsess": startSession(); break;
     case "hclear":
       openSheet(`<h3>Borrar historial</h3><p class="muted" style="margin-top:0">Se borran todas las acciones registradas. Tu personaje no cambia.</p><button class="btn dmg" style="width:100%" data-act="dohclear">Borrar historial</button>`);
       break;
