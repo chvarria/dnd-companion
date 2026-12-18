@@ -623,6 +623,15 @@ header{flex-wrap:wrap}
 .lonly{display:none}
 
 
+/* ---- cuenta y nube ---- */
+.acct{margin-top:22px;padding:16px 18px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+.acct h2{margin:0 0 6px;font:800 20px "Alegreya",serif}
+.acct p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.loginf{display:flex;flex-direction:column;gap:10px}
+.loginf label{display:flex;flex-direction:column;gap:4px;font:700 13px "Alegreya Sans",sans-serif;letter-spacing:.04em;color:var(--muted)}
+.loginf input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font:500 17px "Alegreya Sans",sans-serif;color:var(--ink)}
+.lerr{color:var(--blood)!important;font-weight:700;margin:0!important;font-size:14.5px}
+.lerr:empty{display:none}
 /* ---- combate reorganizado ---- */
 .combar .econ{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .combar .eb{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 11px;border-radius:12px;border:1.5px solid #5f6d64;background:transparent;color:#f8faf5;font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
@@ -774,6 +783,7 @@ header{flex-wrap:wrap}
 /* ---------------- data ---------------- */
 import { buildSheet } from "./app/sheet.js";
 import * as Drive from "./app/drive.js";
+import * as Cloud from "./app/cloud.js";
 const CID = new URLSearchParams(location.search).get("c");
 const getJSON = p => fetch(p).then(r=>{ if(!r.ok) throw new Error(p); return r.json(); });
 const SRD_FILES = ["classes","spells","species","backgrounds","feats","weapons","armor","items"];
@@ -802,8 +812,49 @@ async function renderPicker(){
     <p>Elige un personaje. Todo funciona sin conexión.</p>
     ${chars.map(c=>`<a class="pc" href="?c=${encodeURIComponent(c.id)}"><div class="sigil${c.portrait?" portrait":""}">${sigHTML(c)}</div><div><b>${e0(c.name)}</b><span>${e0(subOf(c))}</span></div></a>`).join("")}
     <a class="pc new" href="?new"><div class="sigil">+</div><div><b>Crear personaje</b><span>Paso a paso o al azar, con las reglas 2024</span></div></a>
+    ${Cloud.configured()?`<section class="acct" id="acct"></section>`:""}
   </main>`;
   regSW();
+  if(Cloud.configured()){ renderAcct(); if(Cloud.user() && navigator.onLine) syncAll(chars).then(n=>{ if(n.added) renderPicker(); renderAcct(n); }).catch(e=>renderAcct({error:e.message})); }
+}
+const stateKey = def => def.storage?.localStorageKey || `dnd-${def.id}`;
+const readState = def => { try{ return JSON.parse(localStorage.getItem(stateKey(def))||"null"); }catch(e){ return null; } };
+/** Portada: sube lo local que sea más nuevo, baja lo remoto más nuevo y trae personajes creados en otro dispositivo */
+async function syncAll(chars){
+  const rows = await Cloud.list(), byId = Object.fromEntries(rows.map(r=>[r.id,r]));
+  let up=0, down=0, added=0;
+  for(const r of rows){
+    if(r.definition && !chars.some(c=>c.id===r.id)){ saveDef(r.definition); added++; }
+  }
+  const all = [...chars, ...rows.filter(r=>r.definition && !chars.some(c=>c.id===r.id)).map(r=>r.definition)];
+  for(const def of all){
+    const local = readState(def), row = byId[def.id], custom = !!listDefs()[def.id];
+    const lt = local?.updatedAt||0, rt = Cloud.remoteTime(row);
+    if(row && rt > lt + 1000 && row.state){ try{ localStorage.setItem(stateKey(def), JSON.stringify(row.state)); }catch(e){} if(row.definition && custom) saveDef(row.definition); down++; }
+    else if(local && lt && (!row || lt > rt + 1000)){ await Cloud.put(def.id, local, custom ? listDefs()[def.id] : null); up++; }
+    else if(!row && custom){ await Cloud.put(def.id, local || {updatedAt: Date.now()}, listDefs()[def.id]); up++; }
+  }
+  localStorage.setItem("dnd-cloud-last", String(Date.now()));
+  return {up, down, added};
+}
+function renderAcct(info={}){
+  const el = document.getElementById("acct"); if(!el) return;
+  const u = Cloud.user(), last = +localStorage.getItem("dnd-cloud-last")||0;
+  if(!u){
+    el.innerHTML = `<h2>Cuenta</h2><p>Entra para guardar tus personajes en la nube y abrirlos en cualquier dispositivo.</p>
+      <form id="loginf" class="loginf"><label>Correo<input id="lmail" type="email" autocomplete="username" required></label>
+      <label>Contraseña<input id="lpass" type="password" autocomplete="current-password" required></label>
+      <button class="btn pri" type="submit">Entrar</button><p class="lerr" id="lerr" role="alert">${e0(info.error||"")}</p></form>`;
+    el.querySelector("#loginf").onsubmit = async ev => {
+      ev.preventDefault(); const b = ev.target.querySelector("button"); b.disabled = true; b.textContent = "Entrando…";
+      try{ await Cloud.signIn(el.querySelector("#lmail").value.trim(), el.querySelector("#lpass").value); renderPicker(); }
+      catch(e){ renderAcct({error: navigator.onLine ? e.message : "Sin conexión: inténtalo con internet"}); }
+    };
+    return;
+  }
+  const msg = info.error ? `No se pudo sincronizar: ${e0(info.error)}` : info.up!=null ? `Sincronizado: ${info.up} subido(s), ${info.down} bajado(s)${info.added?`, ${info.added} nuevo(s)`:""}.` : !navigator.onLine ? "Sin conexión: se sincroniza al volver el internet." : last ? `Última sincronización: ${new Date(last).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}.` : "Sincronizando…";
+  el.innerHTML = `<h2>Cuenta</h2><p>Conectado como <b>${e0(u.email)}</b>. ${msg}</p><button class="btn ghost sm" id="lout">Cerrar sesión</button>`;
+  el.querySelector("#lout").onclick = async () => { await Cloud.signOut(); renderPicker(); };
 }
 if(new URLSearchParams(location.search).has("new")){
   const [srd, es, shared, W] = await Promise.all([loadSRD(), getJSON("data/i18n/es.json"), getJSON("data/custom/shared.json").catch(()=>({})), import("./app/wizard.js")]);
@@ -950,6 +1001,7 @@ async function idbPut(v){
 }
 function save(){
   S.updatedAt = Date.now();
+  if(typeof cloudQueue==="function") cloudQueue();
   if(typeof updateCbar==="function") queueMicrotask(updateCbar);
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   clearTimeout(saveTimer);
@@ -964,9 +1016,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 window.addEventListener("pagehide", flush);
 function setStatus(){
   const el=document.getElementById("sync");
-  if(el) el.textContent = idbOk ? "Guardado en este dispositivo, funciona sin conexión" : "Guardado en el almacenamiento básico del navegador";
+  if(el) el.textContent = (idbOk ? "Guardado en este dispositivo, funciona sin conexión" : "Guardado en el almacenamiento básico del navegador") + (typeof cloudLine==="function" && cloudLine() ? ` · ${cloudLine()}` : "");
 }
-(async function initStorage(){
+const STORAGE_READY = (async function initStorage(){
   try{
     const r = await idbGet();
     if(r && (r.updatedAt||0) > (S.updatedAt||0)){
@@ -989,6 +1041,70 @@ function setStatus(){
   if(!document.activeElement || !["notes","jq"].includes(document.activeElement.id)) renderChar();
   renderBackupBanner();
 })();
+/* ---------------- nube (Supabase) ---------------- */
+const CLOUD_ID = DEF.id;
+const cloudDef = () => CH.custom ? (listDefs()[CLOUD_ID] || BASE_DEF) : null;
+var UC = {state: Cloud.user() ? "idle" : "off", at: 0, err: "", timer: null};
+function cloudQueue(){
+  if(!Cloud.configured() || !Cloud.user() || !UC) return;
+  UC.state = navigator.onLine ? "pending" : "offline";
+  clearTimeout(UC.timer); UC.timer = setTimeout(cloudPush, 3000);
+}
+async function cloudPush(){
+  clearTimeout(UC.timer);
+  if(!Cloud.user()) { UC.state = "off"; return setStatus(); }
+  if(!navigator.onLine){ UC.state = "offline"; return setStatus(); }
+  try{ await Cloud.put(CLOUD_ID, JSON.parse(JSON.stringify(S)), cloudDef()); UC.state = "ok"; UC.at = Date.now(); UC.err = ""; }
+  catch(e){ UC.state = Cloud.user() ? "error" : "off"; UC.err = e.message; }
+  setStatus(); if(document.getElementById("cloudcard")) renderChar();
+}
+/** Al abrir: si la nube tiene algo más nuevo se adopta; si lo local es más nuevo, se sube */
+async function cloudSync(){
+  if(!Cloud.configured() || !Cloud.user() || !navigator.onLine) { setStatus(); return; }
+  try{
+    const row = await Cloud.get(CLOUD_ID), rt = Cloud.remoteTime(row);
+    if(row?.state && rt > (S.updatedAt||0) + 1000){
+      const defChanged = CH.custom && row.definition && JSON.stringify(row.definition) !== JSON.stringify(listDefs()[CLOUD_ID]);
+      if(defChanged) saveDef(row.definition);
+      S = migrate(Object.assign(structuredClone(DEFAULT), row.state));
+      try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+      await idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{});
+      if(defChanged || JSON.stringify(S.progress||[]) !== JSON.stringify(PROGRESS_AT_BOOT)){ location.reload(); return; }
+      UC.state = "ok"; UC.at = Date.now(); renderAll(); renderInv(); toast("Se trajo la versión más reciente de la nube");
+    } else if(!row || (S.updatedAt||0) > rt + 1000){ await cloudPush(); return; }
+    else { UC.state = "ok"; UC.at = Date.now(); }
+  }catch(e){ UC.state = Cloud.user() ? "error" : "off"; UC.err = e.message; }
+  setStatus(); if(document.getElementById("cloudcard")) renderChar();
+}
+STORAGE_READY.then(cloudSync);
+window.addEventListener("online", ()=>{ if(Cloud.user() && ["offline","pending","error"].includes(UC.state)) cloudPush(); });
+function cloudLine(){
+  if(!Cloud.configured() || !UC) return "";
+  if(!Cloud.user()) return "Sin cuenta: solo en este dispositivo.";
+  return {pending:"Subiendo a la nube…", offline:"Sin conexión: se sube a la nube al volver el internet.", error:`No se pudo subir a la nube (${UC.err}).`,
+    ok:`En la nube · ${UC.at?new Date(UC.at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}):""}`, idle:"Conectando con la nube…"}[UC.state] || "";
+}
+function cloudCard(){
+  if(!Cloud.configured()) return "";
+  const u = Cloud.user();
+  return `<div class="card" id="cloudcard"><div class="card-h"><h2>Cuenta y nube</h2>${u?`<span class="pp">${UC.state==="ok"?"Sincronizado":UC.state==="error"?"Con error":UC.state==="offline"?"Sin conexión":"Pendiente"}</span>`:""}</div>
+    ${u ? `<p style="margin:0 0 12px;font-size:15px">Conectado como <b>${esc(u.email)}</b>. ${esc(cloudLine())}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="cloudnow">Sincronizar ahora</button><button class="btn ghost sm" data-act="cloudout">Cerrar sesión</button></div>`
+    : `<p style="margin:0 0 12px;font-size:15px">Entra con tu cuenta para guardar a ${esc(CH.name)} en la nube y abrirlo en cualquier dispositivo. Sigue funcionando sin conexión.</p>
+      <button class="btn pri sm" data-act="cloudlogin">Entrar</button>`}</div>`;
+}
+function openLogin(err=""){
+  openSheet(`<h3>Entrar</h3><p class="muted" style="margin-top:-6px">Tu cuenta de Supabase. La sesión se queda guardada en este dispositivo.</p>
+    <form id="loginf" class="loginf"><label>Correo<input id="lmail" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="lpass" type="password" autocomplete="current-password" required></label>
+    ${err?`<p class="lerr" role="alert">${esc(err)}</p>`:""}
+    <div class="sheet-actions"><button class="btn ghost" type="button" data-act="close">Cancelar</button><button class="btn pri" type="submit">Entrar</button></div></form>`);
+  $("#loginf").onsubmit = async ev => {
+    ev.preventDefault(); const b = ev.target.querySelector("[type=submit]"); b.disabled = true; b.textContent = "Entrando…";
+    try{ await Cloud.signIn($("#lmail").value.trim(), $("#lpass").value); closeSheet(); toast("Sesión iniciada"); UC.state = "idle"; renderChar(); await cloudSync(); }
+    catch(e){ openLogin(navigator.onLine ? e.message : "Sin conexión: inténtalo con internet"); }
+  };
+}
 
 /* ---------------- backups ---------------- */
 function today(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; }
@@ -1578,6 +1694,7 @@ function renderChar(){
   </div>`:""}
   ${journalCard()}
   ${levelsCard()}
+  ${cloudCard()}
   <div class="card">
     <h2>Respaldo</h2>
     <div class="drivebox"><div class="row spread"><b style="font:800 18px Alegreya,serif">Google Drive</b><span class="pp" style="background:var(--accent);color:var(--on,#fff)">Predeterminado</span></div>
@@ -2304,7 +2421,10 @@ document.addEventListener("click", e=>{
     case "delchar":{
       openSheet(`<h3>Borrar a ${esc(CH.name)}</h3><p class="muted" style="margin-top:0">Se borran su hoja y su progreso de este dispositivo. No se puede deshacer; si quieres conservarlo, guarda antes un respaldo.</p>
         <button class="btn dmg" style="width:100%" data-act="delcharok">Borrar para siempre</button>`); break;}
-    case "delcharok":{ deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
+    case "cloudlogin": openLogin(); break;
+    case "cloudnow": cloudSync().then(()=>toast(UC.state==="ok"?"Sincronizado":"No se pudo sincronizar")); break;
+    case "cloudout": Cloud.signOut().then(()=>{ UC.state="off"; setStatus(); renderChar(); toast("Sesión cerrada; todo sigue en este dispositivo"); }); break;
+    case "delcharok":{ if(Cloud.user()) Cloud.remove(CLOUD_ID).catch(()=>{}); deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
     case "acinfo":{
       const parts = S.effects.mageArmor ? ["Armadura de mago 13",`Destreza ${sign(CH.dexMod)}`] : [CH.acSourceEs, ...(CH.shield?["Escudo +2"]:[])];
       if(S.effects.shield) parts.push("Escudo +5");
