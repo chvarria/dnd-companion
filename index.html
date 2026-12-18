@@ -830,8 +830,12 @@ async function syncAll(chars){
   for(const def of all){
     const local = readState(def), row = byId[def.id], custom = !!listDefs()[def.id];
     const lt = local?.updatedAt||0, rt = Cloud.remoteTime(row);
-    if(row && rt > lt + 1000 && row.state){ try{ localStorage.setItem(stateKey(def), JSON.stringify(row.state)); }catch(e){} if(row.definition && custom) saveDef(row.definition); down++; }
-    else if(local && lt && (!row || lt > rt + 1000)){ await Cloud.put(def.id, local, custom ? listDefs()[def.id] : null); up++; }
+    if(local?.history?.length){
+      const ptrK = `dnd-cloud-ev-${def.id}`, ptr = +localStorage.getItem(ptrK)||0, fresh = local.history.filter(e=>e.t>=ptr);
+      if(fresh.length){ await Cloud.pushEvents(def.id, fresh); localStorage.setItem(ptrK, String(Math.max(...fresh.map(e=>e.t)))); }
+    }
+    if(row && rt > lt + 1000 && row.state){ try{ localStorage.setItem(stateKey(def), JSON.stringify({...row.state, history: local?.history || []})); }catch(e){} if(row.definition && custom) saveDef(row.definition); down++; }
+    else if(local && lt && (!row || lt > rt + 1000)){ await Cloud.put(def.id, {...local, history: []}, custom ? listDefs()[def.id] : null); localStorage.setItem(`dnd-cloud-push-${def.id}`, String(lt)); up++; }
     else if(!row && custom){ await Cloud.put(def.id, local || {updatedAt: Date.now()}, listDefs()[def.id]); up++; }
   }
   localStorage.setItem("dnd-cloud-last", String(Date.now()));
@@ -858,7 +862,21 @@ function renderAcct(info={}){
 }
 if(new URLSearchParams(location.search).has("new")){
   const [srd, es, shared, W] = await Promise.all([loadSRD(), getJSON("data/i18n/es.json"), getJSON("data/custom/shared.json").catch(()=>({})), import("./app/wizard.js")]);
-  W.startWizard({ srd, es, shared, onSave: def => { saveDef(def); location.href = `?c=${encodeURIComponent(def.id)}`; } });
+  const DK = "dnd-companion-draft";
+  if(Cloud.user() && navigator.onLine){
+    try{ const r = await Promise.race([Cloud.getSetting("wizard-draft"), new Promise(res=>setTimeout(res,2500))]);
+      const local = JSON.parse(localStorage.getItem(DK)||"null");
+      if(r?.value?.d && (!local || (local.at||0) < r.at - 1000)) localStorage.setItem(DK, JSON.stringify(r.value)); }catch(e){}
+  }
+  let draftTimer = null;
+  const onDraft = v => { if(!Cloud.user()) return; clearTimeout(draftTimer); draftTimer = setTimeout(()=>{ if(navigator.onLine) Cloud.setSetting("wizard-draft", v, v.at).catch(()=>{}); }, 2000); };
+  W.startWizard({ srd, es, shared, onDraft, onSave: async def => {
+    clearTimeout(draftTimer); saveDef(def);
+    if(Cloud.user() && navigator.onLine){
+      await Promise.race([Promise.all([Cloud.put(def.id, {updatedAt: Date.now()}, def), Cloud.deleteSetting("wizard-draft")]).catch(()=>{}), new Promise(res=>setTimeout(res,3000))]);
+    }
+    location.href = `?c=${encodeURIComponent(def.id)}`;
+  } });
   regSW(); await new Promise(()=>{});
 }
 if(!CID){ await renderPicker(); await new Promise(()=>{}); /* la portada no carga la hoja */ }
@@ -1050,11 +1068,39 @@ function cloudQueue(){
   UC.state = navigator.onLine ? "pending" : "offline";
   clearTimeout(UC.timer); UC.timer = setTimeout(cloudPush, 3000);
 }
+const EVK = `dnd-cloud-ev-${CLOUD_ID}`, EVPK = `dnd-cloud-evp-${CLOUD_ID}`, PUSHK = `dnd-cloud-push-${CLOUD_ID}`, SNK = `dnd-cloud-snap-${CLOUD_ID}`;
+/** El estado viaja sin historial: el historial va entrada por entrada en la tabla events */
+const cloudState = () => ({...JSON.parse(JSON.stringify(S)), history: []});
+function writeLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{}); }
+async function pushEvents(){
+  const ptr = +localStorage.getItem(EVK)||0, fresh = (S.history||[]).filter(e=>e.t>=ptr);
+  if(!fresh.length) return;
+  await Cloud.pushEvents(CLOUD_ID, fresh);
+  localStorage.setItem(EVK, String(Math.max(...fresh.map(e=>e.t))));
+}
+async function pullEvents(){
+  const ptr = +localStorage.getItem(EVPK)||0, remote = await Cloud.getEvents(CLOUD_ID, ptr);
+  if(!remote.length) return 0;
+  const have = new Set((S.history||[]).map(Cloud.eventUid)), add = remote.filter(e=>!have.has(e.i));
+  if(add.length){ S.history = [...(S.history||[]), ...add].sort((a,b)=>a.t-b.t).slice(-3000); writeLocal(); }
+  localStorage.setItem(EVPK, String(Math.max(...remote.map(e=>e.t))));
+  return add.length;
+}
+function cloudSnap(reason){
+  if(!Cloud.user() || !navigator.onLine) return Promise.resolve();
+  return Cloud.snapshot(CLOUD_ID, cloudState(), cloudDef(), reason).then(()=>Cloud.pruneSnapshots(CLOUD_ID)).catch(()=>{});
+}
 async function cloudPush(){
   clearTimeout(UC.timer);
   if(!Cloud.user()) { UC.state = "off"; return setStatus(); }
   if(!navigator.onLine){ UC.state = "offline"; return setStatus(); }
-  try{ await Cloud.put(CLOUD_ID, JSON.parse(JSON.stringify(S)), cloudDef()); UC.state = "ok"; UC.at = Date.now(); UC.err = ""; }
+  try{
+    await pushEvents();
+    await Cloud.put(CLOUD_ID, cloudState(), cloudDef());
+    localStorage.setItem(PUSHK, String(S.updatedAt||0));
+    UC.state = "ok"; UC.at = Date.now(); UC.err = "";
+    if(localStorage.getItem(SNK) !== today()){ localStorage.setItem(SNK, today()); cloudSnap("Copia diaria"); }
+  }
   catch(e){ UC.state = Cloud.user() ? "error" : "off"; UC.err = e.message; }
   setStatus(); if(document.getElementById("cloudcard")) renderChar();
 }
@@ -1062,17 +1108,22 @@ async function cloudPush(){
 async function cloudSync(){
   if(!Cloud.configured() || !Cloud.user() || !navigator.onLine) { setStatus(); return; }
   try{
+    const added = await pullEvents();
     const row = await Cloud.get(CLOUD_ID), rt = Cloud.remoteTime(row);
     if(row?.state && rt > (S.updatedAt||0) + 1000){
       const defChanged = CH.custom && row.definition && JSON.stringify(row.definition) !== JSON.stringify(listDefs()[CLOUD_ID]);
+      if((S.updatedAt||0) > (+localStorage.getItem(PUSHK)||0) + 1000) await cloudSnap("Antes de traer la versión de la nube");
       if(defChanged) saveDef(row.definition);
+      const hist = S.history;
       S = migrate(Object.assign(structuredClone(DEFAULT), row.state));
+      S.history = hist;
+      localStorage.setItem(PUSHK, String(S.updatedAt||0));
       try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
       await idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{});
       if(defChanged || JSON.stringify(S.progress||[]) !== JSON.stringify(PROGRESS_AT_BOOT)){ location.reload(); return; }
       UC.state = "ok"; UC.at = Date.now(); renderAll(); renderInv(); toast("Se trajo la versión más reciente de la nube");
     } else if(!row || (S.updatedAt||0) > rt + 1000){ await cloudPush(); return; }
-    else { UC.state = "ok"; UC.at = Date.now(); }
+    else { UC.state = "ok"; UC.at = Date.now(); await pushEvents(); if(added && location.hash==="#historial") renderHistory(); }
   }catch(e){ UC.state = Cloud.user() ? "error" : "off"; UC.err = e.message; }
   setStatus(); if(document.getElementById("cloudcard")) renderChar();
 }
@@ -1089,9 +1140,28 @@ function cloudCard(){
   const u = Cloud.user();
   return `<div class="card" id="cloudcard"><div class="card-h"><h2>Cuenta y nube</h2>${u?`<span class="pp">${UC.state==="ok"?"Sincronizado":UC.state==="error"?"Con error":UC.state==="offline"?"Sin conexión":"Pendiente"}</span>`:""}</div>
     ${u ? `<p style="margin:0 0 12px;font-size:15px">Conectado como <b>${esc(u.email)}</b>. ${esc(cloudLine())}</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="cloudnow">Sincronizar ahora</button><button class="btn ghost sm" data-act="cloudout">Cerrar sesión</button></div>`
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="cloudnow">Sincronizar ahora</button><button class="btn ghost sm" data-act="snaps">Versiones guardadas</button><button class="btn ghost sm" data-act="cloudout">Cerrar sesión</button></div>`
     : `<p style="margin:0 0 12px;font-size:15px">Entra con tu cuenta para guardar a ${esc(CH.name)} en la nube y abrirlo en cualquier dispositivo. Sigue funcionando sin conexión.</p>
       <button class="btn pri sm" data-act="cloudlogin">Entrar</button>`}</div>`;
+}
+const snapLevel = st => Math.max(BASE_DEF.level||1, ...(st?.progress||[]).map(p=>p.level));
+async function openSnaps(){
+  openSheet(`<h3>Versiones guardadas</h3><p class="muted">Cargando…</p>`);
+  try{ UI.snaps = await Cloud.listSnapshots(CLOUD_ID) || []; }
+  catch(e){ openSheet(`<h3>Versiones guardadas</h3><p class="muted">No se pudieron cargar: ${esc(e.message)}</p>`); return; }
+  openSheet(`<h3>Versiones guardadas</h3><p class="muted" style="margin-top:-6px">Una al día, una al terminar cada sesión y una antes de cada cambio grande. Se guardan las últimas 30.</p>
+    ${UI.snaps.length ? UI.snaps.map(v=>`<div class="opt"><div>${esc(v.reason)}<small>${new Date(v.created_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})} · nivel ${snapLevel(v.state)} · HP ${v.state?.hp ?? "?"}/${v.state?.hpMax ?? "?"} · ${v.state?.xp ?? 0} XP</small></div><button class="btn ghost sm" data-act="snapask" data-id="${v.id}">Restaurar</button></div>`).join("")
+      : `<p class="muted">Aún no hay versiones. Se crea la primera al sincronizar hoy.</p>`}`);
+}
+async function restoreSnap(id){
+  const v = (UI.snaps||[]).find(x=>String(x.id)===String(id)); if(!v) return;
+  await cloudSnap("Antes de restaurar una versión");
+  const hist = S.history, lb = S.lastBackup;
+  S = migrate(Object.assign(structuredClone(DEFAULT), v.state, {lastBackup: lb})); S.history = hist;
+  H("sistema", "Restauraste una versión guardada", `${v.reason} · ${new Date(v.created_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}`);
+  save(); await flush(); closeSheet();
+  if(JSON.stringify(S.progress||[]) !== JSON.stringify(PROGRESS_AT_BOOT)){ await cloudPush(); location.reload(); return; }
+  renderAll(); renderInv(); toast("Versión restaurada");
 }
 function openLogin(err=""){
   openSheet(`<h3>Entrar</h3><p class="muted" style="margin-top:-6px">Tu cuenta de Supabase. La sesión se queda guardada en este dispositivo.</p>
@@ -1148,6 +1218,7 @@ async function restoreFrom(file){
     if(d && d.definition && d.definition.id===CH.id) saveDef(d.definition);
     S=migrate(Object.assign(structuredClone(DEFAULT), st, {lastBackup:lb}));
     H("sistema","Restauraste un respaldo");
+    try{ localStorage.setItem(EVK, "0"); }catch(e){}
     save(); flush(); renderAll(); renderInv();
     toast("Respaldo restaurado", "Deshacer", ()=>{ S=JSON.parse(prev); save(); flush(); renderAll(); renderInv(); });
   }catch(e){ toast("Ese archivo no es un respaldo del companion"); }
@@ -1254,7 +1325,7 @@ function addLog(label,total,detail){
 /* ---------------- history ---------------- */
 function H(k, text, detail){
   if(!Array.isArray(S.history)) S.history=[];
-  S.history.push({t:Date.now(), k, x:String(text), d:detail?String(detail):""});
+  S.history.push({t:Date.now(), i:Date.now().toString(36)+Math.random().toString(36).slice(2,7), k, x:String(text), d:detail?String(detail):""});
   if(S.history.length>3000) S.history=S.history.slice(-3000);
   if(document.getElementById("v-historial")?.classList.contains("on")) queueMicrotask(renderHistory);
 }
@@ -2422,9 +2493,12 @@ document.addEventListener("click", e=>{
       openSheet(`<h3>Borrar a ${esc(CH.name)}</h3><p class="muted" style="margin-top:0">Se borran su hoja y su progreso de este dispositivo. No se puede deshacer; si quieres conservarlo, guarda antes un respaldo.</p>
         <button class="btn dmg" style="width:100%" data-act="delcharok">Borrar para siempre</button>`); break;}
     case "cloudlogin": openLogin(); break;
+    case "snaps": openSnaps(); break;
+    case "snapask":{ const v=(UI.snaps||[]).find(x=>String(x.id)===el.dataset.id); openSheet(`<h3>¿Restaurar esta versión?</h3><p class="muted" style="margin-top:0">${esc(v.reason)} · ${new Date(v.created_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}. Antes se guarda una copia de cómo está ahora, por si quieres volver. El historial no cambia.</p><div class="sheet-actions"><button class="btn ghost" data-act="snaps">Volver</button><button class="btn pri" data-act="snapok" data-id="${v.id}">Restaurar</button></div>`); break;}
+    case "snapok": restoreSnap(el.dataset.id); break;
     case "cloudnow": cloudSync().then(()=>toast(UC.state==="ok"?"Sincronizado":"No se pudo sincronizar")); break;
     case "cloudout": Cloud.signOut().then(()=>{ UC.state="off"; setStatus(); renderChar(); toast("Sesión cerrada; todo sigue en este dispositivo"); }); break;
-    case "delcharok":{ if(Cloud.user()) Cloud.remove(CLOUD_ID).catch(()=>{}); deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
+    case "delcharok":{ if(Cloud.user()){ Cloud.remove(CLOUD_ID).catch(()=>{}); Cloud.clearEvents(CLOUD_ID).catch(()=>{}); Cloud.clearSnapshots(CLOUD_ID).catch(()=>{}); } deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
     case "acinfo":{
       const parts = S.effects.mageArmor ? ["Armadura de mago 13",`Destreza ${sign(CH.dexMod)}`] : [CH.acSourceEs, ...(CH.shield?["Escudo +2"]:[])];
       if(S.effects.shield) parts.push("Escudo +5");
@@ -2468,7 +2542,7 @@ document.addEventListener("click", e=>{
     case "sessopen": openSession(); break;
     case "sesscopy":{ const t=sessionText(sessionData(), $("#sessname")?.value.trim()); navigator.clipboard?.writeText(t).then(()=>toast("Resumen copiado")).catch(()=>toast("No se pudo copiar")); break;}
     case "sessshare":{ const t=sessionText(sessionData(), $("#sessname")?.value.trim()); if(navigator.share) navigator.share({title:`${CH.name} · resumen`, text:t}).catch(()=>{}); else navigator.clipboard?.writeText(t).then(()=>toast("Resumen copiado")); break;}
-    case "sessend":{ const sd=sessionData(), name=$("#sessname")?.value.trim(); H("resumen", `Resumen: ${name||`Sesión ${sd.num}`}`, sessionText(sd, name).split("\n").slice(1).join(" · ")); save(); closeSheet(); toast("Sesión terminada"); renderHistory(); if(S.autoBackup && Drive.configured()) driveBackup(true); break;}
+    case "sessend":{ const sd=sessionData(), name=$("#sessname")?.value.trim(); H("resumen", `Resumen: ${name||`Sesión ${sd.num}`}`, sessionText(sd, name).split("\n").slice(1).join(" · ")); save(); closeSheet(); toast("Sesión terminada"); renderHistory(); cloudSnap(`Fin de ${name||`la sesión ${sd.num}`}`); if(S.autoBackup && Drive.configured()) driveBackup(true); break;}
     case "jt": UI.jt=el.dataset.k; UI.jq=""; renderChar(); break;
     case "jnew": openJournal(null); break;
     case "jedit": openJournal(el.dataset.id); break;
@@ -2660,7 +2734,8 @@ document.addEventListener("click", e=>{
     case "hclear":
       openSheet(`<h3>Borrar historial</h3><p class="muted" style="margin-top:0">Se borran todas las acciones registradas. Tu personaje no cambia.</p><button class="btn dmg" style="width:100%" data-act="dohclear">Borrar historial</button>`);
       break;
-    case "dohclear":{ const prev=S.history; S.history=[]; save(); renderHistory(); closeSheet(); toast("Historial borrado","Deshacer",()=>{ S.history=prev; save(); renderHistory(); }); break;}
+    case "dohclear":{ const prev=S.history; S.history=[]; save(); renderHistory(); closeSheet(); if(Cloud.user()) Cloud.clearEvents(CLOUD_ID).catch(()=>{});
+      toast("Historial borrado","Deshacer",()=>{ S.history=prev; localStorage.setItem(EVK,"0"); save(); renderHistory(); }); break;}
     case "restore": document.getElementById("restoreFile").click(); break;
     case "export":{
       const data = JSON.stringify(Object.assign({}, S, {log:[]}));

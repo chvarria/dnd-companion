@@ -85,3 +85,45 @@ export function put(id, state, definition = null) {
 }
 export const remove = id => rest(`characters?id=eq.${q(id)}`, { method: "DELETE" });
 export const remoteTime = row => (row?.updated_at ? Date.parse(row.updated_at) : 0);
+
+/* ---------------- historial (tabla events) ---------------- */
+const djb = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+/** Id estable de una entrada del historial; las viejas no traen uno y se calcula de su contenido */
+export const eventUid = e => e.i || `${e.t}-${djb(`${e.k}|${e.x}|${e.d || ""}`)}`;
+export async function pushEvents(characterId, entries) {
+  for (let i = 0; i < entries.length; i += 500) {
+    const rows = entries.slice(i, i + 500).map(e => ({ owner: sess?.user?.id, character_id: characterId, uid: eventUid(e),
+      t: new Date(e.t).toISOString(), kind: e.k || "", text: String(e.x ?? ""), detail: String(e.d ?? "") }));
+    await rest("events?on_conflict=owner,character_id,uid", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows) });
+  }
+}
+/** Entradas después de `since` (ms), las más recientes primero hasta `limit`, devueltas en orden */
+export async function getEvents(characterId, since = 0, limit = 3000) {
+  const rows = await rest(`events?character_id=eq.${q(characterId)}&t=gte.${q(new Date(since).toISOString())}&select=uid,t,kind,text,detail&order=t.desc&limit=${limit}`);
+  return (rows || []).reverse().map(r => ({ i: r.uid, t: Date.parse(r.t), k: r.kind, x: r.text, d: r.detail }));
+}
+export const clearEvents = characterId => rest(`events?character_id=eq.${q(characterId)}`, { method: "DELETE" });
+
+/* ---------------- versiones guardadas (tabla snapshots) ---------------- */
+export function snapshot(characterId, state, definition, reason) {
+  return rest("snapshots", { method: "POST", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ owner: sess?.user?.id, character_id: characterId, reason, state, definition }) });
+}
+export const listSnapshots = characterId =>
+  rest(`snapshots?character_id=eq.${q(characterId)}&select=id,reason,created_at,state&order=created_at.desc&limit=60`);
+export async function pruneSnapshots(characterId, keep = 30) {
+  const old = await rest(`snapshots?character_id=eq.${q(characterId)}&select=id&order=created_at.desc&offset=${keep}`);
+  if (old?.length) await rest(`snapshots?id=in.(${old.map(r => r.id).join(",")})`, { method: "DELETE" });
+}
+export const clearSnapshots = characterId => rest(`snapshots?character_id=eq.${q(characterId)}`, { method: "DELETE" });
+
+/* ---------------- ajustes del usuario (tabla user_settings) ---------------- */
+export async function getSetting(key) {
+  const rows = await rest(`user_settings?key=eq.${q(key)}&select=value,updated_at`);
+  return rows?.[0] ? { value: rows[0].value, at: Date.parse(rows[0].updated_at) } : null;
+}
+export function setSetting(key, value, at = Date.now()) {
+  return rest("user_settings?on_conflict=owner,key", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ owner: sess?.user?.id, key, value, updated_at: new Date(at).toISOString() }) });
+}
+export const deleteSetting = key => rest(`user_settings?key=eq.${q(key)}`, { method: "DELETE" });
