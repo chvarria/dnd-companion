@@ -127,3 +127,35 @@ export function setSetting(key, value, at = Date.now()) {
     body: JSON.stringify({ owner: sess?.user?.id, key, value, updated_at: new Date(at).toISOString() }) });
 }
 export const deleteSetting = key => rest(`user_settings?key=eq.${q(key)}`, { method: "DELETE" });
+
+/* ---------------- notas de aventura (tabla journal) ---------------- */
+export function pushJournal(characterId, rows) {
+  if (!rows.length) return Promise.resolve();
+  const body = rows.map(e => ({ owner: sess?.user?.id, character_id: characterId, id: e.id, type: e.type || "free", title: e.title || "",
+    tag: e.tag || "", text: e.text || "", session: e.session ?? null, done: !!e.done, deleted: !!e.deleted,
+    updated_at: new Date(e.at || Date.now()).toISOString() }));
+  return rest("journal?on_conflict=owner,character_id,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(body) });
+}
+export async function getJournal(characterId, since = 0) {
+  const rows = await rest(`journal?character_id=eq.${q(characterId)}&updated_at=gt.${q(new Date(since).toISOString())}&select=id,type,title,tag,text,session,done,deleted,updated_at&order=updated_at.asc`);
+  return (rows || []).map(r => ({ id: r.id, type: r.type, title: r.title, tag: r.tag, text: r.text, session: r.session, done: r.done, deleted: r.deleted, at: Date.parse(r.updated_at) }));
+}
+export const clearJournal = characterId => rest(`journal?character_id=eq.${q(characterId)}`, { method: "DELETE" });
+
+/* ---------------- retratos (Storage, bucket privado "portraits") ---------------- */
+export const portraitHash = djb;
+export async function uploadPortrait(characterId, dataUrl) {
+  const t = await token(), blob = await (await fetch(dataUrl)).blob();
+  const path = `${sess.user.id}/${characterId}.jpg`;
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/portraits/${path}`, {
+    method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${t}`, "Content-Type": blob.type || "image/jpeg", "x-upsert": "true" }, body: blob });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(errText(j, r.status)); }
+  return `storage:portraits/${path}`;
+}
+export async function downloadPortrait(ref) {
+  const t = await token(), path = String(ref).replace(/^storage:/, "");
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/${path}`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${t}` } });
+  if (!r.ok) throw new Error(`Retrato: ${r.status}`);
+  const b = await r.blob();
+  return await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
+}
