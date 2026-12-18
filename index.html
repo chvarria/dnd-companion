@@ -615,6 +615,8 @@ header{flex-wrap:wrap}
   #help-list{column-count:2;column-gap:16px}
   #help-list>.card{break-inside:avoid;display:inline-block;width:100%}
   #v-historial.on{max-width:860px;margin:0 auto}
+  #v-ajustes.on{column-count:2;column-gap:16px}
+  #v-ajustes>*{break-inside:avoid;display:inline-block;width:100%}
   .how,#v-inventario>.card:first-child{position:sticky;top:96px}
   #v-conjuros>.sbar{position:sticky;top:96px;z-index:2}
   .spfx{position:sticky;top:284px}
@@ -638,6 +640,8 @@ header{flex-wrap:wrap}
 .hlive span{flex:1;font-size:14.5px;color:var(--muted)}
 .hlive b{display:block;font:800 17px "Alegreya",serif;color:var(--ink)}
 .lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer}
+a.btn{text-decoration:none}
+.set-h{margin:2px 2px 12px;font:700 24px "Alegreya",serif;column-span:all}
 /* ---- combate reorganizado ---- */
 .combar .econ{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .combar .eb{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 11px;border-radius:12px;border:1.5px solid #5f6d64;background:transparent;color:#f8faf5;font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
@@ -714,11 +718,6 @@ header{flex-wrap:wrap}
 .jtag.ok{background:var(--moss-soft);color:var(--moss)}
 .sheet textarea{width:100%;min-height:110px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:10px 12px;font:500 16px "Alegreya Sans",sans-serif;color:var(--ink)}
 /* ---- respaldo ---- */
-.drivebox{padding:14px;border-radius:16px;border:2px solid var(--accent);background:var(--accent-soft)}
-.bkban{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 12px;border-radius:14px;background:color-mix(in srgb,var(--gold) 18%,var(--surface));font-weight:600}
-.bkban[hidden]{display:none}
-.bkban span{flex:1}
-.bkban .x{width:36px;height:36px;border-radius:50%;border:0;background:none;font:700 20px "Alegreya Sans",sans-serif;color:var(--muted)}
 /* ---- emblema ---- */
 .sigil .emb{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;color:#fff;font:800 26px "Alegreya",serif}
 .pc .sigil .emb{font-size:30px}
@@ -739,6 +738,9 @@ header{flex-wrap:wrap}
   <a class="hbtn" href="#historial" id="hbtn" aria-label="Historial de la partida" title="Historial de la partida">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
   </a>
+  <a class="hbtn" href="#ajustes" id="setbtn" aria-label="Ajustes" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </a>
   <a class="hbtn" href="#ayuda" id="helpbtn" aria-label="Ayuda y referencias" title="Ayuda y referencias">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.9"/><path d="M12 17.2v.1"/></svg>
   </a>
@@ -748,7 +750,6 @@ header{flex-wrap:wrap}
 </header>
 
 <main>
-  <div class="bkban" id="bkban" hidden role="status"></div>
   <section class="view" id="v-combate" aria-label="Combate"></section>
   <section class="view" id="v-habilidades" aria-label="Habilidades"></section>
   <section class="view" id="v-conjuros" aria-label="Conjuros"></section>
@@ -756,6 +757,7 @@ header{flex-wrap:wrap}
   <section class="view" id="v-inventario" aria-label="Inventario"></section>
   <section class="view" id="v-personaje" aria-label="Personaje"></section>
   <section class="view" id="v-historial" aria-label="Historial"></section>
+  <section class="view" id="v-ajustes" aria-label="Ajustes"></section>
   <section class="view" id="v-ayuda" aria-label="Ayuda"></section>
   <p class="sync" id="sync"></p>
 </main>
@@ -788,7 +790,6 @@ header{flex-wrap:wrap}
 <script type="module">
 /* ---------------- data ---------------- */
 import { buildSheet } from "./app/sheet.js";
-import * as Drive from "./app/drive.js";
 import * as Cloud from "./app/cloud.js";
 const CID = new URLSearchParams(location.search).get("c");
 const getJSON = p => fetch(p).then(r=>{ if(!r.ok) throw new Error(p); return r.json(); });
@@ -1005,7 +1006,7 @@ const DEFAULT = {
   effects:{mageArmor:false, shield:false}, conc:null, conditions:[],
   coins:{pc:0,pp:0,pe:0,po:0,pt:0,...CH.coins}, items:structuredClone(DEFAULT_ITEMS), notes:"", log:[], history:[], updatedAt:0,
   xp:0, xpMode:"xp", progress:[], dice:"app", diceLog:true, diceFab:true,
-  combat:null, timers:{}, exh:0, journal:[], autoBackup:true, backupWarn:true, lastDrive:null, drivePending:false
+  combat:null, timers:{}, exh:0, journal:[]
 };
 let S = load();
 const UI = {hq:"", hf:"todo", hn:150, open:{}, amount:"", learnLvl:"c", q:"", hideKnown:false, mcoin:"po", newCat:"Botín y otros"};
@@ -1080,7 +1081,6 @@ const STORAGE_READY = (async function initStorage(){
   }catch(e){}
   setStatus();
   if(!document.activeElement || !["notes","jq"].includes(document.activeElement.id)) renderChar();
-  renderBackupBanner();
 })();
 /* ---------------- nube (Supabase) ---------------- */
 const CLOUD_ID = DEF.id;
@@ -1202,10 +1202,10 @@ function openLogin(err=""){
 /* ---------------- backups ---------------- */
 function today(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; }
 function backupLine(){
-  if(!S.lastBackup) return "Aún no tienes respaldos. Guarda uno en Archivos o iCloud Drive por si se borra la app.";
+  if(!S.lastBackup) return "Aún no has guardado ningún archivo de respaldo.";
   const days = Math.floor((Date.now()-S.lastBackup)/86400000);
   const when = days<=0 ? "hoy" : days===1 ? "ayer" : `hace ${days} días`;
-  return `Último respaldo: ${when}.` + (days>14 ? " Conviene guardar uno nuevo." : "");
+  return `Último archivo de respaldo: ${when}.`;
 }
 function storageLine(){
   if(!idbOk) return "Este navegador no permite la base de datos local; tus datos usan el almacenamiento básico. Guarda respaldos seguido.";
@@ -1800,16 +1800,18 @@ function renderChar(){
   </div>`:""}
   ${journalCard()}
   ${levelsCard()}
+  <p class="muted" style="text-align:center;font-size:14px;margin:4px 0 0">Cuenta, dados, respaldo y opciones del personaje están en <a href="#ajustes">Ajustes</a>.</p>`;
+  renderSettings();
+}
+function renderSettings(){
+  const el = document.getElementById("v-ajustes"); if(!el) return;
+  el.innerHTML = `
+  <h2 class="set-h">Ajustes</h2>
   ${cloudCard()}
   <div class="card">
-    <h2>Respaldo</h2>
-    <div class="drivebox"><div class="row spread"><b style="font:800 18px Alegreya,serif">Google Drive</b><span class="pp" style="background:var(--accent);color:var(--on,#fff)">Predeterminado</span></div>
-      ${Drive.configured() ? `<p style="margin:6px 0 10px;font-size:15px">Carpeta «D&amp;D Companion» en tu Drive; se guardan los últimos 10 respaldos de ${esc(CH.name)}.${S.lastDrive?` Último: ${new Date(S.lastDrive.at).toLocaleString("es-MX",{weekday:"long",hour:"2-digit",minute:"2-digit"})}.`:""}</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" data-act="drivebk">${Drive.hasToken()?"Respaldar ahora":"Conectar y respaldar"}</button><button class="btn ghost sm" data-act="driverestore">Restaurar desde Drive</button></div>`
-      : `<p style="margin:6px 0 0;font-size:15px">Falta un paso único: crear el ID de cliente de Google y pegarlo en <code>app/config.js</code>. Mientras tanto se respalda en Archivos o iCloud.</p>`}</div>
-    <div class="opt" style="display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)"><div style="flex:1"><b>Respaldar solo</b><div class="muted" style="font-size:14px">Al terminar la sesión; y te aviso si pasa una semana.</div></div><button class="swt" data-act="autobk" aria-pressed="${S.autoBackup}" aria-label="Respaldar solo"></button></div>
-    <div class="opt" style="display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)"><div style="flex:1"><b>Avisarme si pasa una semana sin respaldo</b></div><button class="swt" data-act="bkwarn" aria-pressed="${S.backupWarn}" aria-label="Avisar"></button></div>
-    <p style="margin:12px 0 8px;font-size:15px">${backupLine()}</p>
+    <h2>Archivo de respaldo</h2>
+    <p style="margin:0 0 4px;font-size:15px">Tu partida ya se guarda en la nube y en este dispositivo. Si quieres una copia aparte, guárdala como archivo.</p>
+    <p style="margin:8px 0 8px;font-size:14px" class="muted">${backupLine()}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" data-act="backup">Guardar en Archivos o iCloud</button>
       <button class="btn ghost sm" data-act="restore">Restaurar desde un archivo</button>
@@ -1825,15 +1827,21 @@ function renderChar(){
     <div class="opt" style="display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)"><div style="flex:1"><b>Dejar el botón de dados a la mano</b><div class="muted" style="font-size:14px">Sigue tirando en la app aunque estés en modo físico.</div></div><button class="swt" data-act="dicefab" aria-pressed="${S.diceFab}" aria-label="Dejar el botón de dados"></button></div>`:""}
   </div>
   <div class="card">
-    <h2>Ajustes</h2>
+    <h2>${esc(CH.name)}</h2>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" data-act="editmax">Cambiar HP máximos</button>
+      ${CH.custom?`<button class="btn ghost sm" data-act="portrait">Cambiar retrato</button>`:""}
       <button class="btn ghost sm" data-act="export">Copiar progreso</button>
       <button class="btn ghost sm" data-act="import">Pegar progreso</button>
       <button class="btn ghost sm" data-act="reset">Reiniciar la hoja</button>
+      ${CH.custom?`<button class="btn ghost sm" data-act="delchar">Borrar personaje</button>`:""}
+    </div>
+  </div>
+  <div class="card">
+    <h2>App</h2>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" data-act="checkupd">Buscar actualizaciones</button>
       <a class="btn ghost sm" href="./">Cambiar de personaje</a>
-      ${CH.custom?`<button class="btn ghost sm" data-act="portrait">Cambiar retrato</button><button class="btn ghost sm" data-act="delchar">Borrar personaje</button>`:""}
     </div>
     <p class="muted" id="appver" style="margin:12px 0 0;font-size:13px"></p>
   </div>`;
@@ -2029,8 +2037,7 @@ function openSession(){
     <div class="sessgrid">${[["XP",`+${sd.xp}`],["Daño recibido",sd.dmg],["Curado",sd.heal],["Tiradas",sd.rolls]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
     ${sp?`<p><b>Conjuros:</b> ${sp}</p>`:""}${sd.crit?`<p><b>Mejor tirada:</b> ${esc(sd.crit.x.split(":")[0])} con 20 natural</p>`:""}${sd.fum?`<p><b>Peor momento:</b> 1 natural en ${esc(sd.fum.x.split(":")[0])}</p>`:""}${sd.lv.map(x=>`<p><b>${esc(x)}</b></p>`).join("")}</div>
     <div class="xprow"><input id="sessname" placeholder="Nombre de la sesión (opcional)" aria-label="Nombre de la sesión"></div>
-    <div class="sheet-actions"><button class="btn ghost" data-act="sesscopy">Copiar texto</button><button class="btn ghost" data-act="sessshare">Compartir</button><button class="btn pri" data-act="sessend">Guardar y terminar sesión</button></div>
-    ${S.autoBackup && Drive.configured() ? `<p class="muted" style="text-align:center;font-size:13.5px;margin:8px 0 0">Al terminar se respalda en Google Drive.</p>`:""}`);
+    <div class="sheet-actions"><button class="btn ghost" data-act="sesscopy">Copiar texto</button><button class="btn ghost" data-act="sessshare">Compartir</button><button class="btn pri" data-act="sessend">Guardar y terminar sesión</button></div>`);
 }
 /* ---------------- notas de aventura ---------------- */
 const JTYPES = [["npc","Personajes"],["place","Lugares"],["quest","Misiones"],["free","Libre"]];
@@ -2057,36 +2064,6 @@ function openJournal(id){
     ${e.type==="quest"&&id?`<div class="lurow"><span>Misión cumplida</span><button class="swt" data-act="jdone" aria-pressed="${!!e.done}" aria-label="Misión cumplida"></button></div>`:""}
     <div class="sheet-actions">${id?`<button class="btn ghost" data-act="jdel">Borrar</button>`:""}<button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" data-act="jsave">Guardar</button></div>`);
 }
-/* ---------------- respaldo en Google Drive ---------------- */
-const backupPayload = () => ({app:"dnd-companion",character:CHAR_ID,version:1,savedAt:new Date().toISOString(),state:S,...(CH.custom?{definition:DEF}:{})});
-async function driveBackup(auto){
-  if(!Drive.configured()) return false;
-  if(!navigator.onLine){ S.drivePending=true; save(); if(!auto) toast("Sin internet: se respaldará al volver la conexión"); return false; }
-  try{
-    if(!Drive.hasToken()) await Drive.connect();
-    const d=new Date(), p=n=>String(n).padStart(2,"0");
-    const name=`${CH.id}-respaldo-${today()}-${p(d.getHours())}${p(d.getMinutes())}.json`;
-    await Drive.upload(`${CH.id}-respaldo-`, name, backupPayload());
-    S.lastDrive={at:Date.now(), name}; S.lastBackup=Date.now(); S.drivePending=false;
-    H("sistema", "Respaldo en Google Drive", name); save(); renderChar(); renderBackupBanner();
-    toast("Respaldado en Google Drive"); return true;
-  }catch(e){ S.drivePending=true; save(); toast(e.message||"No se pudo respaldar en Drive"); renderBackupBanner(); return false; }
-}
-async function driveRestoreList(){
-  try{
-    if(!Drive.hasToken()) await Drive.connect();
-    const files = await Drive.list(`${CH.id}-respaldo-`);
-    openSheet(`<h3>Restaurar desde Google Drive</h3>${files.length?files.map(f=>`<div class="opt"><div>${esc(f.name)}<small>${new Date(f.createdTime).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}</small></div><button class="btn ghost sm" data-act="drivepick" data-id="${f.id}">Restaurar</button></div>`).join(""):`<p class="muted">No hay respaldos de ${esc(CH.name)} en tu Drive.</p>`}`);
-  }catch(e){ toast(e.message||"No se pudo leer Drive"); }
-}
-function backupDays(){ return S.lastBackup ? Math.floor((Date.now()-S.lastBackup)/86400000) : null; }
-function renderBackupBanner(){
-  const el=document.getElementById("bkban"); if(!el) return;
-  const days=backupDays(), need = S.backupWarn && (S.drivePending || days===null ? (S.history||[]).length>20 : days>=7);
-  el.hidden = !need;
-  if(need) el.innerHTML = `<span>${S.drivePending?"Hay un respaldo pendiente de subir.":days===null?`Aún no respaldas a ${esc(CH.name)}.`:`Hace ${days} días que no respaldas a ${esc(CH.name)}.`}</span><button class="btn sm" data-act="${Drive.configured()?"drivebk":"backup"}">Respaldar ahora</button><button class="x" data-act="bkhide" aria-label="Ocultar aviso">×</button>`;
-}
-window.addEventListener("online", ()=>{ if(S.drivePending){ renderBackupBanner(); toast("Volvió el internet", "Respaldar", ()=>driveBackup(false)); } });
 /* ---------------- niveles: deshacer ---------------- */
 function levelsCard(){
   const prog=[...(S.progress||[])].sort((a,b)=>a.level-b.level);
@@ -2131,7 +2108,6 @@ function renderAll(){
   UI.amount = document.getElementById("amt")?.value || UI.amount;
   renderHeader(); renderCombat(); renderSkills(); renderSpells();
   if(!document.activeElement || !["notes","jq"].includes(document.activeElement.id)) renderChar();
-  renderBackupBanner();
   if(!document.activeElement || !document.activeElement.dataset || !document.activeElement.dataset.coin) renderInv();
 }
 /* ---------------- render: historial ---------------- */
@@ -2263,7 +2239,7 @@ const HELP = [
  ]},
  {t:"Tus datos", sub:"Dónde se guarda tu progreso", items:[
   ["Guardado automático","Autosave","Todo se guarda solo en este dispositivo, en su base de datos local. La app funciona sin internet."],
-  ["Respaldo","Backup","En Personaje, Guardar respaldo crea un archivo que puedes mandar a Archivos o iCloud Drive. Restaurar respaldo lo vuelve a cargar."],
+  ["Respaldo","Backup","Con tu cuenta, la partida se guarda sola en la nube y en este dispositivo, con versiones para restaurar en Personaje → Cuenta y nube. Si quieres una copia aparte, Guardar en Archivos o iCloud crea un archivo y Restaurar desde un archivo lo vuelve a cargar."],
   ["Copiar y pegar progreso","Copy and paste","Para pasar tu progreso a otra versión del companion en forma de texto."],
   ["Actualizaciones","Updates","Cuando hay una versión nueva aparece un aviso abajo con el botón Actualizar. También puedes buscarla en Personaje, en Ajustes, donde ves tu versión actual."],
  ]},
@@ -2418,8 +2394,8 @@ function renderLearnList(){
 }
 function route(){
   const h = (location.hash||"").slice(1);
-  const views = [...TABS, "historial", "ayuda"];
-  const HDR = {historial:"hbtn", ayuda:"helpbtn"};
+  const views = [...TABS, "historial", "ayuda", "ajustes"];
+  const HDR = {historial:"hbtn", ayuda:"helpbtn", ajustes:"setbtn"};
   const tab = views.includes(h) ? h : "combate";
   views.forEach(t=>{
     document.getElementById("v-"+t).classList.toggle("on", t===tab);
@@ -2430,6 +2406,7 @@ function route(){
   updateCbar(); requestAnimationFrame(watchHp);
   if(tab==="historial") renderHistory();
   if(tab==="ayuda") renderHelp();
+  if(tab==="ajustes"){ renderSettings(); showVersion(); }
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
@@ -2581,7 +2558,7 @@ document.addEventListener("click", e=>{
     case "sessopen": openSession(); break;
     case "sesscopy":{ const t=sessionText(sessionData(), $("#sessname")?.value.trim()); navigator.clipboard?.writeText(t).then(()=>toast("Resumen copiado")).catch(()=>toast("No se pudo copiar")); break;}
     case "sessshare":{ const t=sessionText(sessionData(), $("#sessname")?.value.trim()); if(navigator.share) navigator.share({title:`${CH.name} · resumen`, text:t}).catch(()=>{}); else navigator.clipboard?.writeText(t).then(()=>toast("Resumen copiado")); break;}
-    case "sessend":{ const sd=sessionData(), name=$("#sessname")?.value.trim(); H("resumen", `Resumen: ${name||`Sesión ${sd.num}`}`, sessionText(sd, name).split("\n").slice(1).join(" · ")); save(); closeSheet(); toast("Sesión terminada"); renderHistory(); cloudSnap(`Fin de ${name||`la sesión ${sd.num}`}`); if(S.autoBackup && Drive.configured()) driveBackup(true); break;}
+    case "sessend":{ const sd=sessionData(), name=$("#sessname")?.value.trim(); H("resumen", `Resumen: ${name||`Sesión ${sd.num}`}`, sessionText(sd, name).split("\n").slice(1).join(" · ")); save(); closeSheet(); toast("Sesión terminada"); renderHistory(); cloudSnap(`Fin de ${name||`la sesión ${sd.num}`}`); break;}
     case "jt": UI.jt=el.dataset.k; UI.jq=""; renderChar(); break;
     case "jnew": openJournal(null); break;
     case "jedit": openJournal(el.dataset.id); break;
@@ -2594,12 +2571,6 @@ document.addEventListener("click", e=>{
       if(UI.jEdit) Object.assign(S.journal.find(x=>x.id===UI.jEdit), data);
       else S.journal=[...(S.journal||[]), {id:"j"+Date.now().toString(36), session:Math.max(1,(S.history||[]).filter(e=>e.k==="sesion").length), at:Date.now(), ...data}];
       UI.jt=data.type; UI.jq=""; save(); closeSheet(); renderChar(); toast("Nota guardada"); break;}
-    case "drivebk": driveBackup(false); break;
-    case "driverestore": driveRestoreList(); break;
-    case "drivepick":{ Drive.download(el.dataset.id).then(d=>restoreFrom({text:async()=>JSON.stringify(d)})).then(closeSheet).catch(e=>toast(e.message||"No se pudo descargar")); break;}
-    case "autobk": S.autoBackup=!S.autoBackup; save(); renderChar(); break;
-    case "bkwarn": S.backupWarn=!S.backupWarn; save(); renderChar(); renderBackupBanner(); break;
-    case "bkhide": S.backupWarn=false; save(); renderBackupBanner(); toast("Aviso oculto; lo reactivas en Personaje"); break;
     case "portrait": openPortrait(); break;
     case "emblem": updateDef(d=>{ d.portrait=null; d.emblem=+el.dataset.i; }); break;
     case "skd": skdOpen() ? closeSkd() : openSkd(); break;
