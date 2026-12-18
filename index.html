@@ -615,6 +615,8 @@ header{flex-wrap:wrap}
   #help-list{column-count:2;column-gap:16px}
   #help-list>.card{break-inside:avoid;display:inline-block;width:100%}
   #v-historial.on{max-width:860px;margin:0 auto}
+  #v-ajustes.on{column-count:2;column-gap:16px}
+  #v-ajustes>*{break-inside:avoid;display:inline-block;width:100%}
   .how,#v-inventario>.card:first-child{position:sticky;top:96px}
   #v-conjuros>.sbar{position:sticky;top:96px;z-index:2}
   .spfx{position:sticky;top:284px}
@@ -638,6 +640,23 @@ header{flex-wrap:wrap}
 .hlive span{flex:1;font-size:14.5px;color:var(--muted)}
 .hlive b{display:block;font:800 17px "Alegreya",serif;color:var(--ink)}
 .lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);font-weight:700;text-decoration:underline;cursor:pointer}
+a.btn{text-decoration:none}
+.set-h{margin:2px 2px 12px;font:700 24px "Alegreya",serif;column-span:all}
+#setbtn{position:relative}
+#setbtn[data-sync]:not([data-sync=""])::after{content:"";position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);background:var(--moss)}
+#setbtn[data-sync="pend"]::after{background:var(--gold)}
+#setbtn[data-sync="err"]::after{background:var(--blood);animation:syncpulse 1.6s ease-in-out infinite}
+@keyframes syncpulse{50%{transform:scale(1.35)}}
+/* ---- recursos de clase ---- */
+.rsr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.rescard .card-h + .rsr{border-top:0}
+.rs-t{flex:1;min-width:0;font-size:16px}
+.rs-t b{font:800 17px "Alegreya",serif}
+.rs-t .en{color:var(--muted);font-size:13.5px}
+.rs-t small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.rs-pool{display:flex;align-items:center;gap:8px}
+.rs-pool b{font:800 22px "Alegreya",serif;min-width:56px;text-align:center}
+.rs-pool b small{font-size:14px;color:var(--muted)}
 /* ---- combate reorganizado ---- */
 .combar .econ{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .combar .eb{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 11px;border-radius:12px;border:1.5px solid #5f6d64;background:transparent;color:#f8faf5;font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
@@ -714,11 +733,6 @@ header{flex-wrap:wrap}
 .jtag.ok{background:var(--moss-soft);color:var(--moss)}
 .sheet textarea{width:100%;min-height:110px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:10px 12px;font:500 16px "Alegreya Sans",sans-serif;color:var(--ink)}
 /* ---- respaldo ---- */
-.drivebox{padding:14px;border-radius:16px;border:2px solid var(--accent);background:var(--accent-soft)}
-.bkban{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 12px;border-radius:14px;background:color-mix(in srgb,var(--gold) 18%,var(--surface));font-weight:600}
-.bkban[hidden]{display:none}
-.bkban span{flex:1}
-.bkban .x{width:36px;height:36px;border-radius:50%;border:0;background:none;font:700 20px "Alegreya Sans",sans-serif;color:var(--muted)}
 /* ---- emblema ---- */
 .sigil .emb{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;color:#fff;font:800 26px "Alegreya",serif}
 .pc .sigil .emb{font-size:30px}
@@ -739,6 +753,9 @@ header{flex-wrap:wrap}
   <a class="hbtn" href="#historial" id="hbtn" aria-label="Historial de la partida" title="Historial de la partida">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
   </a>
+  <a class="hbtn" href="#ajustes" id="setbtn" aria-label="Ajustes" title="Ajustes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </a>
   <a class="hbtn" href="#ayuda" id="helpbtn" aria-label="Ayuda y referencias" title="Ayuda y referencias">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.9"/><path d="M12 17.2v.1"/></svg>
   </a>
@@ -748,7 +765,6 @@ header{flex-wrap:wrap}
 </header>
 
 <main>
-  <div class="bkban" id="bkban" hidden role="status"></div>
   <section class="view" id="v-combate" aria-label="Combate"></section>
   <section class="view" id="v-habilidades" aria-label="Habilidades"></section>
   <section class="view" id="v-conjuros" aria-label="Conjuros"></section>
@@ -756,6 +772,7 @@ header{flex-wrap:wrap}
   <section class="view" id="v-inventario" aria-label="Inventario"></section>
   <section class="view" id="v-personaje" aria-label="Personaje"></section>
   <section class="view" id="v-historial" aria-label="Historial"></section>
+  <section class="view" id="v-ajustes" aria-label="Ajustes"></section>
   <section class="view" id="v-ayuda" aria-label="Ayuda"></section>
   <p class="sync" id="sync"></p>
 </main>
@@ -788,7 +805,6 @@ header{flex-wrap:wrap}
 <script type="module">
 /* ---------------- data ---------------- */
 import { buildSheet } from "./app/sheet.js";
-import * as Drive from "./app/drive.js";
 import * as Cloud from "./app/cloud.js";
 const CID = new URLSearchParams(location.search).get("c");
 const getJSON = p => fetch(p).then(r=>{ if(!r.ok) throw new Error(p); return r.json(); });
@@ -798,6 +814,21 @@ const DEFS_KEY = "dnd-companion-defs";
 const listDefs = () => { try{ return JSON.parse(localStorage.getItem(DEFS_KEY)||"{}"); }catch(e){ return {}; } };
 const saveDef = def => { const all=listDefs(); all[def.id]=def; localStorage.setItem(DEFS_KEY, JSON.stringify(all)); };
 const deleteDef = id => { const all=listDefs(); delete all[id]; localStorage.setItem(DEFS_KEY, JSON.stringify(all)); };
+/* Retratos: en la nube van a Storage; en el dispositivo se quedan como imagen incrustada para verlos sin conexión */
+async function defForCloud(def){
+  if(!def || !String(def.portrait||"").startsWith("data:")) return def;
+  const hk = `dnd-cloud-portrait-${def.id}`, h = Cloud.portraitHash(def.portrait);
+  let saved = null; try{ saved = JSON.parse(localStorage.getItem(hk)||"null"); }catch(e){}
+  if(saved?.h === h) return {...def, portrait: saved.ref};
+  try{ const ref = await Cloud.uploadPortrait(def.id, def.portrait); localStorage.setItem(hk, JSON.stringify({h, ref})); return {...def, portrait: ref}; }
+  catch(e){ return {...def, portrait: saved?.ref || null}; }
+}
+async function defFromCloud(def){
+  if(!def || !String(def.portrait||"").startsWith("storage:")) return def;
+  try{ const url = await Cloud.downloadPortrait(def.portrait); localStorage.setItem(`dnd-cloud-portrait-${def.id}`, JSON.stringify({h: Cloud.portraitHash(url), ref: def.portrait})); return {...def, portrait: url}; }
+  catch(e){ return {...def, portrait: listDefs()[def.id]?.portrait || null}; }
+}
+const defSame = (a, b) => JSON.stringify({...(a||{}), portrait: null}) === JSON.stringify({...(b||{}), portrait: null});
 const getChar = id => listDefs()[id] ? Promise.resolve(listDefs()[id]) : getJSON(`characters/${encodeURIComponent(id)}.json`);
 const loadSRD = async () => Object.fromEntries(await Promise.all(SRD_FILES.map(async k=>[k, await getJSON(`data/srd-5.2/${k}.json`)])));
 const e0 = t => String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -821,7 +852,7 @@ async function renderPicker(){
   if(Cloud.user() && navigator.onLine){
     try{ const rows = await Promise.race([Cloud.list(), new Promise((_,rej)=>setTimeout(()=>rej(new Error("tarde")),4000))]);
       mine = new Set(rows.map(r=>r.id)); localStorage.setItem(CLOUD_IDS_K, JSON.stringify([...mine]));
-      for(const r of rows) if(r.definition && !listDefs()[r.id]) saveDef(r.definition); }catch(e){}
+      for(const r of rows) if(r.definition && !listDefs()[r.id]) saveDef(await defFromCloud(r.definition)); }catch(e){}
   }
   /* los personajes del repo solo aparecen si son tuyos: en tu nube o con partida en este dispositivo */
   const repo = (await Promise.all(ids.map(id=>getJSON(`characters/${id}.json`).catch(()=>null)))).filter(Boolean)
@@ -845,7 +876,7 @@ async function syncAll(chars){
   const rows = await Cloud.list(), byId = Object.fromEntries(rows.map(r=>[r.id,r]));
   let up=0, down=0, added=0;
   for(const r of rows){
-    if(r.definition && !chars.some(c=>c.id===r.id)){ saveDef(r.definition); added++; }
+    if(r.definition && !chars.some(c=>c.id===r.id)){ saveDef(await defFromCloud(r.definition)); added++; }
   }
   const all = [...chars, ...rows.filter(r=>r.definition && !chars.some(c=>c.id===r.id)).map(r=>r.definition)];
   for(const def of all){
@@ -855,9 +886,9 @@ async function syncAll(chars){
       const ptrK = `dnd-cloud-ev-${def.id}`, ptr = +localStorage.getItem(ptrK)||0, fresh = local.history.filter(e=>e.t>=ptr);
       if(fresh.length){ await Cloud.pushEvents(def.id, fresh); localStorage.setItem(ptrK, String(Math.max(...fresh.map(e=>e.t)))); }
     }
-    if(row && rt > lt + 1000 && row.state){ try{ localStorage.setItem(stateKey(def), JSON.stringify({...row.state, history: local?.history || []})); }catch(e){} if(row.definition && custom) saveDef(row.definition); down++; }
-    else if(local && lt && (!row || lt > rt + 1000)){ await Cloud.put(def.id, {...local, history: []}, custom ? listDefs()[def.id] : null); localStorage.setItem(`dnd-cloud-push-${def.id}`, String(lt)); up++; }
-    else if(!row && custom){ await Cloud.put(def.id, local || {updatedAt: Date.now()}, listDefs()[def.id]); up++; }
+    if(row && rt > lt + 1000 && row.state){ try{ localStorage.setItem(stateKey(def), JSON.stringify({...row.state, history: local?.history || [], journal: local?.journal || row.state.journal || []})); }catch(e){} if(row.definition && custom && !defSame(row.definition, listDefs()[def.id])) saveDef(await defFromCloud(row.definition)); down++; }
+    else if(local && lt && (!row || lt > rt + 1000)){ await Cloud.put(def.id, {...local, history: []}, custom ? await defForCloud(listDefs()[def.id]) : null); localStorage.setItem(`dnd-cloud-push-${def.id}`, String(lt)); up++; }
+    else if(!row && custom){ await Cloud.put(def.id, local || {updatedAt: Date.now()}, await defForCloud(listDefs()[def.id])); up++; }
   }
   localStorage.setItem("dnd-cloud-last", String(Date.now()));
   return {up, down, added};
@@ -895,7 +926,7 @@ if(new URLSearchParams(location.search).has("new")){
   W.startWizard({ srd, es, shared, onDraft, onSave: async def => {
     clearTimeout(draftTimer); saveDef(def);
     if(Cloud.user() && navigator.onLine){
-      await Promise.race([Promise.all([Cloud.put(def.id, {updatedAt: Date.now()}, def), Cloud.deleteSetting("wizard-draft")]).catch(()=>{}), new Promise(res=>setTimeout(res,3000))]);
+      await Promise.race([Promise.all([defForCloud(def).then(d=>Cloud.put(def.id, {updatedAt: Date.now()}, d)), Cloud.deleteSetting("wizard-draft")]).catch(()=>{}), new Promise(res=>setTimeout(res,3000))]);
     }
     location.href = `?c=${encodeURIComponent(def.id)}`;
   } });
@@ -1005,7 +1036,7 @@ const DEFAULT = {
   effects:{mageArmor:false, shield:false}, conc:null, conditions:[],
   coins:{pc:0,pp:0,pe:0,po:0,pt:0,...CH.coins}, items:structuredClone(DEFAULT_ITEMS), notes:"", log:[], history:[], updatedAt:0,
   xp:0, xpMode:"xp", progress:[], dice:"app", diceLog:true, diceFab:true,
-  combat:null, timers:{}, exh:0, journal:[], autoBackup:true, backupWarn:true, lastDrive:null, drivePending:false
+  combat:null, timers:{}, exh:0, journal:[]
 };
 let S = load();
 const UI = {hq:"", hf:"todo", hn:150, open:{}, amount:"", learnLvl:"c", q:"", hideKnown:false, mcoin:"po", newCat:"Botín y otros"};
@@ -1058,6 +1089,12 @@ window.addEventListener("pagehide", flush);
 function setStatus(){
   const el=document.getElementById("sync");
   if(el) el.textContent = (idbOk ? "Guardado en este dispositivo, funciona sin conexión" : "Guardado en el almacenamiento básico del navegador") + (typeof cloudLine==="function" && cloudLine() ? ` · ${cloudLine()}` : "");
+  const sb = document.getElementById("setbtn");
+  if(sb && typeof UC!=="undefined" && UC && Cloud.configured()){
+    const st = !Cloud.user() ? "" : UC.state==="ok" ? "ok" : UC.state==="error" ? "err" : (UC.state==="pending"||UC.state==="offline"||UC.state==="idle") ? "pend" : "";
+    sb.dataset.sync = st;
+    sb.setAttribute("aria-label", `Ajustes${st?` · ${{ok:"en la nube",pend:"pendiente de subir",err:"error al subir"}[st]}`:""}`);
+  }
 }
 const STORAGE_READY = (async function initStorage(){
   try{
@@ -1080,7 +1117,6 @@ const STORAGE_READY = (async function initStorage(){
   }catch(e){}
   setStatus();
   if(!document.activeElement || !["notes","jq"].includes(document.activeElement.id)) renderChar();
-  renderBackupBanner();
 })();
 /* ---------------- nube (Supabase) ---------------- */
 const CLOUD_ID = DEF.id;
@@ -1092,8 +1128,50 @@ function cloudQueue(){
   clearTimeout(UC.timer); UC.timer = setTimeout(cloudPush, 3000);
 }
 const EVK = `dnd-cloud-ev-${CLOUD_ID}`, EVPK = `dnd-cloud-evp-${CLOUD_ID}`, PUSHK = `dnd-cloud-push-${CLOUD_ID}`, SNK = `dnd-cloud-snap-${CLOUD_ID}`;
-/** El estado viaja sin historial: el historial va entrada por entrada en la tabla events */
-const cloudState = () => ({...JSON.parse(JSON.stringify(S)), history: []});
+/** El estado viaja sin historial ni notas: van fila por fila en events y journal */
+const cloudState = () => ({...JSON.parse(JSON.stringify(S)), history: [], journal: []});
+const JRK = `dnd-cloud-jr-${CLOUD_ID}`, JRPK = `dnd-cloud-jrp-${CLOUD_ID}`;
+const jrMap = () => { try{ return JSON.parse(localStorage.getItem(JRK)||"{}"); }catch(e){ return {}; } };
+async function pushJournal(){
+  const map = jrMap(), now = Date.now(), list = S.journal||[];
+  const changed = list.filter(e=>map[e.id] !== (e.at||1)).map(e=>({...e, at: e.at||1}));
+  const gone = Object.keys(map).filter(id=>!list.some(e=>e.id===id)).map(id=>({id, deleted:true, at: now}));
+  if(!changed.length && !gone.length) return;
+  await Cloud.pushJournal(CLOUD_ID, [...changed, ...gone]);
+  const next = {}; list.forEach(e=>{ next[e.id] = e.at||1; }); localStorage.setItem(JRK, JSON.stringify(next));
+}
+async function pullJournal(){
+  const ptr = +localStorage.getItem(JRPK)||0, rows = await Cloud.getJournal(CLOUD_ID, ptr);
+  if(!rows.length) return 0;
+  const map = jrMap(); let n = 0; S.journal = S.journal || [];
+  for(const r of rows){
+    const i = S.journal.findIndex(e=>e.id===r.id), local = S.journal[i];
+    if(r.deleted){ if(local && (local.at||1) <= r.at){ S.journal.splice(i,1); n++; } delete map[r.id]; continue; }
+    if(!local || (local.at||1) < r.at){ const e = {id:r.id, type:r.type, title:r.title, tag:r.tag, text:r.text, session:r.session, done:r.done, at:r.at}; if(local) S.journal[i] = e; else S.journal.push(e); n++; }
+    map[r.id] = Math.max(r.at, S.journal.find(e=>e.id===r.id)?.at||0);
+  }
+  localStorage.setItem(JRK, JSON.stringify(map)); localStorage.setItem(JRPK, String(Math.max(...rows.map(r=>r.at))));
+  if(n) writeLocal();
+  return n;
+}
+/* Preferencias de dados: iguales en todos tus personajes y dispositivos */
+const PREFS_K = "dnd-prefs";
+const readPrefs = () => { try{ return JSON.parse(localStorage.getItem(PREFS_K)||"null"); }catch(e){ return null; } };
+function applyPrefs(p){
+  if(!p || (p.at||0) <= (S.prefsAt||0)) return false;
+  Object.assign(S, {dice: p.dice ?? S.dice, diceLog: p.diceLog ?? S.diceLog, diceFab: p.diceFab ?? S.diceFab, prefsAt: p.at});
+  return true;
+}
+function prefsChanged(){
+  const p = {dice: S.dice, diceLog: S.diceLog, diceFab: S.diceFab, at: Date.now()};
+  S.prefsAt = p.at; try{ localStorage.setItem(PREFS_K, JSON.stringify(p)); }catch(e){}
+  if(Cloud.user() && navigator.onLine) Cloud.setSetting("prefs", p, p.at).catch(()=>{});
+}
+async function pullPrefs(){
+  const r = await Cloud.getSetting("prefs").catch(()=>null);
+  if(r?.value && r.at > (readPrefs()?.at||0)){ try{ localStorage.setItem(PREFS_K, JSON.stringify({...r.value, at: r.at})); }catch(e){} }
+  if(applyPrefs(readPrefs())){ save(); renderAll(); if(skdOpen()) renderSkd(); }
+}
 function writeLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{}); }
 async function pushEvents(){
   const ptr = +localStorage.getItem(EVK)||0, fresh = (S.history||[]).filter(e=>e.t>=ptr);
@@ -1119,7 +1197,8 @@ async function cloudPush(){
   if(!navigator.onLine){ UC.state = "offline"; return setStatus(); }
   try{
     await pushEvents();
-    await Cloud.put(CLOUD_ID, cloudState(), cloudDef());
+    await pushJournal();
+    await Cloud.put(CLOUD_ID, cloudState(), await defForCloud(cloudDef()));
     localStorage.setItem(PUSHK, String(S.updatedAt||0));
     UC.state = "ok"; UC.at = Date.now(); UC.err = "";
     if(localStorage.getItem(SNK) !== today()){ localStorage.setItem(SNK, today()); cloudSnap("Copia diaria"); }
@@ -1132,25 +1211,27 @@ async function cloudSync(){
   if(!Cloud.configured() || !Cloud.user() || !navigator.onLine) { setStatus(); return; }
   try{
     const added = await pullEvents();
+    const jrAdded = await pullJournal();
+    await pullPrefs();
     const row = await Cloud.get(CLOUD_ID), rt = Cloud.remoteTime(row);
     if(row?.state && rt > (S.updatedAt||0) + 1000){
-      const defChanged = CH.custom && row.definition && JSON.stringify(row.definition) !== JSON.stringify(listDefs()[CLOUD_ID]);
+      const defChanged = CH.custom && row.definition && !defSame(row.definition, listDefs()[CLOUD_ID]);
       if((S.updatedAt||0) > (+localStorage.getItem(PUSHK)||0) + 1000) await cloudSnap("Antes de traer la versión de la nube");
-      if(defChanged) saveDef(row.definition);
-      const hist = S.history;
+      if(defChanged) saveDef(await defFromCloud(row.definition));
+      const hist = S.history, jr = S.journal, pa = S.prefsAt, pr = {dice:S.dice, diceLog:S.diceLog, diceFab:S.diceFab};
       S = migrate(Object.assign(structuredClone(DEFAULT), row.state));
-      S.history = hist;
+      S.history = hist; if(jr?.length || !row.state.journal?.length) S.journal = jr || []; Object.assign(S, pr, {prefsAt: pa});
       localStorage.setItem(PUSHK, String(S.updatedAt||0));
       try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
       await idbPut(JSON.parse(JSON.stringify(S))).catch(()=>{});
       if(defChanged || JSON.stringify(S.progress||[]) !== JSON.stringify(PROGRESS_AT_BOOT)){ location.reload(); return; }
       UC.state = "ok"; UC.at = Date.now(); renderAll(); renderInv(); toast("Se trajo la versión más reciente de la nube");
     } else if(!row || (S.updatedAt||0) > rt + 1000){ await cloudPush(); return; }
-    else { UC.state = "ok"; UC.at = Date.now(); await pushEvents(); if(added && location.hash==="#historial") renderHistory(); }
+    else { UC.state = "ok"; UC.at = Date.now(); await pushEvents(); await pushJournal(); if(added && location.hash==="#historial") renderHistory(); if(jrAdded) renderChar(); }
   }catch(e){ UC.state = Cloud.user() ? "error" : "off"; UC.err = e.message; }
   setStatus(); if(document.getElementById("cloudcard")) renderChar();
 }
-STORAGE_READY.then(cloudSync);
+STORAGE_READY.then(()=>{ if(applyPrefs(readPrefs())){ save(); renderAll(); } return cloudSync(); });
 window.addEventListener("online", ()=>{ if(Cloud.user() && ["offline","pending","error"].includes(UC.state)) cloudPush(); });
 function cloudLine(){
   if(!Cloud.configured() || !UC) return "";
@@ -1180,7 +1261,8 @@ async function restoreSnap(id){
   const v = (UI.snaps||[]).find(x=>String(x.id)===String(id)); if(!v) return;
   await cloudSnap("Antes de restaurar una versión");
   const hist = S.history, lb = S.lastBackup;
-  S = migrate(Object.assign(structuredClone(DEFAULT), v.state, {lastBackup: lb})); S.history = hist;
+  const jr = S.journal;
+  S = migrate(Object.assign(structuredClone(DEFAULT), v.state, {lastBackup: lb})); S.history = hist; S.journal = jr;
   H("sistema", "Restauraste una versión guardada", `${v.reason} · ${new Date(v.created_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}`);
   save(); await flush(); closeSheet();
   if(JSON.stringify(S.progress||[]) !== JSON.stringify(PROGRESS_AT_BOOT)){ await cloudPush(); location.reload(); return; }
@@ -1202,10 +1284,10 @@ function openLogin(err=""){
 /* ---------------- backups ---------------- */
 function today(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; }
 function backupLine(){
-  if(!S.lastBackup) return "Aún no tienes respaldos. Guarda uno en Archivos o iCloud Drive por si se borra la app.";
+  if(!S.lastBackup) return "Aún no has guardado ningún archivo de respaldo.";
   const days = Math.floor((Date.now()-S.lastBackup)/86400000);
   const when = days<=0 ? "hoy" : days===1 ? "ayer" : `hace ${days} días`;
-  return `Último respaldo: ${when}.` + (days>14 ? " Conviene guardar uno nuevo." : "");
+  return `Último archivo de respaldo: ${when}.`;
 }
 function storageLine(){
   if(!idbOk) return "Este navegador no permite la base de datos local; tus datos usan el almacenamiento básico. Guarda respaldos seguido.";
@@ -1261,6 +1343,17 @@ function ac(){
 }
 function slotsLeft(){ return CH.slots - S.slotsUsed; }
 function slots2Left(){ return (CH.slots2||0) - (S.slots2Used||0); }
+/* Espacios de cualquier nivel: el 1 y el 2 usan sus campos de siempre; del 3 al 9 van en S.slotsHi */
+const slotMax = l => CH.slotsAll[l-1] || 0;
+const slotUsed = l => l===1 ? (S.slotsUsed||0) : l===2 ? (S.slots2Used||0) : (S.slotsHi?.[l]||0);
+function setSlotUsed(l, v){ v = Math.max(0, Math.min(slotMax(l), v)); if(l===1) S.slotsUsed=v; else if(l===2) S.slots2Used=v; else { S.slotsHi = {...(S.slotsHi||{}), [l]:v}; } }
+const slotLeft = l => slotMax(l) - slotUsed(l);
+const slotLevels = () => CH.slotsAll.map((n,i)=>n?i+1:0).filter(Boolean);
+const totalLeft = () => slotLevels().reduce((t,l)=>t+slotLeft(l),0);
+const totalMax = () => slotLevels().reduce((t,l)=>t+slotMax(l),0);
+function slotRows(act="slotl"){
+  return slotLevels().map(l=>`<div class="slr"><span class="slk">${CH.pact?"Pacto · ":""}Nivel ${l}</span><div class="pips">${Array.from({length:slotMax(l)},(_,i)=>`<button class="pip ${i>=slotLeft(l)?"used":""}" data-act="${act}" data-l="${l}" data-i="${i}" aria-label="Espacio de nivel ${l} ${i+1}"></button>`).join("")}</div><span class="muted">${slotLeft(l)} de ${slotMax(l)}</span></div>`).join("");
+}
 const slotIdx = () => Array.from({length:CH.slots},(_,i)=>i);
 
 /* ---------------- rolling ---------------- */
@@ -1465,13 +1558,13 @@ function updateCbar(){
   const v=curView(), hs=hpState();
   const item=(k,val,extra="")=>`<span class="ci"><b class="hk">${k}</b> <strong>${val}</strong>${extra}</span>`;
   const hp = `<span class="ci"><b class="hk">HP</b> <strong>${S.hp}</strong>/${S.hpMax}${S.temp?` <em>+${S.temp}</em>`:""} <i class="hst ${hs[1]}">${hs[0]}</i></span>`;
-  const slots = `<span class="ci"><b class="hk">Espacios</b> ${slotIdx().map(i=>`<i class="cpip ${i>=slotsLeft()?"used":""}"></i>`).join("")}</span>`;
+  const slots = `<span class="ci"><b class="hk">Espacios</b> ${slotLevels().length>1 ? `<b>${totalLeft()}/${totalMax()}</b>` : slotLevels().map(l=>Array.from({length:slotMax(l)},(_,i)=>`<i class="cpip ${i>=slotLeft(l)?"used":""}"></i>`).join("")).join("")}</span>`;
   const mode = S.mode!=="normal" ? `<i class="hst ${S.mode==="ventaja"?"ok":"bad"}">${S.mode==="ventaja"?"Ventaja":"Desventaja"}</i>` : "";
   let parts;
   if(v==="habilidades") parts=[hp, item("AC",ac()), mode];
   else if(v==="conjuros") parts=[hp, slots, item("DC",CH.dc), item("ATK",sign(CH.atk)), S.conc?`<i class="hst mid">Conc.: ${esc(S.conc)}</i>`:""];
   else if(v==="inventario") parts=[hp, item("AC",ac()), item("GP", fmtPo(purseValue()))];
-  else parts=[hp, item("AC",ac()), CH.slots?slots:"", mode];
+  else parts=[hp, item("AC",ac()), slotLevels().length?slots:"", mode];
   c.innerHTML = parts.filter(Boolean).join("");
 }
 const CBAR_VIEWS = {combate:"#v-combate .hpcard", habilidades:"#v-habilidades .seg", conjuros:"#v-conjuros .sbar", aprender:"#v-aprender > :first-child", inventario:"#v-inventario > :first-child", personaje:"#v-personaje > :first-child", historial:"#v-historial > :first-child", ayuda:"#v-ayuda > :first-child"};
@@ -1562,15 +1655,11 @@ function renderCombat(){
     <div class="stat"><span class="sk-ab">PASIVA</span><b>${CH.passive}</b><span>Percepción</span></div>`}
   </div>
 
-  ${CH.slots && !S.combat?`<div class="card slots">
-    <div class="slr">
-      <span class="slk">Espacios nivel 1</span>
-      <div class="pips">${slotIdx().map(i=>`<button class="pip ${i>=slotsLeft()?"used":""}" data-act="slot" data-i="${i}" aria-label="Espacio ${i+1}"></button>`).join("")}</div>
-      <span class="muted">${slotsLeft()} de ${CH.slots}</span>
-    </div>
-    ${CH.slots2?`<div class="slr"><span class="slk">Espacios nivel 2</span><div class="pips">${Array.from({length:CH.slots2},(_,i)=>`<button class="pip ${i>=slots2Left()?"used":""}" data-act="slot2" data-i="${i}" aria-label="Espacio de nivel 2 ${i+1}"></button>`).join("")}</div><span class="muted">${slots2Left()} de ${CH.slots2}</span></div>`:""}
-    ${CH.arcaneRecovery && S.slotsUsed>0 && !S.arcaneUsed ? `<button class="arc" data-act="short">Recuperación arcana disponible</button>` : ""}
+  ${resCard()}
+  ${slotLevels().length && !S.combat?`<div class="card slots">${slotRows()}
+    ${CH.arcaneRecovery && totalLeft()<totalMax() && !S.arcaneUsed ? `<button class="arc" data-act="short">Recuperación arcana disponible</button>` : ""}
   </div>`:""}
+
 
   ${estadoCard(fx)}
   ${S.combat ? actionsCard() : `<div class="card atkcard">
@@ -1642,10 +1731,10 @@ function actionsCard(){
   const note = locked ? `${S.conditions.find(c=>LOCK_CONDS.includes(c))}: no puedes hacer acciones ni reacciones. Toca «Terminar turno».`
     : [atkCm.dis.length?`Desventaja por ${atkCm.dis.join(" y ")}`:"", atkCm.adv.length?`Ventaja por ${atkCm.adv.join(" y ")}`:"", S.exh?`−${2*S.exh} por agotamiento`:""].filter(Boolean).join(" · ");
   const sec = (k, label, body) => { const off = locked || used[k]; return `<div class="aq-sec ${k} ${off?"off":""}"><div class="aq-h"><i></i>${label}${locked?" · no puedes":used[k]?" · ya la usaste":" · disponible"}</div>${body}</div>`; };
-  const pips = (n, left, act, lab) => n ? `<span class="aq-sl"><span class="muted">${lab}</span>${Array.from({length:n},(_,i)=>`<button class="pip ${i>=left?"used":""}" data-act="${act}" data-i="${i}" aria-label="${lab} ${i+1}"></button>`).join("")}</span>` : "";
+  const pips = (n, left, act, lab, l) => n ? `<span class="aq-sl"><span class="muted">${lab}</span>${Array.from({length:n},(_,i)=>`<button class="pip ${i>=left?"used":""}" data-act="${act}" data-l="${l}" data-i="${i}" aria-label="${lab} ${i+1}"></button>`).join("")}</span>` : "";
   const melee = ATTACKS.find(a=>a.ref==="weapon" && /5 pies/.test(a.range||"")) || ATTACKS.find(a=>a.key==="unarmed");
   return `<div class="card atkcard aq">
-    <div class="card-h"><h2>Qué puedes hacer</h2><span class="aq-sls">${pips(CH.slots, slotsLeft(), "slot", "Nv 1")}${pips(CH.slots2, slots2Left(), "slot2", "Nv 2")}</span></div>
+    <div class="card-h"><h2>Qué puedes hacer</h2><span class="aq-sls">${slotLevels().map(l=>pips(slotMax(l), slotLeft(l), "slotl", `Nv ${l}`, l)).join("")}</span></div>
     ${note?`<p class="condnote">${esc(note)}</p>`:""}
     ${sec("acc","Acción", `<div class="sps">${ATTACKS.map(attackCard).join("")}${by.acc.map(spellCard).join("")}</div>`)}
     ${by.bon.length ? sec("bon","Acción adicional", `<div class="sps">${by.bon.map(spellCard).join("")}</div>`) : ""}
@@ -1757,8 +1846,7 @@ function renderSpells(){
   const book = SPELLS.filter(s=>s.lvl>0 && !S.prepared.includes(s.id)).sort((a,b)=>a.lvl-b.lvl);
   $("#v-conjuros").innerHTML = `
   <div class="sbar">
-    <div class="sb"><span>Espacios</span><div class="row" style="gap:8px"><div class="pips">${slotIdx().map(i=>`<i class="pip ${i>=left?"used":""}"></i>`).join("")}</div><b>${left}<small style="font-size:14px;color:var(--muted)">/${CH.slots}</small></b></div></div>
-    ${CH.slots2?`<div class="sb"><span>Nivel 2</span><div class="row" style="gap:8px"><div class="pips">${Array.from({length:CH.slots2},(_,i)=>`<i class="pip ${i>=slots2Left()?"used":""}"></i>`).join("")}</div><b>${slots2Left()}<small style="font-size:14px;color:var(--muted)">/${CH.slots2}</small></b></div></div>`:""}
+    ${slotLevels().map(l=>`<div class="sb"><span>${l===1&&slotLevels().length===1?"Espacios":`Nivel ${l}`}</span><div class="row" style="gap:8px"><div class="pips">${Array.from({length:slotMax(l)},(_,k)=>`<i class="pip ${k>=slotLeft(l)?"used":""}"></i>`).join("")}</div><b>${slotLeft(l)}<small style="font-size:14px;color:var(--muted)">/${slotMax(l)}</small></b></div></div>`).join("")}
     <div class="sb"><span>Save DC</span><b>${CH.dc}</b></div>
     <div class="sb"><span>Spell ATK</span><b>${sign(CH.atk)}</b></div>
   </div>
@@ -1800,16 +1888,18 @@ function renderChar(){
   </div>`:""}
   ${journalCard()}
   ${levelsCard()}
+  <p class="muted" style="text-align:center;font-size:14px;margin:4px 0 0">Cuenta, dados, respaldo y opciones del personaje están en <a href="#ajustes">Ajustes</a>.</p>`;
+  renderSettings();
+}
+function renderSettings(){
+  const el = document.getElementById("v-ajustes"); if(!el) return;
+  el.innerHTML = `
+  <h2 class="set-h">Ajustes</h2>
   ${cloudCard()}
   <div class="card">
-    <h2>Respaldo</h2>
-    <div class="drivebox"><div class="row spread"><b style="font:800 18px Alegreya,serif">Google Drive</b><span class="pp" style="background:var(--accent);color:var(--on,#fff)">Predeterminado</span></div>
-      ${Drive.configured() ? `<p style="margin:6px 0 10px;font-size:15px">Carpeta «D&amp;D Companion» en tu Drive; se guardan los últimos 10 respaldos de ${esc(CH.name)}.${S.lastDrive?` Último: ${new Date(S.lastDrive.at).toLocaleString("es-MX",{weekday:"long",hour:"2-digit",minute:"2-digit"})}.`:""}</p>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" data-act="drivebk">${Drive.hasToken()?"Respaldar ahora":"Conectar y respaldar"}</button><button class="btn ghost sm" data-act="driverestore">Restaurar desde Drive</button></div>`
-      : `<p style="margin:6px 0 0;font-size:15px">Falta un paso único: crear el ID de cliente de Google y pegarlo en <code>app/config.js</code>. Mientras tanto se respalda en Archivos o iCloud.</p>`}</div>
-    <div class="opt" style="display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)"><div style="flex:1"><b>Respaldar solo</b><div class="muted" style="font-size:14px">Al terminar la sesión; y te aviso si pasa una semana.</div></div><button class="swt" data-act="autobk" aria-pressed="${S.autoBackup}" aria-label="Respaldar solo"></button></div>
-    <div class="opt" style="display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)"><div style="flex:1"><b>Avisarme si pasa una semana sin respaldo</b></div><button class="swt" data-act="bkwarn" aria-pressed="${S.backupWarn}" aria-label="Avisar"></button></div>
-    <p style="margin:12px 0 8px;font-size:15px">${backupLine()}</p>
+    <h2>Archivo de respaldo</h2>
+    <p style="margin:0 0 4px;font-size:15px">Tu partida ya se guarda en la nube y en este dispositivo. Si quieres una copia aparte, guárdala como archivo.</p>
+    <p style="margin:8px 0 8px;font-size:14px" class="muted">${backupLine()}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" data-act="backup">Guardar en Archivos o iCloud</button>
       <button class="btn ghost sm" data-act="restore">Restaurar desde un archivo</button>
@@ -1825,15 +1915,21 @@ function renderChar(){
     <div class="opt" style="display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)"><div style="flex:1"><b>Dejar el botón de dados a la mano</b><div class="muted" style="font-size:14px">Sigue tirando en la app aunque estés en modo físico.</div></div><button class="swt" data-act="dicefab" aria-pressed="${S.diceFab}" aria-label="Dejar el botón de dados"></button></div>`:""}
   </div>
   <div class="card">
-    <h2>Ajustes</h2>
+    <h2>${esc(CH.name)}</h2>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" data-act="editmax">Cambiar HP máximos</button>
+      ${CH.custom?`<button class="btn ghost sm" data-act="portrait">Cambiar retrato</button>`:""}
       <button class="btn ghost sm" data-act="export">Copiar progreso</button>
       <button class="btn ghost sm" data-act="import">Pegar progreso</button>
       <button class="btn ghost sm" data-act="reset">Reiniciar la hoja</button>
+      ${CH.custom?`<button class="btn ghost sm" data-act="delchar">Borrar personaje</button>`:""}
+    </div>
+  </div>
+  <div class="card">
+    <h2>App</h2>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" data-act="checkupd">Buscar actualizaciones</button>
       <a class="btn ghost sm" href="./">Cambiar de personaje</a>
-      ${CH.custom?`<button class="btn ghost sm" data-act="portrait">Cambiar retrato</button><button class="btn ghost sm" data-act="delchar">Borrar personaje</button>`:""}
     </div>
     <p class="muted" id="appver" style="margin:12px 0 0;font-size:13px"></p>
   </div>`;
@@ -1931,7 +2027,7 @@ function openLevelUp(){
     ${row("HP máximo", CH.hpMax, N.hpMax)}
     <div class="luo"><button data-act="luhp" data-m="avg" aria-pressed="${lu.hp!=="roll"}">Promedio · +${p.avg+CH.conMod}</button><button data-act="luhp" data-m="roll" aria-pressed="${lu.hp==="roll"}">${lu.hp==="roll"?`Tiraste ${lu.die} ${fm(CH.conMod)} = +${lu.die+CH.conMod}`:`Tirar 1d${p.hd}${fm(CH.conMod)}`}</button></div>
     ${row("Dados de golpe", `${CH.hitDice}d${CH.hitDie}`, `${N.hitDice}d${N.hitDie}`)}
-    ${CH.slots||N.slots ? row("Espacios de nivel 1", CH.slots, N.slots) : ""}${CH.slots2||N.slots2 ? row("Espacios de nivel 2", CH.slots2||0, N.slots2) : ""}
+    ${[1,2,3,4,5,6,7,8,9].filter(l=>(CH.slotsAll[l-1]||0)||(N.slotsAll[l-1]||0)).map(l=>row(`Espacios de nivel ${l}`, CH.slotsAll[l-1]||0, N.slotsAll[l-1]||0)).join("")}
     ${N.preparedMax ? row("Conjuros preparados", CH.preparedMax, N.preparedMax) : ""}
     ${row("Bono de competencia", sign(CH.pb), sign(N.pb))}
     ${N.dc!==CH.dc && CH.dc!=null ? row("DC de conjuros", CH.dc, N.dc) : ""}${N.atk!==CH.atk && CH.atk!=null ? row("Ataque de conjuro", sign(CH.atk), sign(N.atk)) : ""}
@@ -1952,19 +2048,65 @@ function openLevelUp(){
     <div class="sheet-actions"><button class="btn ghost" data-act="close">Después</button><button class="btn pri" data-act="luok" ${ready?"":"disabled"}>${ready?`Subir a nivel ${p.L}`:"Completa tus elecciones"}</button></div>`);
 }
 /* ---------------- descansos ---------------- */
+/* ---------------- recursos de clase (reglas 2024) ----------------
+   rec: "short" vuelven todos con descanso corto; "shortOne" vuelve 1 con corto y todos con largo; "long" solo con largo */
+const byLv = (L, t) => { let v = 0; for(const [lv,n] of t) if(L>=lv) v=n; return v; };
+const abMod = k => ABIL.find(a=>a.k===k)?.m || 0;
+const CLASS_RES = {
+  barbarian:[{id:"rage", n:"Furia", en:"Rage", max:L=>byLv(L,[[1,2],[3,3],[6,4],[12,5],[17,6]]), rec:"shortOne", d:"Acción adicional. Resistencia a contundente, cortante y perforante, y daño extra con Fuerza."}],
+  bard:[{id:"bardic", n:"Inspiración bárdica", en:"Bardic Inspiration", max:()=>Math.max(1,abMod("cha")), rec:L=>L>=5?"short":"long", d:"Acción adicional: un aliado suma tu dado bárdico a una tirada."}],
+  cleric:[{id:"channel", n:"Canalizar divinidad", en:"Channel Divinity", max:L=>byLv(L,[[2,2],[6,3],[18,4]]), rec:"shortOne", d:"Divine Spark o Turn Undead, y los usos de tu dominio."}],
+  druid:[{id:"wildshape", n:"Forma salvaje", en:"Wild Shape", max:L=>byLv(L,[[2,2],[6,3],[17,4]]), rec:"shortOne", d:"Acción adicional: tomas la forma de una bestia que conozcas."}],
+  fighter:[{id:"secondwind", n:"Segundo aliento", en:"Second Wind", max:L=>byLv(L,[[1,2],[4,3],[10,4]]), rec:"shortOne", d:"Acción adicional: recuperas 1d10 + tu nivel de HP."},
+           {id:"surge", n:"Oleada de acción", en:"Action Surge", max:L=>byLv(L,[[2,1],[17,2]]), rec:"short", d:"Una acción extra en tu turno (no para Magia)."}],
+  monk:[{id:"focus", n:"Puntos de foco", en:"Focus Points", max:L=>L>=2?L:0, rec:"short", d:"Ráfaga de golpes, Defensa paciente, Paso del viento y más."}],
+  paladin:[{id:"layonhands", n:"Imponer manos", en:"Lay On Hands", max:L=>5*L, rec:"long", pool:true, d:"Acción adicional: curas HP de tu reserva; 5 puntos quitan el veneno."},
+           {id:"pchannel", n:"Canalizar divinidad", en:"Channel Divinity", max:L=>byLv(L,[[3,2],[11,3]]), rec:"shortOne", d:"Divine Sense y los usos de tu juramento."}],
+  ranger:[{id:"favored", n:"Enemigo predilecto", en:"Favored Enemy", max:L=>byLv(L,[[1,2],[5,3],[9,4],[13,5],[17,6]]), rec:"long", d:"Marca del cazador sin gastar espacio de conjuro."}],
+  sorcerer:[{id:"sorcery", n:"Puntos de hechicería", en:"Sorcery Points", max:L=>L>=2?L:0, rec:"long", d:"Metamagia o crear espacios de conjuro."},
+            {id:"innate", n:"Hechicería innata", en:"Innate Sorcery", max:()=>2, rec:"long", d:"Acción adicional: +1 a la DC de tus conjuros y ventaja al atacar con ellos por 1 minuto."}],
+};
+const RES = () => (CLASS_RES[CH.classId]||[]).map(r=>({...r, mx:r.max(CH.level), rc: typeof r.rec==="function" ? r.rec(CH.level) : r.rec})).filter(r=>r.mx>0);
+const resUsed = id => S.res?.[id]||0;
+function setRes(id, v, mx){ S.res = {...(S.res||{}), [id]: Math.max(0, Math.min(mx, v))}; }
+function restAny(kind){ return RES().some(r=>resUsed(r.id)>0 && (kind==="long" || r.rc!=="long")); }
+function restResources(kind){
+  const got=[];
+  for(const r of RES()){ const u=resUsed(r.id); if(!u) continue;
+    if(kind==="long" || r.rc==="short"){ setRes(r.id,0,r.mx); got.push(r.n); }
+    else if(r.rc==="shortOne"){ setRes(r.id,u-1,r.mx); got.push(`1 de ${r.n}`); } }
+  return got.length ? `Recuperas: ${got.join(", ")}` : "";
+}
+function resCard(){
+  const rs = RES(); if(!rs.length) return "";
+  const recTxt = {short:"vuelve con descanso corto", shortOne:"1 vuelve con descanso corto, todos con largo", long:"vuelve con descanso largo"};
+  return `<div class="card rescard"><div class="card-h"><h2>Recursos de ${esc(CH.className)}</h2></div>
+    ${rs.map(r=>{ const left=r.mx-resUsed(r.id); return `<div class="rsr"><div class="rs-t"><b>${esc(r.n)}</b> <span class="en">${esc(r.en)}</span><small>${esc(r.d)} · ${recTxt[r.rc]}</small></div>
+      ${r.pool||r.mx>8 ? `<div class="rs-pool"><button class="stp" data-act="resd" data-id="${r.id}" data-d="-${r.pool?5:1}" aria-label="Gastar ${esc(r.n)}">−</button><b>${left}<small>/${r.mx}</small></b><button class="stp" data-act="resd" data-id="${r.id}" data-d="${r.pool?5:1}" aria-label="Recuperar ${esc(r.n)}">+</button></div>`
+      : `<div class="pips">${Array.from({length:r.mx},(_,i)=>`<button class="pip ${i>=left?"used":""}" data-act="resp" data-id="${r.id}" data-i="${i}" aria-label="${esc(r.n)} ${i+1}"></button>`).join("")}</div>`}</div>`; }).join("")}</div>`;
+}
+/* Recuperación arcana: niveles de espacio gastados hasta la mitad del nivel de mago, sin espacios de nivel 6 o más */
+const arSpent = () => slotLevels().filter(l=>l<=5).reduce((t,l)=>t+slotUsed(l)*l,0);
+const arBudget = () => CH.arcaneRecovery && !S.arcaneUsed ? Math.min(Math.ceil(CH.level/2), arSpent()) : 0;
+function arPlan(budget){
+  const got=[]; const used = Object.fromEntries(slotLevels().map(l=>[l,slotUsed(l)]));
+  for(let l=Math.min(5,budget); l>=1; l--) while(used[l]>0 && l<=budget){ used[l]--; budget-=l; got.push(l); }
+  return got;
+}
 function openShort(){
-  const sr=UI.sr, avail=CH.hitDice-S.hitDiceUsed, arMax=CH.arcaneRecovery&&!S.arcaneUsed ? Math.min(S.slotsUsed, Math.ceil(CH.level/2)) : 0;
+  const sr=UI.sr, avail=CH.hitDice-S.hitDiceUsed, arMax=arBudget();
   const phys = S.dice==="phys";
   const hpTxt = sr.hd ? `${S.hp} + ${sr.hd}d${CH.hitDie}${fm(sr.hd*CH.conMod)}` : `${S.hp}`;
   openSheet(`<h3>Descanso corto</h3><p class="muted" style="margin-top:-6px">1 hora · elige qué usar</p>
     <div class="xprow" style="flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>Dados de golpe</b><div class="muted" style="font-size:14px">Tienes ${avail} de ${CH.hitDice} · d${CH.hitDie} ${sign(CH.conMod)} cada uno</div></div>
       <button class="stp" data-act="srhd" data-d="-1" aria-label="Menos dados">−</button><b style="font:800 22px Alegreya,serif;width:26px;text-align:center">${sr.hd}</b><button class="stp" data-act="srhd" data-d="1" aria-label="Más dados">+</button>
       ${phys && sr.hd ? `<div class="physin" style="flex-basis:100%;margin-top:8px"><input id="srv" inputmode="numeric" placeholder="Total de ${sr.hd}d${CH.hitDie}${fm(sr.hd*CH.conMod)}" aria-label="Total de los dados de golpe"></div>`:""}</div>
-    ${CH.arcaneRecovery ? `<div class="xprow"><div style="flex:1"><b>Recuperación arcana</b><div class="muted" style="font-size:14px">${S.arcaneUsed?"Ya la usaste hoy":arMax?`Recuperas hasta ${Math.ceil(CH.level/2)} nivel(es) de espacios gastados`:"No has gastado espacios"}</div></div>
-      ${arMax?`<button class="stp" data-act="srar" data-d="-1" aria-label="Menos espacios">−</button><b style="font:800 22px Alegreya,serif;width:26px;text-align:center">${sr.ar}</b><button class="stp" data-act="srar" data-d="1" aria-label="Más espacios">+</button>`:""}</div>`:""}
+    ${CH.arcaneRecovery ? `<div class="xprow"><div style="flex:1"><b>Recuperación arcana</b><div class="muted" style="font-size:14px">${S.arcaneUsed?"Ya la usaste hoy":arMax?`Hasta ${Math.ceil(CH.level/2)} nivel(es) de espacios gastados${sr.ar?` · recuperas ${arPlan(sr.ar).map(l=>`nivel ${l}`).join(", ")}`:""}`:"No has gastado espacios"}</div></div>
+      ${arMax?`<button class="stp" data-act="srar" data-d="-1" aria-label="Menos niveles">−</button><b style="font:800 22px Alegreya,serif;width:26px;text-align:center">${sr.ar}</b><button class="stp" data-act="srar" data-d="1" aria-label="Más espacios">+</button>`:""}</div>`:""}
+    ${RES().filter(r=>resUsed(r.id) && r.rc!=="long").map(r=>`<div class="lurow"><span>${esc(r.n)}</span><span class="muted" style="flex:none">${r.mx-resUsed(r.id)} →</span><b>${r.rc==="short"?r.mx:r.mx-resUsed(r.id)+1}</b></div>`).join("")}
     <div class="lurow" style="margin-top:10px"><span>HP</span><span class="muted" style="flex:none">${S.hp} →</span><b>${hpTxt}</b></div>
-    ${CH.slots?`<div class="lurow"><span>Espacios de nivel 1</span><span class="muted" style="flex:none">${slotsLeft()} →</span><b>${slotsLeft()+sr.ar}</b></div>`:""}
-    <div class="sheet-actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" data-act="srok" ${sr.hd||sr.ar?"":"disabled"}>Descansar</button></div>`);
+    ${slotLevels().length?`<div class="lurow"><span>Espacios${CH.pact?" de pacto":""}</span><span class="muted" style="flex:none">${totalLeft()} →</span><b>${CH.pact?totalMax():totalLeft()+arPlan(sr.ar).length}</b></div>`:""}
+    <div class="sheet-actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" data-act="srok" ${sr.hd||sr.ar||(CH.pact&&totalLeft()<totalMax())||restAny("short")?"":"disabled"}>Descansar</button></div>`);
 }
 function doShortRest(){
   const sr=UI.sr, parts=[];
@@ -1974,7 +2116,9 @@ function doShortRest(){
     else { const rs=Array.from({length:sr.hd},()=>d(CH.hitDie)); h=rs.reduce((a,b)=>a+b,0)+sr.hd*CH.conMod; h=Math.max(sr.hd,h); parts.push(`${sr.hd}d${CH.hitDie} [${rs.join(", ")}]${fm(sr.hd*CH.conMod)}`); }
     S.hitDiceUsed+=sr.hd; S.hp=Math.min(S.hpMax,S.hp+h); parts.unshift(`+${h} HP`);
   }
-  if(sr.ar){ S.arcaneUsed=true; S.slotsUsed=Math.max(0,S.slotsUsed-sr.ar); parts.push(`Recuperación arcana: +${sr.ar} espacio(s)`); }
+  if(sr.ar){ const got=arPlan(sr.ar); S.arcaneUsed=true; got.forEach(l=>setSlotUsed(l, slotUsed(l)-1)); parts.push(`Recuperación arcana: ${got.map(l=>`nivel ${l}`).join(", ")}`); }
+  if(CH.pact && totalLeft()<totalMax()){ slotLevels().forEach(l=>setSlotUsed(l,0)); parts.push("Espacios de pacto recuperados"); }
+  const rr = restResources("short"); if(rr) parts.push(rr);
   H("descanso", "Descanso corto", parts.join(" · ")+` · ${pg()}`);
   save(); renderAll(); closeSheet(); toast(`Descanso corto: ${parts[0]}`);
 }
@@ -1984,7 +2128,8 @@ function openLong(){
   openSheet(`<h3>Descanso largo</h3><p class="muted" style="margin-top:-6px">8 horas (4 de trance élfico) · todo vuelve a la normalidad</p>
     <div class="lrgrid"><div>
       <div class="lurow"><span>HP</span><span class="muted" style="flex:none">${S.hp} →</span><b>${S.hpMax}</b></div>
-      ${CH.slots?`<div class="lurow"><span>Espacios de nivel 1</span><span class="muted" style="flex:none">${slotsLeft()} →</span><b>${CH.slots}</b></div>`:""}${CH.slots2?`<div class="lurow"><span>Espacios de nivel 2</span><span class="muted" style="flex:none">${slots2Left()} →</span><b>${CH.slots2}</b></div>`:""}
+      ${slotLevels().map(l=>`<div class="lurow"><span>Espacios de nivel ${l}</span><span class="muted" style="flex:none">${slotLeft(l)} →</span><b>${slotMax(l)}</b></div>`).join("")}
+      ${RES().filter(r=>resUsed(r.id)).map(r=>`<div class="lurow"><span>${esc(r.n)}</span><span class="muted" style="flex:none">${r.mx-resUsed(r.id)} →</span><b>${r.mx}</b></div>`).join("")}
       <div class="lurow"><span>Dados de golpe</span><span class="muted" style="flex:none">${CH.hitDice-S.hitDiceUsed} →</span><b>${CH.hitDice}</b></div>
       ${CH.arcaneRecovery?`<div class="lurow"><span>Recuperación arcana</span><b style="color:var(--moss)">Disponible</b></div>`:""}
       ${ends.length?`<div class="lurow"><span>Terminan</span><span class="muted" style="flex:none;font-size:14px">${esc(ends.join(" · "))}</span></div>`:""}
@@ -1997,7 +2142,7 @@ function openLong(){
 }
 function doLongRest(){
   const changed = JSON.stringify([...UI.lr.prep].sort())!==JSON.stringify([...S.prepared].sort());
-  Object.assign(S,{hp:S.hpMax,temp:0,slotsUsed:0,slots2Used:0,hitDiceUsed:0,arcaneUsed:false,death:{s:0,f:0},conc:null,effects:{mageArmor:false,shield:false},timers:{},combat:null});
+  Object.assign(S,{hp:S.hpMax,temp:0,slotsUsed:0,slots2Used:0,slotsHi:{},res:{},hitDiceUsed:0,arcaneUsed:false,death:{s:0,f:0},conc:null,effects:{mageArmor:false,shield:false},timers:{},combat:null});
   if(S.exh) S.exh--;
   if(changed) S.prepared=[...UI.lr.prep];
   H("descanso", "Descanso largo", `Recuperaste todo${changed?` · preparados: ${SPELLS.filter(s=>S.prepared.includes(s.id)).map(s=>s.n).join(", ")}`:""}`);
@@ -2029,8 +2174,7 @@ function openSession(){
     <div class="sessgrid">${[["XP",`+${sd.xp}`],["Daño recibido",sd.dmg],["Curado",sd.heal],["Tiradas",sd.rolls]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
     ${sp?`<p><b>Conjuros:</b> ${sp}</p>`:""}${sd.crit?`<p><b>Mejor tirada:</b> ${esc(sd.crit.x.split(":")[0])} con 20 natural</p>`:""}${sd.fum?`<p><b>Peor momento:</b> 1 natural en ${esc(sd.fum.x.split(":")[0])}</p>`:""}${sd.lv.map(x=>`<p><b>${esc(x)}</b></p>`).join("")}</div>
     <div class="xprow"><input id="sessname" placeholder="Nombre de la sesión (opcional)" aria-label="Nombre de la sesión"></div>
-    <div class="sheet-actions"><button class="btn ghost" data-act="sesscopy">Copiar texto</button><button class="btn ghost" data-act="sessshare">Compartir</button><button class="btn pri" data-act="sessend">Guardar y terminar sesión</button></div>
-    ${S.autoBackup && Drive.configured() ? `<p class="muted" style="text-align:center;font-size:13.5px;margin:8px 0 0">Al terminar se respalda en Google Drive.</p>`:""}`);
+    <div class="sheet-actions"><button class="btn ghost" data-act="sesscopy">Copiar texto</button><button class="btn ghost" data-act="sessshare">Compartir</button><button class="btn pri" data-act="sessend">Guardar y terminar sesión</button></div>`);
 }
 /* ---------------- notas de aventura ---------------- */
 const JTYPES = [["npc","Personajes"],["place","Lugares"],["quest","Misiones"],["free","Libre"]];
@@ -2057,36 +2201,6 @@ function openJournal(id){
     ${e.type==="quest"&&id?`<div class="lurow"><span>Misión cumplida</span><button class="swt" data-act="jdone" aria-pressed="${!!e.done}" aria-label="Misión cumplida"></button></div>`:""}
     <div class="sheet-actions">${id?`<button class="btn ghost" data-act="jdel">Borrar</button>`:""}<button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" data-act="jsave">Guardar</button></div>`);
 }
-/* ---------------- respaldo en Google Drive ---------------- */
-const backupPayload = () => ({app:"dnd-companion",character:CHAR_ID,version:1,savedAt:new Date().toISOString(),state:S,...(CH.custom?{definition:DEF}:{})});
-async function driveBackup(auto){
-  if(!Drive.configured()) return false;
-  if(!navigator.onLine){ S.drivePending=true; save(); if(!auto) toast("Sin internet: se respaldará al volver la conexión"); return false; }
-  try{
-    if(!Drive.hasToken()) await Drive.connect();
-    const d=new Date(), p=n=>String(n).padStart(2,"0");
-    const name=`${CH.id}-respaldo-${today()}-${p(d.getHours())}${p(d.getMinutes())}.json`;
-    await Drive.upload(`${CH.id}-respaldo-`, name, backupPayload());
-    S.lastDrive={at:Date.now(), name}; S.lastBackup=Date.now(); S.drivePending=false;
-    H("sistema", "Respaldo en Google Drive", name); save(); renderChar(); renderBackupBanner();
-    toast("Respaldado en Google Drive"); return true;
-  }catch(e){ S.drivePending=true; save(); toast(e.message||"No se pudo respaldar en Drive"); renderBackupBanner(); return false; }
-}
-async function driveRestoreList(){
-  try{
-    if(!Drive.hasToken()) await Drive.connect();
-    const files = await Drive.list(`${CH.id}-respaldo-`);
-    openSheet(`<h3>Restaurar desde Google Drive</h3>${files.length?files.map(f=>`<div class="opt"><div>${esc(f.name)}<small>${new Date(f.createdTime).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short"})}</small></div><button class="btn ghost sm" data-act="drivepick" data-id="${f.id}">Restaurar</button></div>`).join(""):`<p class="muted">No hay respaldos de ${esc(CH.name)} en tu Drive.</p>`}`);
-  }catch(e){ toast(e.message||"No se pudo leer Drive"); }
-}
-function backupDays(){ return S.lastBackup ? Math.floor((Date.now()-S.lastBackup)/86400000) : null; }
-function renderBackupBanner(){
-  const el=document.getElementById("bkban"); if(!el) return;
-  const days=backupDays(), need = S.backupWarn && (S.drivePending || days===null ? (S.history||[]).length>20 : days>=7);
-  el.hidden = !need;
-  if(need) el.innerHTML = `<span>${S.drivePending?"Hay un respaldo pendiente de subir.":days===null?`Aún no respaldas a ${esc(CH.name)}.`:`Hace ${days} días que no respaldas a ${esc(CH.name)}.`}</span><button class="btn sm" data-act="${Drive.configured()?"drivebk":"backup"}">Respaldar ahora</button><button class="x" data-act="bkhide" aria-label="Ocultar aviso">×</button>`;
-}
-window.addEventListener("online", ()=>{ if(S.drivePending){ renderBackupBanner(); toast("Volvió el internet", "Respaldar", ()=>driveBackup(false)); } });
 /* ---------------- niveles: deshacer ---------------- */
 function levelsCard(){
   const prog=[...(S.progress||[])].sort((a,b)=>a.level-b.level);
@@ -2131,7 +2245,6 @@ function renderAll(){
   UI.amount = document.getElementById("amt")?.value || UI.amount;
   renderHeader(); renderCombat(); renderSkills(); renderSpells();
   if(!document.activeElement || !["notes","jq"].includes(document.activeElement.id)) renderChar();
-  renderBackupBanner();
   if(!document.activeElement || !document.activeElement.dataset || !document.activeElement.dataset.coin) renderInv();
 }
 /* ---------------- render: historial ---------------- */
@@ -2263,7 +2376,7 @@ const HELP = [
  ]},
  {t:"Tus datos", sub:"Dónde se guarda tu progreso", items:[
   ["Guardado automático","Autosave","Todo se guarda solo en este dispositivo, en su base de datos local. La app funciona sin internet."],
-  ["Respaldo","Backup","En Personaje, Guardar respaldo crea un archivo que puedes mandar a Archivos o iCloud Drive. Restaurar respaldo lo vuelve a cargar."],
+  ["Respaldo","Backup","Con tu cuenta, la partida se guarda sola en la nube y en este dispositivo, con versiones para restaurar en Personaje → Cuenta y nube. Si quieres una copia aparte, Guardar en Archivos o iCloud crea un archivo y Restaurar desde un archivo lo vuelve a cargar."],
   ["Copiar y pegar progreso","Copy and paste","Para pasar tu progreso a otra versión del companion en forma de texto."],
   ["Actualizaciones","Updates","Cuando hay una versión nueva aparece un aviso abajo con el botón Actualizar. También puedes buscarla en Personaje, en Ajustes, donde ves tu versión actual."],
  ]},
@@ -2418,8 +2531,8 @@ function renderLearnList(){
 }
 function route(){
   const h = (location.hash||"").slice(1);
-  const views = [...TABS, "historial", "ayuda"];
-  const HDR = {historial:"hbtn", ayuda:"helpbtn"};
+  const views = [...TABS, "historial", "ayuda", "ajustes"];
+  const HDR = {historial:"hbtn", ayuda:"helpbtn", ajustes:"setbtn"};
   const tab = views.includes(h) ? h : "combate";
   views.forEach(t=>{
     document.getElementById("v-"+t).classList.toggle("on", t===tab);
@@ -2430,6 +2543,7 @@ function route(){
   updateCbar(); requestAnimationFrame(watchHp);
   if(tab==="historial") renderHistory();
   if(tab==="ayuda") renderHelp();
+  if(tab==="ajustes"){ renderSettings(); showVersion(); }
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
@@ -2476,11 +2590,11 @@ function expireTimers(){
 }
 setInterval(()=>{ if(expireTimers()) renderAll(); }, 30000);
 function castSpell(s, ritual){
-  let used = 1;
+  let used = 0;
   if(s.lvl>0 && !ritual){
-    if(s.lvl===1 && slotsLeft()) S.slotsUsed++;
-    else if(s.lvl<=2 && slots2Left()){ S.slots2Used=(S.slots2Used||0)+1; used=2; }
-    else return toast(s.lvl===1 ? "No te quedan espacios" : `No te quedan espacios de nivel ${s.lvl}`);
+    used = slotLevels().find(l=>l>=s.lvl && slotLeft(l)>0) || 0;
+    if(!used) return toast(s.lvl===1 ? "No te quedan espacios" : `No te quedan espacios de nivel ${s.lvl} o más`);
+    setSlotUsed(used, slotUsed(used)+1);
   }
   if(s.effect){ S.effects[s.effect] = true; setTimer(s.effect, s.n, s); }
   if(s.conc){
@@ -2488,11 +2602,11 @@ function castSpell(s, ritual){
     if(prev && prev!==s.n) toast(`Dejas de concentrarte en ${prev}`);
     setTimer("conc", s.n, s);
   }
-  H("conjuro", `Lanzaste ${s.n}`, ritual ? "Como ritual, sin gastar espacio" : s.lvl ? (used===2 ? `Espacio de nivel 2${s.lvl===1?" (potenciado)":""} · quedan ${slots2Left()} de ${CH.slots2}` : `Espacio de nivel 1 · quedan ${slotsLeft()} de ${CH.slots}`) : "Truco");
+  H("conjuro", `Lanzaste ${s.n}`, ritual ? "Como ritual, sin gastar espacio" : s.lvl ? `Espacio de nivel ${used}${used>s.lvl?" (potenciado)":""} · quedan ${slotLeft(used)} de ${slotMax(used)}` : "Truco");
   save(); renderAll();
   if(s.missile){ rollMissiles(); return; }
   if(s.save){
-    showResult(s.n, `DC ${CH.dc}`, `Salvación de ${s.save}`, ritual?"Lanzado como ritual":(s.lvl? `Te quedan ${slotsLeft()} espacios`:""), "", "");
+    showResult(s.n, `DC ${CH.dc}`, `Salvación de ${s.save}`, ritual?"Lanzado como ritual":(s.lvl? `Te quedan ${slotLeft(used)} espacios de nivel ${used}`:""), "", "");
     return;
   }
   const msg = s.effect==="mageArmor" ? `Tu AC ahora es ${ac()}` : s.effect==="shield" ? `AC ${ac()} hasta el inicio de tu turno` : ritual ? "Lanzado como ritual, tarda 10 minutos más" : s.lvl ? `Te quedan ${slotsLeft()} espacios` : "Lanzado";
@@ -2537,13 +2651,17 @@ document.addEventListener("click", e=>{
     case "cloudnow": cloudSync().then(()=>toast(UC.state==="ok"?"Sincronizado":"No se pudo sincronizar")); break;
     case "cloudout": openSheet(`<h3>¿Cerrar sesión?</h3><p class="muted" style="margin-top:0">Tus personajes quedan guardados en la nube. Para volver a verlos tendrás que entrar con tu correo y contraseña, y para eso necesitas internet.</p><div class="sheet-actions"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn pri" data-act="cloudoutok">Cerrar sesión</button></div>`); break;
     case "cloudoutok": flush().then(()=>cloudPush()).finally(()=>Cloud.signOut().then(()=>location.replace("./"))); break;
-    case "delcharok":{ if(Cloud.user()){ Cloud.remove(CLOUD_ID).catch(()=>{}); Cloud.clearEvents(CLOUD_ID).catch(()=>{}); Cloud.clearSnapshots(CLOUD_ID).catch(()=>{}); } deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
+    case "delcharok":{ if(Cloud.user()){ Cloud.remove(CLOUD_ID).catch(()=>{}); Cloud.clearEvents(CLOUD_ID).catch(()=>{}); Cloud.clearSnapshots(CLOUD_ID).catch(()=>{}); Cloud.clearJournal(CLOUD_ID).catch(()=>{}); } deleteDef(CH.id); try{ localStorage.removeItem(KEY); }catch(e){} idb().then(db=>db.transaction(IDB_STORE,"readwrite").objectStore(IDB_STORE).delete(CHAR_ID)).catch(()=>{}).finally(()=>{ location.href="./"; }); break;}
     case "acinfo":{
       const parts = S.effects.mageArmor ? ["Armadura de mago 13",`Destreza ${sign(CH.dexMod)}`] : [CH.acSourceEs, ...(CH.shield?["Escudo +2"]:[])];
       if(S.effects.shield) parts.push("Escudo +5");
       showResult("Clase de armadura", ac(), parts.join(" · "), S.effects.mageArmor||!CH.hasMageArmor?"":`Lanza Armadura de mago para subir a ${CH.acMageArmor}`, "", "");
       break;}
     case "init": rollD20("Iniciativa", CH.init, {kind:"init"}); break;
+    case "resp":{ const r=RES().find(x=>x.id===el.dataset.id), i=+el.dataset.i, left=r.mx-resUsed(r.id); const newLeft = i<left ? i : i+1; const spent = newLeft<left;
+      setRes(r.id, r.mx-newLeft, r.mx); H("combate", spent?`Usaste ${r.n}`:`Recuperaste ${r.n}`, `Quedan ${r.mx-resUsed(r.id)} de ${r.mx}`); save(); renderCombat(); break;}
+    case "resd":{ const r=RES().find(x=>x.id===el.dataset.id), d=+el.dataset.d; setRes(r.id, resUsed(r.id)-d, r.mx); H("combate", d<0?`Usaste ${-d} de ${r.n}`:`Recuperaste ${d} de ${r.n}`, `Quedan ${r.mx-resUsed(r.id)} de ${r.mx}`); save(); renderCombat(); break;}
+    case "slotl":{ const l=+el.dataset.l, i=+el.dataset.i, left=slotLeft(l); setSlotUsed(l, i<left ? slotMax(l)-i : slotMax(l)-(i+1)); H("conjuro", `Espacios de nivel ${l} ajustados`, `Quedan ${slotLeft(l)} de ${slotMax(l)}`); save(); renderAll(); break;}
     case "slot2":{ const i=+el.dataset.i, left=slots2Left(); S.slots2Used = Math.max(0,Math.min(CH.slots2, i<left ? CH.slots2-i : CH.slots2-(i+1))); H("conjuro","Espacios de nivel 2 ajustados",`Quedan ${slots2Left()} de ${CH.slots2}`); save(); renderAll(); break;}
     case "slot":{ const i=+el.dataset.i; const left=slotsLeft(); S.slotsUsed = i<left ? CH.slots-i : CH.slots-(i+1); S.slotsUsed=Math.max(0,Math.min(CH.slots,S.slotsUsed)); H("conjuro", `Espacios de conjuro ajustados`, `Quedan ${slotsLeft()} de ${CH.slots}`); save(); renderAll(); break;}
     case "cstart":{
@@ -2581,25 +2699,19 @@ document.addEventListener("click", e=>{
     case "sessopen": openSession(); break;
     case "sesscopy":{ const t=sessionText(sessionData(), $("#sessname")?.value.trim()); navigator.clipboard?.writeText(t).then(()=>toast("Resumen copiado")).catch(()=>toast("No se pudo copiar")); break;}
     case "sessshare":{ const t=sessionText(sessionData(), $("#sessname")?.value.trim()); if(navigator.share) navigator.share({title:`${CH.name} · resumen`, text:t}).catch(()=>{}); else navigator.clipboard?.writeText(t).then(()=>toast("Resumen copiado")); break;}
-    case "sessend":{ const sd=sessionData(), name=$("#sessname")?.value.trim(); H("resumen", `Resumen: ${name||`Sesión ${sd.num}`}`, sessionText(sd, name).split("\n").slice(1).join(" · ")); save(); closeSheet(); toast("Sesión terminada"); renderHistory(); cloudSnap(`Fin de ${name||`la sesión ${sd.num}`}`); if(S.autoBackup && Drive.configured()) driveBackup(true); break;}
+    case "sessend":{ const sd=sessionData(), name=$("#sessname")?.value.trim(); H("resumen", `Resumen: ${name||`Sesión ${sd.num}`}`, sessionText(sd, name).split("\n").slice(1).join(" · ")); save(); closeSheet(); toast("Sesión terminada"); renderHistory(); cloudSnap(`Fin de ${name||`la sesión ${sd.num}`}`); break;}
     case "jt": UI.jt=el.dataset.k; UI.jq=""; renderChar(); break;
     case "jnew": openJournal(null); break;
     case "jedit": openJournal(el.dataset.id); break;
     case "jtype": UI.jType=el.dataset.k; el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===el)); break;
-    case "jdone":{ const e=S.journal.find(x=>x.id===UI.jEdit); if(e){ e.done=!e.done; el.setAttribute("aria-pressed", e.done); save(); } break;}
+    case "jdone":{ const e=S.journal.find(x=>x.id===UI.jEdit); if(e){ e.done=!e.done; e.at=Date.now(); el.setAttribute("aria-pressed", e.done); save(); } break;}
     case "jdel":{ S.journal=S.journal.filter(x=>x.id!==UI.jEdit); save(); closeSheet(); renderChar(); toast("Nota borrada"); break;}
     case "jsave":{
       const title=$("#jtitle").value.trim(); if(!title){ toast("Ponle un nombre o título"); break; }
       const data={type:UI.jType, title, tag:$("#jtag").value.trim(), text:$("#jtext").value.trim()};
-      if(UI.jEdit) Object.assign(S.journal.find(x=>x.id===UI.jEdit), data);
+      if(UI.jEdit) Object.assign(S.journal.find(x=>x.id===UI.jEdit), data, {at: Date.now()});
       else S.journal=[...(S.journal||[]), {id:"j"+Date.now().toString(36), session:Math.max(1,(S.history||[]).filter(e=>e.k==="sesion").length), at:Date.now(), ...data}];
       UI.jt=data.type; UI.jq=""; save(); closeSheet(); renderChar(); toast("Nota guardada"); break;}
-    case "drivebk": driveBackup(false); break;
-    case "driverestore": driveRestoreList(); break;
-    case "drivepick":{ Drive.download(el.dataset.id).then(d=>restoreFrom({text:async()=>JSON.stringify(d)})).then(closeSheet).catch(e=>toast(e.message||"No se pudo descargar")); break;}
-    case "autobk": S.autoBackup=!S.autoBackup; save(); renderChar(); break;
-    case "bkwarn": S.backupWarn=!S.backupWarn; save(); renderChar(); renderBackupBanner(); break;
-    case "bkhide": S.backupWarn=false; save(); renderBackupBanner(); toast("Aviso oculto; lo reactivas en Personaje"); break;
     case "portrait": openPortrait(); break;
     case "emblem": updateDef(d=>{ d.portrait=null; d.emblem=+el.dataset.i; }); break;
     case "skd": skdOpen() ? closeSkd() : openSkd(); break;
@@ -2615,9 +2727,9 @@ document.addEventListener("click", e=>{
       addLog(el.dataset.l, v, "Dados físicos"); toast(`Anotado: ${el.dataset.l} ${v}`);
       if(skdOpen()){ UI.skRes=null; renderSkd(); } else closeSheet();
       break;}
-    case "dicemode": S.dice=el.dataset.m; H("ajuste", S.dice==="phys"?"Modo de dados físicos":"La app tira los dados"); save(); renderAll(); if(skdOpen()) renderSkd(); break;
-    case "dicelog": S.diceLog=!S.diceLog; save(); renderChar(); break;
-    case "dicefab": S.diceFab=!S.diceFab; save(); renderChar(); renderHeader(); break;
+    case "dicemode": S.dice=el.dataset.m; prefsChanged(); H("ajuste", S.dice==="phys"?"Modo de dados físicos":"La app tira los dados"); save(); renderAll(); if(skdOpen()) renderSkd(); break;
+    case "dicelog": S.diceLog=!S.diceLog; prefsChanged(); save(); renderChar(); break;
+    case "dicefab": S.diceFab=!S.diceFab; prefsChanged(); save(); renderChar(); renderHeader(); break;
     case "xp": if(S.xpMode!=="hito" && xpNext()!==null && S.xp>=xpNext()) openLevelUp(); else openXp(); break;
     case "xpmode": S.xpMode=el.dataset.m; save(); renderHeader(); openXp(); break;
     case "xpadd": UI.xpReason=$("#xpr")?.value||UI.xpReason; UI.xpGain=(UI.xpGain||0)+(+el.dataset.n); openXp(); break;
@@ -2653,8 +2765,8 @@ document.addEventListener("click", e=>{
       if(k==="unarmed"){ const u=ATTACKS.find(x=>x.key==="unarmed"), br=`1 + Fuerza ${sign(ABIL[0].m)}`; addLog("Golpe sin armas (daño)", u.flat, br+" · contundente"); showResult("Golpe sin armas", u.flat, br, "Daño contundente", "", ""); break; }
       if(DMG[k]) rollDamage(DMG[k].l, DMG[k], crit);
       break;}
-    case "cast":{ const s=SPELLS.find(x=>x.id===el.dataset.id); const before=JSON.stringify([S.slotsUsed,S.slots2Used,S.conc,S.effects]); castSpell(s,false);
-      if(S.combat && spellCost(s.time) && (s.lvl===0 || before!==JSON.stringify([S.slotsUsed,S.slots2Used,S.conc,S.effects]))){ S.combat.used=S.combat.used||{}; S.combat.used[spellCost(s.time)]=true; save(); renderCombat(); }
+    case "cast":{ const s=SPELLS.find(x=>x.id===el.dataset.id); const before=JSON.stringify([S.slotsUsed,S.slots2Used,S.slotsHi,S.conc,S.effects]); castSpell(s,false);
+      if(S.combat && spellCost(s.time) && (s.lvl===0 || before!==JSON.stringify([S.slotsUsed,S.slots2Used,S.slotsHi,S.conc,S.effects]))){ S.combat.used=S.combat.used||{}; S.combat.used[spellCost(s.time)]=true; save(); renderCombat(); }
       break;}
     case "ritual":{ const s=SPELLS.find(x=>x.id===el.dataset.id); castSpell(s,true); break;}
     case "endfx":{ endEffect(el.dataset.k); save(); renderAll(); break;}
@@ -2672,9 +2784,9 @@ document.addEventListener("click", e=>{
       addLog("Salvación contra muerte", r, note); save(); renderAll();
       showResult("Salvación contra muerte", r, "1d20, sin modificador", note, r>=10?"crit":"fum", "");
       break;}
-    case "short": UI.sr={hd:(S.hitDiceUsed<CH.hitDice && S.hp<S.hpMax)?1:0, ar:(CH.arcaneRecovery && !S.arcaneUsed && S.slotsUsed>0)?Math.min(S.slotsUsed, Math.ceil(CH.level/2)):0}; openShort(); break;
+    case "short": UI.sr={hd:(S.hitDiceUsed<CH.hitDice && S.hp<S.hpMax)?1:0, ar:arBudget()}; openShort(); break;
     case "srhd": UI.sr.hd=Math.max(0,Math.min(CH.hitDice-S.hitDiceUsed, UI.sr.hd+(+el.dataset.d))); openShort(); break;
-    case "srar": UI.sr.ar=Math.max(0,Math.min(Math.min(S.slotsUsed, Math.ceil(CH.level/2)), UI.sr.ar+(+el.dataset.d))); openShort(); break;
+    case "srar": UI.sr.ar=Math.max(0,Math.min(arBudget(), UI.sr.ar+(+el.dataset.d))); openShort(); break;
     case "srok": doShortRest(); break;
     case "short-old":{
       const canHD = S.hitDiceUsed<CH.hitDice && S.hp<S.hpMax;
@@ -2693,7 +2805,7 @@ document.addEventListener("click", e=>{
         <button class="btn pri" style="width:100%" data-act="dolong">Descansar 4 horas de trance</button>`);
       break;}
     case "dolong":{
-      Object.assign(S,{hp:S.hpMax,temp:0,slotsUsed:0,slots2Used:0,hitDiceUsed:0,arcaneUsed:false,death:{s:0,f:0},conc:null,effects:{mageArmor:false,shield:false}});
+      Object.assign(S,{hp:S.hpMax,temp:0,slotsUsed:0,slots2Used:0,slotsHi:{},res:{},hitDiceUsed:0,arcaneUsed:false,death:{s:0,f:0},conc:null,effects:{mageArmor:false,shield:false}});
       S.conditions = S.conditions.filter(c=>c==="Agotamiento");
       H("descanso", "Descanso largo", "Recuperaste todos los HP, espacios y el dado de golpe");
       save(); renderAll(); closeSheet(); toast("Descanso largo completado"); break;}

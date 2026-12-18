@@ -13,7 +13,14 @@ Abre `https://chvarria.github.io/dnd-companion/` y entra al personaje.
 - **iPhone (Safari):** Compartir → Agregar a inicio.
 - **Android (Chrome):** menú → Instalar app.
 
-Después de la primera visita funciona sin internet. El progreso se guarda en el dispositivo; para moverlo entre dispositivos usa *Personaje → Ajustes → Copiar progreso / Pegar progreso*.
+Después de la primera visita funciona sin internet. Al entrar con tu cuenta, el progreso se guarda en el dispositivo y en la nube, y se sincroniza entre dispositivos.
+
+## Cuenta y nube (Supabase)
+
+- La app usa Supabase para el login (correo y contraseña) y PostgreSQL. La configuración está en `app/config.js`; la clave publicable es pública por diseño.
+- El esquema vive en `supabase/migrations/`. En un proyecto nuevo, corre esos archivos en orden en el SQL Editor (o con `supabase db push`).
+- Tablas: `characters` (estado y definición), `events` (historial), `snapshots` (versiones guardadas), `journal` (notas de aventura), `user_settings` (borrador del creador y preferencias) y el bucket privado `portraits`. Cada usuario solo ve sus filas.
+- Para crear la cuenta: en Supabase, *Authentication → Users → Add user* con *Auto Confirm User*, y desactiva el registro abierto.
 
 ## Agregar un personaje
 

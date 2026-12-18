@@ -172,7 +172,49 @@
   "suggestion": "Sugestión",
   "warding-bond": "Vínculo protector",
   "web": "Telaraña",
-  "zone-of-truth": "Zona de verdad"
+  "zone-of-truth": "Zona de verdad",
+  "animate-dead": "Animar a los muertos",
+  "beacon-of-hope": "Faro de esperanza",
+  "bestow-curse": "Imponer maldición",
+  "blink": "Intermitencia",
+  "call-lightning": "Invocar relámpagos",
+  "clairvoyance": "Clarividencia",
+  "conjure-animals": "Conjurar animales",
+  "counterspell": "Contraconjuro",
+  "create-food-and-water": "Crear comida y agua",
+  "daylight": "Luz del día",
+  "dispel-magic": "Disipar magia",
+  "fear": "Miedo",
+  "fireball": "Bola de fuego",
+  "fly": "Volar",
+  "gaseous-form": "Forma gaseosa",
+  "glyph-of-warding": "Glifo custodio",
+  "haste": "Acelerar",
+  "hypnotic-pattern": "Patrón hipnótico",
+  "lightning-bolt": "Relámpago",
+  "magic-circle": "Círculo mágico",
+  "major-image": "Imagen mayor",
+  "mass-healing-word": "Palabra de curación en masa",
+  "meld-into-stone": "Fundirse con la piedra",
+  "nondetection": "Indetectable",
+  "phantom-steed": "Corcel fantasmal",
+  "plant-growth": "Crecimiento vegetal",
+  "protection-from-energy": "Protección contra energía",
+  "remove-curse": "Levantar maldición",
+  "revivify": "Revivir",
+  "sending": "Mensaje",
+  "sleet-storm": "Tormenta de aguanieve",
+  "slow": "Ralentizar",
+  "speak-with-dead": "Hablar con los muertos",
+  "speak-with-plants": "Hablar con las plantas",
+  "spirit-guardians": "Espíritus guardianes",
+  "stinking-cloud": "Nube apestosa",
+  "tiny-hut": "Diminuta choza",
+  "tongues": "Don de lenguas",
+  "vampiric-touch": "Toque vampírico",
+  "water-breathing": "Respirar bajo el agua",
+  "water-walk": "Caminar sobre el agua",
+  "wind-wall": "Muro de viento"
  },
  "spellText": {
   "fire-bolt": {
@@ -726,6 +768,334 @@
   "Cleric Subclasses": [
    "Subclase de clérigo",
    "Eliges la especialidad de tu clase; sus rasgos llegan en este nivel y en otros más adelante."
+  ],
+  "Feral Instinct": [
+   "Instinto feral",
+   "Ventaja en la iniciativa."
+  ],
+  "Instinctive Pounce": [
+   "Abalanzarse por instinto",
+   "Al entrar en furia te mueves hasta la mitad de tu velocidad."
+  ],
+  "Brutal Strike": [
+   "Golpe brutal",
+   "Si renuncias a la ventaja con Temeridad, tu golpe hace 1d10 extra y un efecto como empujar o frenar."
+  ],
+  "Rage Damage": [
+   "Daño de furia",
+   "Bono al daño de tus ataques de Fuerza mientras estás en furia."
+  ],
+  "Rages": [
+   "Furias",
+   "Cuántas veces puedes entrar en furia antes de descansar."
+  ],
+  "Frenzy": [
+   "Frenesí",
+   "El primer ataque de Fuerza con Temeridad en tu turno hace dados extra de daño."
+  ],
+  "Mindless Rage": [
+   "Furia ciega",
+   "En furia no te pueden hechizar ni asustar."
+  ],
+  "Retaliation": [
+   "Represalia",
+   "Cuando una criatura a 5 pies te daña, puedes atacarla con tu reacción."
+  ],
+  "Countercharm": [
+   "Contraencanto",
+   "Con tu reacción, un aliado repite una salvación contra hechizado o asustado con ventaja."
+  ],
+  "Magical Secrets": [
+   "Secretos mágicos",
+   "Puedes preparar conjuros de las listas de bardo, clérigo, druida y mago."
+  ],
+  "Bard Spell List": [
+   "Lista de conjuros de bardo",
+   "Los conjuros que puedes aprender como bardo."
+  ],
+  "Bardic Die": [
+   "Dado bárdico",
+   "El dado de tu Inspiración bárdica crece con el nivel: d6, d8, d10 y d12."
+  ],
+  "Bonus Proficiencies": [
+   "Competencias adicionales",
+   "Ganas competencia en más habilidades."
+  ],
+  "Cutting Words": [
+   "Palabras cortantes",
+   "Con tu reacción restas tu dado bárdico a una tirada de un enemigo."
+  ],
+  "Magical Discoveries": [
+   "Descubrimientos mágicos",
+   "Aprendes dos conjuros de las listas de clérigo, druida o mago."
+  ],
+  "Blessed Strikes": [
+   "Golpes benditos",
+   "Tus trucos o ataques de arma hacen daño radiante extra, o eliges el efecto protector."
+  ],
+  "Divine Intervention": [
+   "Intervención divina",
+   "Una vez por descanso largo lanzas un conjuro de clérigo de nivel 5 o menos sin gastar espacio."
+  ],
+  "Cleric Spell List": [
+   "Lista de conjuros de clérigo",
+   "Los conjuros que puedes preparar como clérigo."
+  ],
+  "Blessed Healer": [
+   "Sanador bendito",
+   "Al curar a otro con un conjuro, tú también recuperas HP."
+  ],
+  "Disciple of Life": [
+   "Discípulo de la vida",
+   "Tus conjuros de curación curan más."
+  ],
+  "Life Domain Spells": [
+   "Conjuros del dominio de la vida",
+   "Conjuros que siempre tienes preparados."
+  ],
+  "Preserve Life": [
+   "Preservar la vida",
+   "Con Canalizar divinidad repartes curación entre las criaturas cercanas."
+  ],
+  "Elemental Fury": [
+   "Furia elemental",
+   "Tus trucos o ataques de arma hacen daño elemental extra."
+  ],
+  "Druid Spell List": [
+   "Lista de conjuros de druida",
+   "Los conjuros que puedes preparar como druida."
+  ],
+  "Cantrips Known": [
+   "Trucos conocidos",
+   "Cuántos trucos conoces."
+  ],
+  "Circle of the Land Spells": [
+   "Conjuros del círculo de la tierra",
+   "Conjuros que siempre tienes preparados según tu tierra."
+  ],
+  "Land's Aid": [
+   "Ayuda de la tierra",
+   "Con Forma salvaje creas flores que dañan enemigos y curan aliados."
+  ],
+  "Natural Recovery": [
+   "Recuperación natural",
+   "Recuperas espacios de conjuro en un descanso corto."
+  ],
+  "Nature's Ward": [
+   "Protección de la naturaleza",
+   "No te pueden envenenar y resistes un tipo de daño según tu tierra."
+  ],
+  "Indomitable": [
+   "Indomable",
+   "Repites una salvación fallida con un bono igual a tu nivel."
+  ],
+  "Tactical Master": [
+   "Maestro táctico",
+   "Cambias la maestría de tu arma por empujar, frenar o desgastar."
+  ],
+  "Additional Fighting Style": [
+   "Estilo de combate adicional",
+   "Eliges otro estilo de combate."
+  ],
+  "Heroic Warrior": [
+   "Guerrero heroico",
+   "En combate ganas Inspiración heroica al inicio de tu turno si no la tienes."
+  ],
+  "Improved Critical": [
+   "Crítico mejorado",
+   "Tus ataques son críticos con 19 o 20."
+  ],
+  "Remarkable Athlete": [
+   "Atleta notable",
+   "Ventaja en iniciativa y en Atletismo; tras un crítico te mueves sin provocar ataques."
+  ],
+  "Empowered Strikes": [
+   "Golpes potenciados",
+   "Tus golpes sin armas pueden hacer daño de fuerza."
+  ],
+  "Evasion": [
+   "Evasión",
+   "Si superas una salvación de Destreza no recibes daño, y si fallas, la mitad."
+  ],
+  "Acrobatic Movement": [
+   "Movimiento acrobático",
+   "Corres por paredes y sobre líquidos durante tu turno."
+  ],
+  "Heightened Focus": [
+   "Foco aumentado",
+   "Ráfaga de golpes, Defensa paciente y Paso del viento mejoran."
+  ],
+  "Self-Restoration": [
+   "Autorrestauración",
+   "Al final de tu turno te quitas hechizado, asustado o envenenado."
+  ],
+  "Deflect Attacks": [
+   "Desviar ataques",
+   "Con tu reacción reduces el daño de un ataque y puedes redirigirlo."
+  ],
+  "Focus Points": [
+   "Puntos de foco",
+   "Puntos para tus técnicas de monje; vuelven con un descanso corto."
+  ],
+  "Open Hand Technique": [
+   "Técnica de la mano abierta",
+   "Tu Ráfaga de golpes puede derribar, empujar o impedir reacciones."
+  ],
+  "Wholeness of Body": [
+   "Plenitud del cuerpo",
+   "Con una acción adicional te curas."
+  ],
+  "Aura of Protection": [
+   "Aura de protección",
+   "Tú y tus aliados cercanos suman tu Carisma a las salvaciones."
+  ],
+  "Abjure Foes": [
+   "Repeler enemigos",
+   "Con Canalizar divinidad asustas a varios enemigos."
+  ],
+  "Aura of Courage": [
+   "Aura de valor",
+   "Tú y tus aliados cercanos no pueden ser asustados."
+  ],
+  "Paladin Spell List": [
+   "Lista de conjuros de paladín",
+   "Los conjuros que puedes preparar como paladín."
+  ],
+  "Aura of Devotion": [
+   "Aura de devoción",
+   "Tú y tus aliados cercanos no pueden ser hechizados."
+  ],
+  "Sacred Weapon": [
+   "Arma sagrada",
+   "Con Canalizar divinidad sumas tu Carisma a los ataques con tu arma."
+  ],
+  "Oath of Devotion Spells": [
+   "Conjuros del juramento de devoción",
+   "Conjuros que siempre tienes preparados."
+  ],
+  "Roving": [
+   "Errante",
+   "Tu velocidad aumenta y ganas velocidad de trepar y nadar."
+  ],
+  "Tireless": [
+   "Incansable",
+   "Ganas HP temporales con una acción y un descanso corto reduce tu agotamiento."
+  ],
+  "Ranger Spell List": [
+   "Lista de conjuros de explorador",
+   "Los conjuros que puedes preparar como explorador."
+  ],
+  "Defensive Tactics": [
+   "Tácticas defensivas",
+   "Eliges una defensa contra ataques múltiples o de oportunidad."
+  ],
+  "Hunter's Lore": [
+   "Saber del cazador",
+   "Conoces inmunidades, resistencias y vulnerabilidades de tu presa marcada."
+  ],
+  "Hunter's Prey": [
+   "Presa del cazador",
+   "Eliges un beneficio de ataque contra tus presas."
+  ],
+  "Reliable Talent": [
+   "Talento confiable",
+   "En pruebas con competencia, un 9 o menos en el d20 cuenta como 10."
+  ],
+  "Fast Hands": [
+   "Manos rápidas",
+   "Con tu acción astuta usas objetos o juego de manos."
+  ],
+  "Second-Story Work": [
+   "Trabajo de altura",
+   "Trepas a tu velocidad y saltas más lejos."
+  ],
+  "Supreme Sneak": [
+   "Sigilo supremo",
+   "Tus ataques sigilosos no te delatan si estabas escondido."
+  ],
+  "Sorcery Incarnate": [
+   "Hechicería encarnada",
+   "Usas Hechicería innata con puntos de hechicería y combinas metamagias."
+  ],
+  "Metamagic Options": [
+   "Opciones de metamagia",
+   "Las formas de alterar tus conjuros con puntos de hechicería."
+  ],
+  "Sorcerer Spell List": [
+   "Lista de conjuros de hechicero",
+   "Los conjuros que puedes aprender como hechicero."
+  ],
+  "Sorcery Points": [
+   "Puntos de hechicería",
+   "Puntos para metamagia o para crear espacios; vuelven con un descanso largo."
+  ],
+  "Draconic Resilience": [
+   "Resistencia dracónica",
+   "Tu HP máximo crece con tu nivel y tu AC sin armadura es 10 + DEX + CHA."
+  ],
+  "Draconic Spells": [
+   "Conjuros dracónicos",
+   "Conjuros que siempre tienes preparados."
+  ],
+  "Elemental Affinity": [
+   "Afinidad elemental",
+   "Resistes un tipo de daño y sumas tu Carisma al daño de ese tipo."
+  ],
+  "Contact Patron": [
+   "Contactar al patrón",
+   "Lanzas Contactar otro plano para hablar con tu patrón sin espacio."
+  ],
+  "Eldritch Invocation Options": [
+   "Opciones de invocaciones",
+   "Las invocaciones sobrenaturales que puedes elegir."
+  ],
+  "Slot Level": [
+   "Nivel de espacio",
+   "El nivel de tus espacios de pacto."
+  ],
+  "Spell Slots": [
+   "Espacios de conjuro",
+   "Tus espacios de pacto; vuelven con un descanso corto."
+  ],
+  "Warlock Spell List": [
+   "Lista de conjuros de brujo",
+   "Los conjuros que puedes aprender como brujo."
+  ],
+  "Dark One's Blessing": [
+   "Bendición del oscuro",
+   "Al reducir a 0 HP a un enemigo ganas HP temporales."
+  ],
+  "Dark One's Own Luck": [
+   "Suerte del oscuro",
+   "Sumas 1d10 a una prueba o salvación."
+  ],
+  "Fiend Spells": [
+   "Conjuros del infernal",
+   "Conjuros que siempre tienes preparados."
+  ],
+  "Fiendish Resilience": [
+   "Resistencia infernal",
+   "Tras un descanso eliges un tipo de daño que resistes."
+  ],
+  "Wizard Spell List": [
+   "Lista de conjuros de mago",
+   "Los conjuros que puedes copiar a tu libro."
+  ],
+  "Empowered Evocation": [
+   "Evocación potenciada",
+   "Sumas tu Inteligencia al daño de tus conjuros de evocación."
+  ],
+  "Evocation Savant": [
+   "Erudito en evocación",
+   "Copias conjuros de evocación a tu libro más fácil, y ganas dos gratis."
+  ],
+  "Potent Cantrip": [
+   "Truco potente",
+   "Tus trucos de daño hacen la mitad aunque el objetivo supere la salvación o falles."
+  ],
+  "Sculpt Spells": [
+   "Esculpir conjuros",
+   "Proteges a aliados de tus conjuros de evocación de área."
   ]
  },
  "traitText": {

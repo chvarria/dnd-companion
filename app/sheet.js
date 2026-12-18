@@ -171,7 +171,7 @@ export function buildSheet(def, srd, es, shared = {}) {
     hasMageArmor: SPELLS.some(s => s.id === "mage-armor"), caster: !!D.casting && SPELLS.length > 0, custom: String(def.id).startsWith("u-"), init: D.initiative,
     speed: D.speed, passive: D.passive.perception, dc: D.casting?.dc ?? null, atk: D.casting?.attack ?? null,
     castAbility: castAb, castAbilityEs: castAb ? esName("abilities", castAb, AB_EN[castAb]) : null,
-    slots: D.casting?.slots?.[0] || 0, slots2: D.casting?.slots?.[1] || 0, cantripsMax: D.casting?.cantrips || 0, preparedMax: D.casting?.prepared || 0,
+    slots: D.casting?.slots?.[0] || 0, slots2: D.casting?.slots?.[1] || 0, slotsAll: [...(D.casting?.slots || [])], classId: def.class, pact: def.class === "warlock", cantripsMax: D.casting?.cantrips || 0, preparedMax: D.casting?.prepared || 0,
     arcaneRecovery: def.class === "wizard", conMod: D.mods.con, dexMod: D.mods.dex,
     className: esName("classes", def.class, cls.name), classEn: cls.name,
     personality: def.personality || {}, story: T.story || [], proficiencies: def.proficiencies || {},
